@@ -1,0 +1,30 @@
+using UnityEngine;
+
+public class bottomUIappear : MonoBehaviour
+{
+    bool appeared = false;
+    private RectTransform rectTransform;
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        rectTransform = GetComponent<RectTransform>();
+        rectTransform.anchoredPosition += new Vector2(0f, -100f);
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+
+    public void uimove() {
+        if (appeared == false) {
+            appeared = true;
+            rectTransform.anchoredPosition += new Vector2(0f, 100f); 
+        }
+        else {
+            appeared = false;
+            rectTransform.anchoredPosition += new Vector2(0f, -100f); 
+        }
+    }
+}
