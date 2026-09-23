@@ -8,7 +8,7 @@ public class bottomUIappear : MonoBehaviour
     void Start()
     {
         rectTransform = GetComponent<RectTransform>();
-        rectTransform.anchoredPosition += new Vector2(0f, -100f);
+        rectTransform.anchoredPosition += new Vector2(0f, -1000f);
     }
 
     // Update is called once per frame
@@ -20,11 +20,11 @@ public class bottomUIappear : MonoBehaviour
     public void uimove() {
         if (appeared == false) {
             appeared = true;
-            rectTransform.anchoredPosition += new Vector2(0f, 100f); 
+            rectTransform.anchoredPosition += new Vector2(0f, 1000f); 
         }
         else {
             appeared = false;
-            rectTransform.anchoredPosition += new Vector2(0f, -100f); 
+            rectTransform.anchoredPosition += new Vector2(0f, -1000f); 
         }
     }
 }
