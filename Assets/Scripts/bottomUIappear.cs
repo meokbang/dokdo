@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class bottomUIappear : MonoBehaviour
 {
-    bool appeared = false;
+    public bool appeared = false;
     private RectTransform rectTransform;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -14,7 +14,10 @@ public class bottomUIappear : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+        if(Input.GetKeyDown(KeyCode.Escape))
+        {
+            uimove();
+        }
     }
 
     public void uimove() {

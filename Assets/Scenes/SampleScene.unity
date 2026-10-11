@@ -250,6 +250,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12b09279d794fdc40824531b9a887f3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::bottomUIappear
+  appeared: 0
 --- !u!114 &382603091
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -332,6 +333,99 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 382603088}
   m_CullTransparentMesh: 1
+--- !u!1 &389770966
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 389770967}
+  - component: {fileID: 389770970}
+  - component: {fileID: 389770969}
+  - component: {fileID: 389770968}
+  m_Layer: 5
+  m_Name: ItemDesc
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &389770967
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 389770966}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1934341077}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 110, y: 31.1093}
+  m_SizeDelta: {x: 220, y: 132.5806}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &389770968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 389770966}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12b09279d794fdc40824531b9a887f3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::bottomUIappear
+  appeared: 0
+--- !u!114 &389770969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 389770966}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 20
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 2
+    m_MaxSize: 40
+    m_Alignment: 0
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 0
+    m_LineSpacing: 1
+  m_Text: "\uC124\uBA85"
+--- !u!222 &389770970
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 389770966}
+  m_CullTransparentMesh: 1
 --- !u!1 &449289020
 GameObject:
   m_ObjectHideFlags: 0
@@ -382,6 +476,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12b09279d794fdc40824531b9a887f3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::bottomUIappear
+  appeared: 0
 --- !u!114 &449289023
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -436,8 +531,9 @@ GameObject:
   - component: {fileID: 561165284}
   - component: {fileID: 561165283}
   - component: {fileID: 561165285}
+  - component: {fileID: 561165286}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Inventory
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -512,6 +608,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12b09279d794fdc40824531b9a887f3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::bottomUIappear
+  appeared: 0
+--- !u!114 &561165286
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 561165281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62b7611562750f9448fdbc93a9f51f4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuManager
+  itemindex: 1
+  itemNumber: {fileID: 449289023}
+  itemName: {fileID: 826022785}
+  itemDesc: {fileID: 389770969}
+  myDataList: []
 --- !u!1 &621220779
 GameObject:
   m_ObjectHideFlags: 0
@@ -544,6 +658,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 47d3c1029e9569449befb7984040b548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Move
+  Inventory: {fileID: 561165283}
 --- !u!212 &621220781
 SpriteRenderer:
   serializedVersion: 2
@@ -828,6 +943,99 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &826022782
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 826022783}
+  - component: {fileID: 826022786}
+  - component: {fileID: 826022785}
+  - component: {fileID: 826022784}
+  m_Layer: 5
+  m_Name: ItemName
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &826022783
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826022782}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1934341077}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 80, y: 126}
+  m_SizeDelta: {x: 160, y: 28.7991}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &826022784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826022782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12b09279d794fdc40824531b9a887f3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::bottomUIappear
+  appeared: 0
+--- !u!114 &826022785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826022782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 20
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 2
+    m_MaxSize: 40
+    m_Alignment: 3
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 0
+    m_LineSpacing: 1
+  m_Text: "\uC774\uB984"
+--- !u!222 &826022786
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826022782}
+  m_CullTransparentMesh: 1
 --- !u!1 &1051795757
 GameObject:
   m_ObjectHideFlags: 0
@@ -1135,7 +1343,7 @@ GameObject:
   - component: {fileID: 1162981484}
   - component: {fileID: 1162981483}
   m_Layer: 5
-  m_Name: Text (Legacy)
+  m_Name: maxText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1172,6 +1380,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12b09279d794fdc40824531b9a887f3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::bottomUIappear
+  appeared: 0
 --- !u!114 &1162981484
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1389,6 +1598,54 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
       - m_Target: {fileID: 561165285}
+        m_TargetAssemblyTypeName: bottomUIappear, Assembly-CSharp
+        m_MethodName: uimove
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 449289022}
+        m_TargetAssemblyTypeName: bottomUIappear, Assembly-CSharp
+        m_MethodName: uimove
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1162981483}
+        m_TargetAssemblyTypeName: bottomUIappear, Assembly-CSharp
+        m_MethodName: uimove
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 826022784}
+        m_TargetAssemblyTypeName: bottomUIappear, Assembly-CSharp
+        m_MethodName: uimove
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 389770968}
         m_TargetAssemblyTypeName: bottomUIappear, Assembly-CSharp
         m_MethodName: uimove
         m_Mode: 1
@@ -1781,6 +2038,8 @@ RectTransform:
   - {fileID: 1303330195}
   - {fileID: 382603089}
   - {fileID: 1162981482}
+  - {fileID: 826022783}
+  - {fileID: 389770967}
   - {fileID: 449289021}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
