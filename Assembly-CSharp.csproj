@@ -50,11 +50,11 @@
     <Analyzer Include="C:\Users\LG\Documents\GitHub\dokdo\Library\PackageCache\com.unity.pipeline@ab05e9cd7f74\Runtime\Analyzers\IlInterpreterAnalyzer.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\Scripts\DataManager.cs" />
+    <Compile Include="Assets\Scripts\MenuNavigationController.cs" />
     <Compile Include="Assets\Scripts\Button.cs" />
     <Compile Include="Assets\Scripts\ItemCode.cs" />
-    <Compile Include="Assets\Scripts\bottomUIappear.cs" />
     <Compile Include="Assets\Scripts\Coin.cs" />
-    <Compile Include="Assets\Scripts\MenuManager.cs" />
     <Compile Include="Assets\Scripts\Move.cs" />
   </ItemGroup>
   <ItemGroup>

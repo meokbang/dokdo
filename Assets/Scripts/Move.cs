@@ -3,13 +3,10 @@ using UnityEngine.UI;
 
 public class Move : MonoBehaviour
 {
-    [SerializeField] Image Inventory;
-    private bottomUIappear bottomUI;
     Rigidbody2D rb;
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        bottomUI = Inventory.GetComponent<bottomUIappear>();
     }
 
     // Update is called once per frame
@@ -22,14 +19,8 @@ public class Move : MonoBehaviour
     {
         float x = Input.GetAxisRaw("Horizontal");
         float y = Input.GetAxisRaw("Vertical");
-        if (bottomUI.appeared == false)
-        {
-            rb.linearVelocity = new Vector2(x, y).normalized * 5f; 
-        }
-        else
-        {
-            rb.linearVelocity = Vector2.zero;
-        }
+        rb.linearVelocity = new Vector2(x, y).normalized * 5f; 
+
         
     }
 
