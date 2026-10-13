@@ -6,9 +6,8 @@ TagManager:
   tags:
   - PlayCh
   - Coin
-  - water
-  - air
   - Block
+  - npc
   layers:
   - Default
   - TransparentFX
