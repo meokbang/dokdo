@@ -7,8 +7,8 @@ public class Move : MonoBehaviour
     // SerializeField: private 변수도 Unity Inspector에서 설정할 수 있게 함
     [SerializeField] float flatSpeed = 5f;       // 평지에서의 이동 속도
     [SerializeField] float uphillSpeed = 2.5f;   // 오르막으로 이동할 때의 속도
-    [SerializeField] float downhillSpeed = 4f;   // 내리막으로 이동할 때의 속도
-    [SerializeField] float slopeSideSpeed = 3f;  // 경사면을 옆으로 이동할 때의 속도
+    [SerializeField] float downhillSpeed = 7f;   // 내리막으로 이동할 때의 속도
+    [SerializeField] float slopeSideSpeed = 3.5f;  // 경사면을 옆으로 이동할 때의 속도
 
     [Header("Z 입력 후 방향 전환 잠금")]
     [Min(0f)] [SerializeField] float interactionFacingLockDuration = 0.5f;

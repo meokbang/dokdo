@@ -6,13 +6,12 @@ TagManager:
   tags:
   - PlayCh
   - Coin
-  - water
-  - air
   - Block
   - rock
   - Interactable
   - PushableRock
   - Rat
+  - npc
   layers:
   - Default
   - TransparentFX
