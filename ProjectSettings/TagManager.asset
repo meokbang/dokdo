@@ -9,6 +9,10 @@ TagManager:
   - water
   - air
   - Block
+  - rock
+  - Interactable
+  - PushableRock
+  - Rat
   layers:
   - Default
   - TransparentFX

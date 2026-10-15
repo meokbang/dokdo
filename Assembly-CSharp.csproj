@@ -63,12 +63,17 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\enums.cs" />
+    <Compile Include="Assets\Scripts\RatPuzzleManager.cs" />
     <Compile Include="Assets\Scripts\Button.cs" />
     <Compile Include="Assets\Scripts\ItemCode.cs" />
     <Compile Include="Assets\Scripts\bottomUIappear.cs" />
     <Compile Include="Assets\Scripts\Coin.cs" />
     <Compile Include="Assets\Scripts\TerrainZone.cs" />
+    <Compile Include="Assets\Scripts\PlayerInteraction.cs" />
     <Compile Include="Assets\Scripts\CameraFollow.cs" />
+    <Compile Include="Assets\Scripts\PushableRock.cs" />
+    <Compile Include="Assets\Scripts\RatController.cs" />
+    <Compile Include="Assets\Scripts\BoundaryGrass.cs" />
     <Compile Include="Assets\Scripts\Move.cs" />
   </ItemGroup>
   <ItemGroup>

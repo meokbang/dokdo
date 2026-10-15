@@ -1,6 +1,7 @@
 using UnityEngine;
 
 // 플레이어의 이동과 지형별 이동 속도를 관리하는 컴포넌트
+[DefaultExecutionOrder(-100)]
 public class Move : MonoBehaviour
 {
     // SerializeField: private 변수도 Unity Inspector에서 설정할 수 있게 함
@@ -9,19 +10,69 @@ public class Move : MonoBehaviour
     [SerializeField] float downhillSpeed = 4f;   // 내리막으로 이동할 때의 속도
     [SerializeField] float slopeSideSpeed = 3f;  // 경사면을 옆으로 이동할 때의 속도
 
+    [Header("Z 입력 후 방향 전환 잠금")]
+    [Min(0f)] [SerializeField] float interactionFacingLockDuration = 0.5f;
+    float facingLockedUntil = float.NegativeInfinity;
+    public bool FacingLocked => Time.unscaledTime < facingLockedUntil;
+    public void LockFacingForInteraction()
+    {
+        facingLockedUntil = Time.unscaledTime + interactionFacingLockDuration;
+    }
+
+    public Vector2 FacingDirection { get; private set; } = Vector2.down;
+    public void SetFacingDirection(Vector2 direction)
+    {
+        if (FacingLocked || InputBlocked || direction.sqrMagnitude == 0f) return;
+        FacingDirection = Mathf.Abs(direction.x) >= Mathf.Abs(direction.y)
+            ? new Vector2(Mathf.Sign(direction.x), 0f)
+            : new Vector2(0f, Mathf.Sign(direction.y));
+    }
+
     Rigidbody2D rb;           // 플레이어의 2D 물리 이동을 담당하는 컴포넌트
     Vector2 input;            // 사용자가 입력한 이동 방향을 저장
     TerrainZone currentTerrain; // 플레이어가 현재 들어가 있는 지형 영역
 
     // 외부에서는 입력 차단 상태를 읽을 수 있지만,
     // 값을 직접 변경하는 것은 이 클래스 내부에서만 가능
-    public bool InputBlocked { get; private set; }
+    bool externalInputBlocked;
+    bool pushMovementBlocked;
+    bool ratInteractionBlocked;
+    public bool InputBlocked => externalInputBlocked || pushMovementBlocked || ratInteractionBlocked;
+
+    public void ResetAfterTeleport(Vector2 destination)
+    {
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
+        input = Vector2.zero;
+        pushMovementBlocked = false;
+        ratInteractionBlocked = false;
+        facingLockedUntil = float.NegativeInfinity;
+        FacingDirection = Vector2.down;
+        currentTerrain = null;
+        transform.position = new Vector3(destination.x, destination.y, transform.position.z);
+        if (rb != null) { rb.position = destination; rb.linearVelocity = Vector2.zero; rb.angularVelocity = 0f; }
+    }
+
+    public void SetRatInteractionBlocked(bool blocked)
+    {
+        ratInteractionBlocked = blocked;
+        if (blocked) { input = Vector2.zero; if (rb != null) rb.linearVelocity = Vector2.zero; }
+    }
+
+    public void SetPushMovementBlocked(bool blocked)
+    {
+        pushMovementBlocked = blocked;
+        if (blocked)
+        {
+            input = Vector2.zero;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+        }
+    }
 
     // 외부에서 호출하여 플레이어 입력을 차단하거나 다시 허용하는 함수
     public void SetInputBlocked(bool blocked)
     {
         // 전달받은 값으로 입력 차단 상태를 설정
-        InputBlocked = blocked;
+        externalInputBlocked = blocked;
 
         // 입력을 차단하는 경우
         if (blocked)
@@ -47,6 +98,8 @@ public class Move : MonoBehaviour
     // 매 프레임 호출되는 함수: 사용자의 이동 입력을 확인
     void Update()
     {
+        // 입력이나 방향을 갱신하기 전에 Z를 처리해서 기존 방향을 보존한다.
+        if (Input.GetKeyDown(KeyCode.Z)) LockFacingForInteraction();
         // 입력이 차단되어 있으면 이동 입력을 지우고 함수를 종료
         if (InputBlocked) { input = Vector2.zero; return; }
 
@@ -60,6 +113,8 @@ public class Move : MonoBehaviour
         // 대각선으로 이동할 때 직선 이동보다 빨라지는 것을 방지
         // 입력이 없으면 Vector2.zero가 유지됨
         input = new Vector2(x, y).normalized;
+        // 잠금 중에는 방향키가 들어와도 바라보는 방향을 바꾸지 않는다.
+        SetFacingDirection(input);
     }
 
     // 일정한 물리 업데이트 간격마다 호출되는 함수
