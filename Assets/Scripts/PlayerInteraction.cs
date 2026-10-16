@@ -14,15 +14,25 @@ public class PlayerInteraction : MonoBehaviour
         [TextArea] public string value;
     }
     [Min(0.01f)] public float interactionDistance = 1f;
+    [Tooltip("설정값이 플레이어 몸보다 좁으면 몸 크기를 최소 검사 폭으로 사용합니다.")]
     [Min(0.01f)] public float interactionWidth = 0.8f;
     public LayerMask interactionLayers = ~0;
     [Range(16, 128)] public int areaSamplesPerAxis = 64;
-    // 여기에서 오브젝트 이름과 출력 값을 작성하세요.
-    // 씬에 저장한 후에는 Inspector의 Named Values에서 수정하세요.
-    public NamedValue[] namedValues = {
+    // 이전 버전 저장 데이터 호환용. 새 대사는 DialogueDatabase 에셋에서 설정한다.
+    [HideInInspector] public NamedValue[] namedValues = {
         new NamedValue { objectName = "Box", value = "여기에 Box의 출력 값을 작성하세요." },
         new NamedValue { objectName = "Rocky", value = "여기에 Rocky의 출력 값을 작성하세요." }
     };
+    [Header("대화 시스템")]
+    [SerializeField] DialogueSystem dialogueSystem;
+    static bool IsDialogueTarget(Transform target)
+    {
+        return target.CompareTag(InteractionTag) || string.Equals(target.tag, "NPC", StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Header("상호작용 진단 (플레이 중 Z를 누르면 갱신)")]
+    [SerializeField] string lastInteractionStatus = "대기";
+    public string LastInteractionStatus => lastInteractionStatus;
     Move movement;
     Collider2D body;
     PushableRock activePush;
@@ -50,23 +60,26 @@ public class PlayerInteraction : MonoBehaviour
     void Awake() { movement = GetComponent<Move>(); body = GetComponent<Collider2D>(); }
     void Update()
     {
-        if (!movement.InputBlocked && Input.GetKeyDown(KeyCode.Z)) TryInteract();
+        if (GameplayInput.InteractPressed) TryInteract();
     }
-    void GetCheckBox(out Vector2 center, out Vector2 size)
+    void GetCheckBox(out Vector2 center, out Vector2 size, Vector2? capturedDirection = null)
     {
         if (movement == null) movement = GetComponent<Move>();
         if (body == null) body = GetComponent<Collider2D>();
         Bounds bounds = body != null ? body.bounds : new Bounds(transform.position, Vector3.zero);
-        Vector2 direction = movement.FacingDirection;
+        Vector2 direction = capturedDirection ?? movement.FacingDirection;
         float distance = Mathf.Max(0.01f, interactionDistance);
-        float width = Mathf.Max(0.01f, interactionWidth);
+        // 몸이 NPC에 닿아 있는데 좁은 검사 폭 때문에 감지하지 못하는 상황을 방지한다.
+        float bodyWidth = direction.x != 0f ? bounds.size.y : bounds.size.x;
+        float width = Mathf.Max(0.01f, Mathf.Max(interactionWidth, bodyWidth));
         float edge = Mathf.Abs(direction.x) * bounds.extents.x + Mathf.Abs(direction.y) * bounds.extents.y;
         center = (Vector2)bounds.center + direction * (edge + distance * 0.5f);
         size = direction.x != 0f ? new Vector2(distance, width) : new Vector2(width, distance);
     }
-    public GameObject FindBestTarget()
+    public GameObject FindBestTarget() => FindBestTarget(movement != null ? movement.FacingDirection : GetComponent<Move>().FacingDirection);
+    GameObject FindBestTarget(Vector2 direction)
     {
-        GetCheckBox(out Vector2 center, out Vector2 size);
+        GetCheckBox(out Vector2 center, out Vector2 size, direction);
         var filter = new ContactFilter2D();
         filter.SetLayerMask(interactionLayers);
         filter.useTriggers = true;
@@ -82,7 +95,7 @@ public class PlayerInteraction : MonoBehaviour
             {
                 // Block 부모에 속한 콜라이더도 상호작용 대상으로 사용하지 않는다.
                 if (owner.CompareTag("Block")) break;
-                if (!owner.CompareTag(InteractionTag) && !owner.CompareTag(PushableRockTag) && owner.GetComponent<RatController>() == null) continue;
+                if (!IsDialogueTarget(owner) && !owner.CompareTag(PushableRockTag) && owner.GetComponent<RatController>() == null) continue;
                 if (owner == transform || transform.IsChildOf(owner)) break;
                 if (!groups.TryGetValue(owner.gameObject, out var colliders))
                     groups.Add(owner.gameObject, colliders = new List<Collider2D>());
@@ -130,19 +143,31 @@ public class PlayerInteraction : MonoBehaviour
     public void TryInteract()
     {
         if (movement == null) movement = GetComponent<Move>();
-        if (movement.InputBlocked) return;
-        GameObject target = FindBestTarget();
-        if (target == null) return;
+        if (movement.InputBlocked) { lastInteractionStatus = "입력 차단 중"; return; }
+        Vector2 pushDirection = movement.CaptureInteractionDirection();
+        GameObject target = FindBestTarget(pushDirection);
+        if (target == null) { lastInteractionStatus = "앞쪽에 대상이 없습니다. 방향과 거리를 확인하세요."; return; }
+        lastInteractionStatus = "대상: " + target.name;
         var rat = target.GetComponent<RatController>();
         if (rat != null) { rat.Interact(movement); return; }
         if (target.CompareTag(PushableRockTag))
         {
             var rock = target.GetComponent<PushableRock>();
-            if (rock != null && rock.TryPush(movement.FacingDirection))
+            if (rock != null && rock.TryPush(pushDirection))
             {
+                lastInteractionStatus = "돌 밀기 시작: " + target.name;
                 activePush = rock;
                 movement.SetPushMovementBlocked(true);
             }
+            else lastInteractionStatus = rock == null ? "밀 수 없는 고정 돌: " + target.name : "이동 경로가 막힘: " + target.name;
+            return;
+        }
+        if (IsDialogueTarget(target.transform))
+        {
+            if (dialogueSystem == null) dialogueSystem = DialogueSystem.FindFor(gameObject);
+            if (dialogueSystem != null && dialogueSystem.TryStart(target, movement)) { lastInteractionStatus = "대화 열림: " + target.name; return; }
+            lastInteractionStatus = "대사 또는 UI 연결 확인: " + target.name;
+            Debug.LogWarning("대사가 없습니다: " + target.name + " (오브젝트 이름과 현재 진행도를 확인하세요)", target);
             return;
         }
         if (namedValues == null) return;

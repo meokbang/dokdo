@@ -12,6 +12,7 @@ TagManager:
   - PushableRock
   - Rat
   - npc
+  - NPC
   layers:
   - Default
   - TransparentFX
