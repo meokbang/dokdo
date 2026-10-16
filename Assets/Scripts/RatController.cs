@@ -67,7 +67,8 @@ public class RatController : MonoBehaviour
         {
             if (hit.collider == null || hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
             if (hit.collider.gameObject.scene != gameObject.scene) continue;
-            if (hit.collider.GetComponentInParent<PushableRock>() != null) return false;
+            if (hit.collider.GetComponentInParent<PushableRock>() != null ||
+                hit.collider.GetComponentInParent<RatObstacle>() != null) return false;
             for (var owner = hit.transform; owner != null; owner = owner.parent)
                 if (owner.CompareTag("Block")) return false;
             if (hit.collider.GetComponentInParent<Move>() == player) return true;
@@ -89,7 +90,8 @@ public class RatController : MonoBehaviour
             if (!manager.IsEscapeCellFree(this, destination)) continue;
             ReservedPosition = destination;
             IsBusy = true;
-            StartCoroutine(EscapeRoutine(destination, forward));
+            // 도망 전 위치에서 실제로 이동한 방향을 바라본다.
+            StartCoroutine(EscapeRoutine(destination, escape));
             return;
         }
         IsAlive = false;
@@ -134,18 +136,27 @@ public class RatController : MonoBehaviour
 
     IEnumerator EscapeRoutine(Vector2 destination, Vector2 facingDirection)
     {
+        // 도망갈 방향을 먼저 바라본 뒤, 부드럽게 이동한다.
+        yield return RotateRoutine(facingDirection);
         Vector2 start = body.position;
         float elapsed = 0f;
         while (elapsed < Mathf.Max(0.01f, moveDuration))
         {
             yield return new WaitForFixedUpdate();
             elapsed += Time.fixedDeltaTime;
-            body.MovePosition(Vector2.Lerp(start, destination, Mathf.Clamp01(elapsed / Mathf.Max(0.01f, moveDuration))));
+            Vector2 next = Vector2.Lerp(start, destination, Mathf.Clamp01(elapsed / Mathf.Max(0.01f, moveDuration)));
+            // 이동을 시작한 뒤 다른 돌이 경로에 들어와도 관통하지 않는다.
+            if (manager != null && !manager.IsEscapePathClear(this, next))
+            {
+                ReservedPosition = body.position;
+                IsBusy = false;
+                yield break;
+            }
+            body.MovePosition(next);
         }
         // MovePosition이 마지막 물리 프레임에 반영될 때까지 기다린다.
         yield return new WaitForFixedUpdate();
         body.position = destination;
-        yield return RotateRoutine(facingDirection);
         IsBusy = false;
     }
 

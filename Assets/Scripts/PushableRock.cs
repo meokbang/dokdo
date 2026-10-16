@@ -17,6 +17,7 @@ public class PushableRock : MonoBehaviour
     Vector2 direction;
     float remaining;
     Vector2 pushGoal;
+    Vector2 pushStart;
     RatController waitingRat;
     readonly List<RaycastHit2D> hits = new List<RaycastHit2D>();
 
@@ -43,7 +44,10 @@ public class PushableRock : MonoBehaviour
         if (IsPushing || facingDirection.sqrMagnitude < 0.0001f || pushDistance <= 0f) return false;
         if (body == null) body = GetComponent<Rigidbody2D>();
         if (body.bodyType == RigidbodyType2D.Static) return false;
-        Vector2 pushDirection = facingDirection.normalized;
+        // 외부에서 대각선 입력이 들어와도 밀기는 반드시 한 축으로만 진행한다.
+        Vector2 pushDirection = Mathf.Abs(facingDirection.x) >= Mathf.Abs(facingDirection.y)
+            ? new Vector2(Mathf.Sign(facingDirection.x), 0f)
+            : new Vector2(0f, Mathf.Sign(facingDirection.y));
         // 전체 이동 경로에 Block 벽이 있으면 밀기를 시작하지 않는다.
         // 돌의 콜라이더 크기까지 고려하므로 목적지에서 벽과 겹치는 경우도 차단한다.
         Physics2D.SyncTransforms();
@@ -64,7 +68,8 @@ public class PushableRock : MonoBehaviour
         }
         direction = pushDirection;
         remaining = pushDistance;
-        pushGoal = body.position + direction * pushDistance;
+        pushStart = body.position;
+        pushGoal = pushStart + direction * pushDistance;
         IsPushing = true;
         return true;
     }
@@ -147,7 +152,9 @@ public class PushableRock : MonoBehaviour
             allowed = Mathf.Min(allowed, Mathf.Max(0f, hit.distance - collisionSkin));
         }
         bool reachedGoal = allowed >= step && remaining <= step + 0.0001f;
-        body.MovePosition(reachedGoal ? pushGoal : body.position + direction * allowed);
+        // 누적 위치 대신 시작점과 이동 거리로 계산해 수직 축의 좌표를 고정한다.
+        float travelled = pushDistance - remaining + allowed;
+        body.MovePosition(reachedGoal ? pushGoal : pushStart + direction * travelled);
         remaining -= allowed;
         if (allowed < step || remaining <= 0.0001f)
         {

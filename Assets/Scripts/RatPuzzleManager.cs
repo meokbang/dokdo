@@ -65,16 +65,58 @@ public class RatPuzzleManager : MonoBehaviour
         foreach (var state in rats)
             if (state.rat != null && state.rat != rat && state.rat.IsAlive && state.rat.IsBusy &&
                 (state.rat.ReservedPosition - position).sqrMagnitude < cellSize * cellSize * 0.5f) return false;
-        // 셀 경계 접촉을 장애물로 오인하지 않도록 검사 크기를 조금 줄인다.
-        foreach (var hit in Physics2D.OverlapBoxAll(position, Vector2.one * cellSize * 0.8f, 0f))
+        Physics2D.SyncTransforms();
+        var bodyCollider = rat.GetComponent<BoxCollider2D>();
+        Vector2 size = bodyCollider != null ? (Vector2)bodyCollider.bounds.size : Vector2.one * cellSize * 0.8f;
+        float tolerance = Mathf.Max(Physics2D.defaultContactOffset, 0.005f);
+        size = new Vector2(Mathf.Max(0.01f, size.x - tolerance * 2), Mathf.Max(0.01f, size.y - tolerance * 2));
+        Vector2 offset = bodyCollider != null ? (Vector2)bodyCollider.bounds.center - (Vector2)rat.transform.position : Vector2.zero;
+        foreach (var hit in Physics2D.OverlapBoxAll(position + offset, size, 0f))
+            if (IsRatObstacle(rat, hit)) return false;
+        return IsEscapePathClear(rat, position);
+    }
+
+    public static bool IsRatObstacle(RatController rat, Collider2D hit)
+    {
+        if (hit == null || hit.gameObject.scene != rat.gameObject.scene ||
+            hit.transform == rat.transform || hit.transform.IsChildOf(rat.transform)) return false;
+        if (hit.GetComponentInParent<RatObstacle>() != null ||
+            hit.GetComponentInParent<BoundaryGrass>() != null ||
+            hit.GetComponentInParent<PushableRock>() != null) return true;
+        var otherRat = hit.GetComponentInParent<RatController>();
+        if (otherRat != null && otherRat.IsAlive) return true;
+        for (var owner = hit.transform; owner != null; owner = owner.parent)
+            if (owner.CompareTag("Block") || owner.CompareTag("rock") || owner.CompareTag("PushableRock")) return true;
+        return false;
+    }
+
+    public bool IsEscapePathClear(RatController rat, Vector2 destination)
+    {
+        Vector2 delta = destination - (Vector2)rat.transform.position;
+        float distance = delta.magnitude;
+        if (distance < 0.00001f) return true;
+        var collider = rat.GetComponent<BoxCollider2D>();
+        if (collider == null) return false;
+        Physics2D.SyncTransforms();
+        Vector2 direction = delta / distance;
+        var filter = new ContactFilter2D();
+        filter.SetLayerMask(~0);
+        filter.useTriggers = true;
+        var hits = new List<RaycastHit2D>();
+        collider.Cast(direction, filter, hits, distance);
+        float tolerance = Mathf.Max(Physics2D.defaultContactOffset, 0.005f);
+        Bounds bounds = collider.bounds;
+        Vector2 sideways = new Vector2(-direction.y, direction.x);
+        float ownCenter = Vector2.Dot(bounds.center, sideways);
+        float ownRadius = Mathf.Abs(sideways.x) * bounds.extents.x + Mathf.Abs(sideways.y) * bounds.extents.y;
+        foreach (var hit in hits)
         {
-            if (hit.transform == rat.transform || hit.transform.IsChildOf(rat.transform)) continue;
-            if (hit.GetComponentInParent<BoundaryGrass>() != null) return false;
-            if (hit.GetComponentInParent<PushableRock>() != null) return false;
-            var otherRat = hit.GetComponentInParent<RatController>();
-            if (otherRat != null && otherRat.IsAlive) return false;
-            for (var owner = hit.transform; owner != null; owner = owner.parent)
-                if (owner.CompareTag("Block")) return false;
+            if (!IsRatObstacle(rat, hit.collider) || Vector2.Dot(hit.normal, direction) >= -0.001f) continue;
+            Bounds other = hit.collider.bounds;
+            float center = Vector2.Dot(other.center, sideways);
+            float radius = Mathf.Abs(sideways.x) * other.extents.x + Mathf.Abs(sideways.y) * other.extents.y;
+            float overlap = Mathf.Min(ownCenter + ownRadius, center + radius) - Mathf.Max(ownCenter - ownRadius, center - radius);
+            if (overlap > tolerance && hit.distance < distance - tolerance) return false;
         }
         return true;
     }
@@ -97,6 +139,8 @@ public class RatPuzzleManager : MonoBehaviour
             if (state.rat != null) state.rat.Restore(state.position, state.facing, state.active);
         if (player != null)
         {
+            var dialogue = DialogueSystem.FindFor(player.gameObject);
+            if (dialogue != null && dialogue.IsOpen) dialogue.Close(false);
             Vector2 destination = playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
             var interaction = player.GetComponent<PlayerInteraction>();
             if (interaction != null) interaction.ResetPushInteraction();
