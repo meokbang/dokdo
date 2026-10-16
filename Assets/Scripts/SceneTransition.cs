@@ -3,7 +3,7 @@ using UnityEngine;
 
 // 이 스크립트를 추가할 때 BoxCollider2D도 함께 추가됩니다.
 [RequireComponent(typeof(BoxCollider2D))]
-public class DoorTransition : MonoBehaviour
+public class SceneTransition : MonoBehaviour
 {
     // 이 문이 입구인지 출구인지 구분합니다.
     public enum DoorMode

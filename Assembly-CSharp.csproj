@@ -55,7 +55,7 @@
     <Compile Include="Assets\Scripts\MapSpawnPoint.cs" />
     <Compile Include="Assets\Scripts\MapTransitionManager.cs" />
     <Compile Include="Assets\Scripts\ItemCode.cs" />
-    <Compile Include="Assets\Scripts\DoorTransition.cs" />
+    <Compile Include="Assets\Scripts\SceneTransition.cs" />
     <Compile Include="Assets\Scripts\bottomUIappear.cs" />
     <Compile Include="Assets\Scripts\Coin.cs" />
     <Compile Include="Assets\Scripts\TerrainZone.cs" />
