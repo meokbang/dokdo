@@ -10,6 +10,12 @@ public class Move : MonoBehaviour
     [SerializeField] float downhillSpeed = 7f;   // 내리막으로 이동할 때의 속도
     [SerializeField] float slopeSideSpeed = 3.5f;  // 경사면을 옆으로 이동할 때의 속도
 
+    [Header("달리기")]
+    [Tooltip("Shift를 누르는 동안 현재 지형 이동 속도에 곱하는 값입니다.")]
+    [Min(1f)] [SerializeField] float runSpeedMultiplier = 2f;
+    public bool IsMoving => !InputBlocked && input.sqrMagnitude > 0.0001f;
+    public bool IsRunning => IsMoving && GameplayInput.RunHeld;
+
     [Header("Z 입력 후 방향 전환 잠금")]
     [Min(0f)] [SerializeField] float interactionFacingLockDuration = 0.5f;
     float facingLockedUntil = float.NegativeInfinity;
@@ -20,12 +26,53 @@ public class Move : MonoBehaviour
     }
 
     public Vector2 FacingDirection { get; private set; } = Vector2.down;
+    [Header("방향키와 Z 동시 입력 판정")]
+    [Tooltip("Z 직전 이 시간 안에 바뀐 방향은 무시하고 전환 전 방향으로 상호작용합니다.")]
+    [Min(0f)] [SerializeField] float simultaneousInputWindow = 0.1f;
+    struct FacingChange
+    {
+        public float time;
+        public Vector2 previous;
+    }
+    readonly System.Collections.Generic.List<FacingChange> facingChanges =
+        new System.Collections.Generic.List<FacingChange>();
+    Vector2 interactionDirection = Vector2.down;
+    int interactionFrame = -1;
+    // 감지와 밀기가 같은 Z 입력의 방향을 사용한다.
+    public Vector2 CaptureInteractionDirection()
+    {
+        if (interactionFrame != Time.frameCount)
+        {
+            interactionDirection = ResolveInteractionDirection(Time.unscaledTime);
+            FacingDirection = interactionDirection;
+            facingChanges.Clear();
+            interactionFrame = Time.frameCount;
+            LockFacingForInteraction();
+        }
+        return interactionDirection;
+    }
+    Vector2 ResolveInteractionDirection(float now)
+    {
+        Vector2 result = FacingDirection;
+        float cutoff = now - simultaneousInputWindow;
+        for (int i = facingChanges.Count - 1; i >= 0; i--)
+        {
+            if (facingChanges[i].time < cutoff) break;
+            result = facingChanges[i].previous;
+        }
+        return result;
+    }
     public void SetFacingDirection(Vector2 direction)
     {
         if (FacingLocked || InputBlocked || direction.sqrMagnitude == 0f) return;
-        FacingDirection = Mathf.Abs(direction.x) >= Mathf.Abs(direction.y)
+        Vector2 next = Mathf.Abs(direction.x) >= Mathf.Abs(direction.y)
             ? new Vector2(Mathf.Sign(direction.x), 0f)
             : new Vector2(0f, Mathf.Sign(direction.y));
+        if (next == FacingDirection) return;
+        float now = Time.unscaledTime;
+        facingChanges.RemoveAll(change => change.time < now - simultaneousInputWindow);
+        facingChanges.Add(new FacingChange { time = now, previous = FacingDirection });
+        FacingDirection = next;
     }
 
     Rigidbody2D rb;           // 플레이어의 2D 물리 이동을 담당하는 컴포넌트
@@ -37,7 +84,8 @@ public class Move : MonoBehaviour
     bool externalInputBlocked;
     bool pushMovementBlocked;
     bool ratInteractionBlocked;
-    public bool InputBlocked => externalInputBlocked || pushMovementBlocked || ratInteractionBlocked;
+    bool dialogueInputBlocked;
+    public bool InputBlocked => externalInputBlocked || pushMovementBlocked || ratInteractionBlocked || dialogueInputBlocked;
 
     public void ResetAfterTeleport(Vector2 destination)
     {
@@ -47,9 +95,18 @@ public class Move : MonoBehaviour
         ratInteractionBlocked = false;
         facingLockedUntil = float.NegativeInfinity;
         FacingDirection = Vector2.down;
+        interactionDirection = Vector2.down;
+        interactionFrame = -1;
+        facingChanges.Clear();
         currentTerrain = null;
         transform.position = new Vector3(destination.x, destination.y, transform.position.z);
         if (rb != null) { rb.position = destination; rb.linearVelocity = Vector2.zero; rb.angularVelocity = 0f; }
+    }
+
+    public void SetDialogueInputBlocked(bool blocked)
+    {
+        dialogueInputBlocked = blocked;
+        if (blocked) { input = Vector2.zero; if (rb != null) rb.linearVelocity = Vector2.zero; }
     }
 
     public void SetRatInteractionBlocked(bool blocked)
@@ -99,7 +156,13 @@ public class Move : MonoBehaviour
     void Update()
     {
         // 입력이나 방향을 갱신하기 전에 Z를 처리해서 기존 방향을 보존한다.
-        if (Input.GetKeyDown(KeyCode.Z)) LockFacingForInteraction();
+        if (GameplayInput.InteractPressed)
+        {
+            CaptureInteractionDirection();
+            input = Vector2.zero;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+            return;
+        }
         // 입력이 차단되어 있으면 이동 입력을 지우고 함수를 종료
         if (InputBlocked) { input = Vector2.zero; return; }
 
@@ -122,6 +185,7 @@ public class Move : MonoBehaviour
     {
         // 현재 지형과 이동 방향에 맞는 속도를 계산
         float speed = GetMoveSpeed();
+        if (IsRunning) speed *= Mathf.Max(1f, runSpeedMultiplier);
 
         // 입력이 차단되어 있으면 속도를 0으로 설정
         // 차단되지 않았다면 이동 방향 × 이동 속도로 Rigidbody2D의 속도를 설정
