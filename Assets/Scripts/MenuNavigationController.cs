@@ -26,6 +26,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private GameObject menu;
     private GameObject saveLoadWindow;
     private GameObject relicWindow;
+    private GameObject relicDetailWindow;
     private GameObject questWindow;
     private GameObject settingsWindow;
     private RectTransform menuPointer;
@@ -38,6 +39,9 @@ public sealed class MenuNavigationController : MonoBehaviour
     private bool movementWasEnabledBeforeMenu;
     // 메뉴를 열지 않은 초기 상태에서 Awake/CloseAll이 이동 상태를 바꾸지 않게 합니다.
     private bool movementLocked;
+    // 하위 창에서 Menu로 돌아오게 한 Enter/Space가 같은 프레임의 Menu 입력으로
+    // 다시 처리되는 것을 막기 위한 입력 소거 플래그입니다.
+    private bool ignoreSubmitUntilReleased;
 
     private void Awake()
     {
@@ -46,6 +50,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         menu = Find("Menu");
         saveLoadWindow = Find("SaveLoadWindow");
         relicWindow = Find("RelicInventoryWindow");
+        relicDetailWindow = Find("RelicInventoryWindowDetail");
         questWindow = Find("QuestWindow");
         settingsWindow = Find("SettingsMenu");
         menuPointer = Find("Menu/MenuPointer")?.GetComponent<RectTransform>();
@@ -71,7 +76,9 @@ public sealed class MenuNavigationController : MonoBehaviour
         AddSaveLoadBackButton("GoBackfromSave(Esc)");
 
         // 이 창들은 현재 요청대로 뒤로가기만 연결합니다.
-        AddBackButton("RelicInventoryWindow/GoBackfromInv(Esc)");
+        // 유물창의 뒤로가기는 RelicInventoryController가 직접 Menu로 되돌립니다.
+        // 범용 GoBack에 연결하면 창 표시 상태와 currentWindow 상태가 어긋났을 때
+        // 저장/불러오기 창의 이전 상태를 따라갈 수 있으므로 여기서는 연결하지 않습니다.
         AddBackButton("QuestWindow/GoBackfromQuests(Esc)");
         AddBackButton("SettingsMenu/GoBacktoInv(Esc)");
 
@@ -85,6 +92,18 @@ public sealed class MenuNavigationController : MonoBehaviour
         EnsureButtonLists();
 
         if (Keyboard.current == null) return;
+
+        // 유물창의 뒤로가기 입력으로 Menu를 연 직후에는, 키를 뗄 때까지 Submit을
+        // 받지 않습니다. 스크립트 Update 실행 순서는 보장되지 않으므로 이 처리가
+        // 없으면 같은 Enter/Space가 Menu의 첫 번째 저장 버튼까지 눌러 버릴 수 있습니다.
+        if (ignoreSubmitUntilReleased)
+        {
+            if (IsSubmitHeld(Keyboard.current)) return;
+            ignoreSubmitUntilReleased = false;
+        }
+
+        // 유물 상세 창의 Esc는 인벤토리로 돌아가는 동작을 우선합니다.
+        if (relicDetailWindow != null && relicDetailWindow.activeSelf) return;
 
         // Esc는 모든 창에서 보이는 뒤로가기/닫기 버튼과 같은 역할을 합니다.
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -115,6 +134,14 @@ public sealed class MenuNavigationController : MonoBehaviour
     {
         SetWindow(Window.Menu);
         Select(0);
+    }
+
+    /// <summary>하위 메뉴가 Inspector 버튼 이벤트를 거치지 않고 Menu로 안전하게 돌아올 때 사용합니다.</summary>
+    public void ReturnToMenu()
+    {
+        // 하위 창을 닫게 만든 Enter/Space를 Menu에서 다시 소비하지 않게 합니다.
+        ignoreSubmitUntilReleased = true;
+        OpenMenu();
     }
 
     private void OpenSave()
@@ -149,6 +176,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         SetActive(menu, false);
         SetActive(saveLoadWindow, false);
         SetActive(relicWindow, false);
+        SetActive(relicDetailWindow, false);
         SetActive(questWindow, false);
         SetActive(settingsWindow, false);
         SetActive(dimmer, false);
@@ -167,6 +195,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         SetActive(menu, target == Window.Menu);
         SetActive(saveLoadWindow, target == Window.SaveLoad);
         SetActive(relicWindow, target == Window.Relic);
+        SetActive(relicDetailWindow, false);
         SetActive(questWindow, target == Window.Quest);
         SetActive(settingsWindow, target == Window.Settings);
         SetActive(dimmer, target != Window.None);
@@ -197,22 +226,41 @@ public sealed class MenuNavigationController : MonoBehaviour
         int next = selectedIndex;
         if (verticalDirection < 0)
         {
-            if (selectedIndex >= 3 && selectedIndex <= 5) next = selectedIndex - 3;
+            // 위쪽 끝에서는 같은 열의 아래쪽 버튼으로 순환합니다.
+            if (selectedIndex >= 0 && selectedIndex <= 2) next = selectedIndex + 3;
+            else if (selectedIndex >= 3 && selectedIndex <= 5) next = selectedIndex - 3;
             else if (selectedIndex == 6) next = 3;
         }
         else if (verticalDirection > 0)
         {
-            if (selectedIndex >= 0 && selectedIndex <= 2) next = selectedIndex + 3;
-            else if (selectedIndex == 3) next = 6;
+            // 뒤로가기는 퀘스트 아래에 있으므로 퀘스트에서 ↓로 먼저 선택합니다.
+            if (selectedIndex == 3)
+            {
+                next = 6;
+            }
+            // 설정과 타이틀은 아래쪽 끝에서 같은 열의 위쪽 버튼으로 순환합니다.
+            else if (selectedIndex == 4 || selectedIndex == 5)
+            {
+                next = selectedIndex - 3;
+            }
+            // 상단 행에서는 같은 열의 하단 버튼으로 이동합니다.
+            else if (selectedIndex >= 0 && selectedIndex <= 2) next = selectedIndex + 3;
+            else if (selectedIndex == 6) next = 3;
         }
         else if (horizontalDirection < 0)
         {
-            if (selectedIndex == 1 || selectedIndex == 2 || selectedIndex == 4 || selectedIndex == 5)
+            // 왼쪽 끝에서는 같은 행의 오른쪽 끝으로 순환합니다.
+            if (selectedIndex == 0) next = 2;
+            else if (selectedIndex == 3) next = 5;
+            else if (selectedIndex == 1 || selectedIndex == 2 || selectedIndex == 4 || selectedIndex == 5)
                 next = selectedIndex - 1;
         }
         else if (horizontalDirection > 0)
         {
-            if (selectedIndex == 0 || selectedIndex == 1 || selectedIndex == 3 || selectedIndex == 4)
+            // 오른쪽 끝에서는 같은 행의 왼쪽 끝으로 순환합니다.
+            if (selectedIndex == 2) next = 0;
+            else if (selectedIndex == 5) next = 3;
+            else if (selectedIndex == 0 || selectedIndex == 1 || selectedIndex == 3 || selectedIndex == 4)
                 next = selectedIndex + 1;
         }
 
@@ -346,5 +394,11 @@ public sealed class MenuNavigationController : MonoBehaviour
         // 5px 테두리를 두어 일반 항목에는 맞추고, 작은 뒤로가기/닫기 버튼에서는
         // 포인터도 함께 작아지도록 합니다.
         pointer.sizeDelta = selected.sizeDelta + new Vector2(10f, 10f);
+    }
+
+    /// <summary>Enter 또는 Space가 아직 눌린 상태인지 확인합니다.</summary>
+    private static bool IsSubmitHeld(Keyboard keyboard)
+    {
+        return keyboard.enterKey.isPressed || keyboard.numpadEnterKey.isPressed || keyboard.spaceKey.isPressed;
     }
 }

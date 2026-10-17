@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 74890160}
   - component: {fileID: 74890159}
   - component: {fileID: 74890158}
+  - component: {fileID: 74890161}
   m_Layer: 5
   m_Name: Index7
   m_TagString: Untagged
@@ -214,7 +215,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -239,6 +240,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 74890156}
   m_CullTransparentMesh: 1
+--- !u!114 &74890161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 74890156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &175430464
 GameObject:
   m_ObjectHideFlags: 0
@@ -1260,8 +1276,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 83, y: 75}
-  m_SizeDelta: {x: 510, y: 160}
+  m_AnchoredPosition: {x: 83, y: 50}
+  m_SizeDelta: {x: 510, y: 210}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &433635720
 MonoBehaviour:
@@ -1296,7 +1312,13 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.4
-  m_Text: "\uC544\uC774\uD15C\uC124\uBA85"
+  m_Text: "\uC138\uC885\uB300\uC655\uC758 \uB9E5\uBD81\uD504\uB85C \uB358\uC9D0 \uC0AC\uAC74\uC740
+    \uC870\uC120\uC655\uC870\uC2E4\uB85D\uC5D0 \uAE30\uB85D\uB41C \uC77C\uD654\uB85C,
+    15\uC138\uAE30 \uC138\uC885\uB300\uC655\uC774 \uC0C8\uB85C \uAC1C\uBC1C\uD55C
+    \uD6C8\uBBFC\uC815\uC74C(\uD55C\uAE00)\uC758 \uCD08\uACE0\uB97C \uC791\uC131\uD558\uB358
+    \uC911 \uBB38\uC11C \uC791\uC131 \uC911\uB2E8\uC5D0 \uB300\uD574 \uB2F4\uB2F9\uC790\uC5D0\uAC8C
+    \uBD84\uB178\uD574 \uB9E5\uBD81\uD504\uB85C\uC640 \uD568\uAED8 \uADF8\uB97C \uBC29\uC73C\uB85C
+    \uB358\uC9C4 \uC0AC\uAC74\uC785\uB2C8\uB2E4."
 --- !u!222 &433635721
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2746,6 +2768,7 @@ GameObject:
   - component: {fileID: 783676700}
   - component: {fileID: 783676699}
   - component: {fileID: 783676698}
+  - component: {fileID: 783676701}
   m_Layer: 5
   m_Name: Index5
   m_TagString: Untagged
@@ -2829,7 +2852,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2854,6 +2877,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 783676696}
   m_CullTransparentMesh: 1
+--- !u!114 &783676701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 783676696}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &803766767
 GameObject:
   m_ObjectHideFlags: 0
@@ -3224,6 +3262,7 @@ GameObject:
   - component: {fileID: 870016499}
   - component: {fileID: 870016498}
   - component: {fileID: 870016497}
+  - component: {fileID: 870016500}
   m_Layer: 5
   m_Name: Index10
   m_TagString: Untagged
@@ -3307,7 +3346,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3332,6 +3371,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 870016495}
   m_CullTransparentMesh: 1
+--- !u!114 &870016500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 870016495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &900178628
 GameObject:
   m_ObjectHideFlags: 0
@@ -4488,7 +4542,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1120282664
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4945,6 +4999,7 @@ GameObject:
   - component: {fileID: 1176373641}
   - component: {fileID: 1176373640}
   - component: {fileID: 1176373639}
+  - component: {fileID: 1176373642}
   m_Layer: 5
   m_Name: Index4
   m_TagString: Untagged
@@ -5028,7 +5083,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5053,6 +5108,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1176373637}
   m_CullTransparentMesh: 1
+--- !u!114 &1176373642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1176373637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1213882582
 GameObject:
   m_ObjectHideFlags: 0
@@ -5065,6 +5135,7 @@ GameObject:
   - component: {fileID: 1213882586}
   - component: {fileID: 1213882585}
   - component: {fileID: 1213882584}
+  - component: {fileID: 1213882587}
   m_Layer: 5
   m_Name: Index1
   m_TagString: Untagged
@@ -5148,7 +5219,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5173,6 +5244,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1213882582}
   m_CullTransparentMesh: 1
+--- !u!114 &1213882587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1213882582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1218264318
 GameObject:
   m_ObjectHideFlags: 0
@@ -5264,6 +5350,7 @@ GameObject:
   - component: {fileID: 1229341143}
   - component: {fileID: 1229341142}
   - component: {fileID: 1229341141}
+  - component: {fileID: 1229341144}
   m_Layer: 5
   m_Name: Index2
   m_TagString: Untagged
@@ -5347,7 +5434,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5372,6 +5459,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1229341139}
   m_CullTransparentMesh: 1
+--- !u!114 &1229341144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1229341139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1242784524
 GameObject:
   m_ObjectHideFlags: 0
@@ -5507,6 +5609,7 @@ GameObject:
   - component: {fileID: 1297392357}
   - component: {fileID: 1297392356}
   - component: {fileID: 1297392355}
+  - component: {fileID: 1297392358}
   m_Layer: 5
   m_Name: Index8
   m_TagString: Untagged
@@ -5590,7 +5693,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5615,6 +5718,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1297392353}
   m_CullTransparentMesh: 1
+--- !u!114 &1297392358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1297392353}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1329259226
 GameObject:
   m_ObjectHideFlags: 0
@@ -7595,7 +7713,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.4
-  m_Text: "\uC544\uC774\uD15C\uC774\uB984"
+  m_Text: "\uC138\uC885\uB300\uC655 \uB9E5\uBD81\uD504\uB85C \uB358\uC9D0 \uC0AC\uAC74"
 --- !u!222 &1745000401
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -7938,6 +8056,7 @@ GameObject:
   - component: {fileID: 1818907348}
   - component: {fileID: 1818907347}
   - component: {fileID: 1818907346}
+  - component: {fileID: 1818907349}
   m_Layer: 5
   m_Name: Index6
   m_TagString: Untagged
@@ -8021,7 +8140,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8046,6 +8165,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1818907344}
   m_CullTransparentMesh: 1
+--- !u!114 &1818907349
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1818907344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1820983841
 GameObject:
   m_ObjectHideFlags: 0
@@ -8216,6 +8350,7 @@ GameObject:
   - component: {fileID: 1931884390}
   - component: {fileID: 1931884389}
   - component: {fileID: 1931884388}
+  - component: {fileID: 1931884391}
   m_Layer: 5
   m_Name: Index9
   m_TagString: Untagged
@@ -8299,7 +8434,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8324,6 +8459,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1931884386}
   m_CullTransparentMesh: 1
+--- !u!114 &1931884391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1931884386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1934341073
 GameObject:
   m_ObjectHideFlags: 0
@@ -8337,6 +8487,7 @@ GameObject:
   - component: {fileID: 1934341075}
   - component: {fileID: 1934341074}
   - component: {fileID: 1934341078}
+  - component: {fileID: 1934341079}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -8445,6 +8596,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b3f50a4f9091004fb4bc4a74d37779f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuNavigationController
+--- !u!114 &1934341079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1934341073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a0011e0bfb560c4d9100fdf0cb07dad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RelicInventoryController
 --- !u!1 &1974967196
 GameObject:
   m_ObjectHideFlags: 0
@@ -8536,6 +8699,7 @@ GameObject:
   - component: {fileID: 1996779829}
   - component: {fileID: 1996779828}
   - component: {fileID: 1996779827}
+  - component: {fileID: 1996779830}
   m_Layer: 5
   m_Name: Index3
   m_TagString: Untagged
@@ -8619,7 +8783,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8644,6 +8808,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1996779825}
   m_CullTransparentMesh: 1
+--- !u!114 &1996779830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1996779825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &2040059570
 GameObject:
   m_ObjectHideFlags: 0
