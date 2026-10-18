@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// 플레이 시작 전 배치한 위치를 저장하고, 쥐가 플레이어를 발견하면 복원한다.
+[DefaultExecutionOrder(-200)]
+public class RatPuzzleManager : MonoBehaviour
+{
+    public Move player;
+    [Header("발견 시 플레이어 이동 위치")]
+    public Transform playerRespawnPoint;
+    public Vector2 playerRespawnPosition = new Vector2(-1f, 0f);
+    [Header("쥐 도망 한 칸 크기")]
+    [Min(0.01f)] public float cellSize = 1f;
+    [Min(0f)] public float detectionCooldown = 0.5f;
+
+    class RockState { public PushableRock rock; public Vector3 position; public Quaternion rotation; }
+    class RatState { public RatController rat; public Vector3 position; public RatController.Facing facing; public bool active; }
+    readonly List<RockState> rocks = new List<RockState>();
+    readonly List<RatState> rats = new List<RatState>();
+    readonly List<SpriteRenderer> ground = new List<SpriteRenderer>();
+    float nextDetectionTime;
+    bool initialized;
+
+    public static RatPuzzleManager FindFor(GameObject target)
+    {
+        foreach (var manager in FindObjectsByType<RatPuzzleManager>(FindObjectsSortMode.None))
+            if (manager.gameObject.scene == target.scene) return manager;
+        return null;
+    }
+
+    void Start() { CaptureInitialState(); }
+    public void CaptureInitialState()
+    {
+        rocks.Clear(); rats.Clear(); ground.Clear();
+        if (player == null)
+            foreach (var item in FindObjectsByType<Move>(FindObjectsSortMode.None))
+                if (item.gameObject.scene == gameObject.scene) { player = item; break; }
+        foreach (var rock in FindObjectsByType<PushableRock>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (rock.gameObject.scene == gameObject.scene)
+                rocks.Add(new RockState { rock = rock, position = rock.transform.position, rotation = rock.transform.rotation });
+        foreach (var rat in FindObjectsByType<RatController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (rat.gameObject.scene == gameObject.scene)
+            {
+                rat.manager = this;
+                rats.Add(new RatState { rat = rat, position = rat.transform.position, facing = rat.facing, active = rat.gameObject.activeSelf });
+            }
+        foreach (var sprite in FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+            if (sprite.gameObject.scene == gameObject.scene && sprite.sprite != null &&
+                sprite.sprite.name.StartsWith("TX Tileset Grass_"))
+                ground.Add(sprite);
+        initialized = true;
+    }
+
+    public bool IsEscapeCellFree(RatController rat, Vector2 position)
+    {
+        if (!initialized) CaptureInitialState();
+        bool onGrass = false;
+        foreach (var tile in ground)
+        {
+            if (tile == null || !tile.gameObject.activeInHierarchy) continue;
+            Bounds bounds = tile.bounds;
+            if (bounds.Contains(new Vector3(position.x, position.y, bounds.center.z))) { onGrass = true; break; }
+        }
+        if (!onGrass) return false;
+        foreach (var state in rats)
+            if (state.rat != null && state.rat != rat && state.rat.IsAlive && state.rat.IsBusy &&
+                (state.rat.ReservedPosition - position).sqrMagnitude < cellSize * cellSize * 0.5f) return false;
+        Physics2D.SyncTransforms();
+        var bodyCollider = rat.GetComponent<BoxCollider2D>();
+        Vector2 size = bodyCollider != null ? (Vector2)bodyCollider.bounds.size : Vector2.one * cellSize * 0.8f;
+        float tolerance = Mathf.Max(Physics2D.defaultContactOffset, 0.005f);
+        size = new Vector2(Mathf.Max(0.01f, size.x - tolerance * 2), Mathf.Max(0.01f, size.y - tolerance * 2));
+        Vector2 offset = bodyCollider != null ? (Vector2)bodyCollider.bounds.center - (Vector2)rat.transform.position : Vector2.zero;
+        foreach (var hit in Physics2D.OverlapBoxAll(position + offset, size, 0f))
+            if (IsRatObstacle(rat, hit)) return false;
+        return IsEscapePathClear(rat, position);
+    }
+
+    public static bool IsRatObstacle(RatController rat, Collider2D hit)
+    {
+        if (hit == null || hit.gameObject.scene != rat.gameObject.scene ||
+            hit.transform == rat.transform || hit.transform.IsChildOf(rat.transform)) return false;
+        if (hit.GetComponentInParent<RatObstacle>() != null ||
+            hit.GetComponentInParent<BoundaryGrass>() != null ||
+            hit.GetComponentInParent<PushableRock>() != null) return true;
+        var otherRat = hit.GetComponentInParent<RatController>();
+        if (otherRat != null && otherRat.IsAlive) return true;
+        for (var owner = hit.transform; owner != null; owner = owner.parent)
+            if (owner.CompareTag("Block") || owner.CompareTag("rock") || owner.CompareTag("PushableRock")) return true;
+        return false;
+    }
+
+    public bool IsEscapePathClear(RatController rat, Vector2 destination)
+    {
+        Vector2 delta = destination - (Vector2)rat.transform.position;
+        float distance = delta.magnitude;
+        if (distance < 0.00001f) return true;
+        var collider = rat.GetComponent<BoxCollider2D>();
+        if (collider == null) return false;
+        Physics2D.SyncTransforms();
+        Vector2 direction = delta / distance;
+        var filter = new ContactFilter2D();
+        filter.SetLayerMask(~0);
+        filter.useTriggers = true;
+        var hits = new List<RaycastHit2D>();
+        collider.Cast(direction, filter, hits, distance);
+        float tolerance = Mathf.Max(Physics2D.defaultContactOffset, 0.005f);
+        Bounds bounds = collider.bounds;
+        Vector2 sideways = new Vector2(-direction.y, direction.x);
+        float ownCenter = Vector2.Dot(bounds.center, sideways);
+        float ownRadius = Mathf.Abs(sideways.x) * bounds.extents.x + Mathf.Abs(sideways.y) * bounds.extents.y;
+        foreach (var hit in hits)
+        {
+            if (!IsRatObstacle(rat, hit.collider) || Vector2.Dot(hit.normal, direction) >= -0.001f) continue;
+            Bounds other = hit.collider.bounds;
+            float center = Vector2.Dot(other.center, sideways);
+            float radius = Mathf.Abs(sideways.x) * other.extents.x + Mathf.Abs(sideways.y) * other.extents.y;
+            float overlap = Mathf.Min(ownCenter + ownRadius, center + radius) - Mathf.Max(ownCenter - ownRadius, center - radius);
+            if (overlap > tolerance && hit.distance < distance - tolerance) return false;
+        }
+        return true;
+    }
+
+    void LateUpdate()
+    {
+        if (!initialized || player == null || Time.unscaledTime < nextDetectionTime) return;
+        foreach (var state in rats)
+            if (state.rat != null && state.rat.IsAlive && state.rat.gameObject.activeInHierarchy &&
+                state.rat.CanSeePlayer(player))
+            { ResetPuzzle(); break; }
+    }
+
+    public void ResetPuzzle()
+    {
+        if (!initialized) CaptureInitialState();
+        foreach (var state in rocks)
+            if (state.rock != null) state.rock.ResetToPosition(state.position, state.rotation);
+        foreach (var state in rats)
+            if (state.rat != null) state.rat.Restore(state.position, state.facing, state.active);
+        if (player != null)
+        {
+            var dialogue = DialogueSystem.FindFor(player.gameObject);
+            if (dialogue != null && dialogue.IsOpen) dialogue.Close(false);
+            Vector2 destination = playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
+            var interaction = player.GetComponent<PlayerInteraction>();
+            if (interaction != null) interaction.ResetPushInteraction();
+            player.ResetAfterTeleport(destination);
+        }
+        Physics2D.SyncTransforms();
+        nextDetectionTime = Time.unscaledTime + detectionCooldown;
+    }
+}
