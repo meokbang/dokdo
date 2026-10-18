@@ -85,7 +85,19 @@ public class Move : MonoBehaviour
     bool pushMovementBlocked;
     bool ratInteractionBlocked;
     bool dialogueInputBlocked;
-    public bool InputBlocked => externalInputBlocked || pushMovementBlocked || ratInteractionBlocked || dialogueInputBlocked;
+    bool menuInputBlocked;
+    public bool InputBlocked => externalInputBlocked || pushMovementBlocked || ratInteractionBlocked || dialogueInputBlocked || menuInputBlocked;
+
+    // 메뉴 잠금은 대화/돌 밀기의 잠금과 별개로 해제한다.
+    public void SetMenuInputBlocked(bool blocked)
+    {
+        menuInputBlocked = blocked;
+        if (blocked)
+        {
+            input = Vector2.zero;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+        }
+    }
 
     public void ResetAfterTeleport(Vector2 destination)
     {
