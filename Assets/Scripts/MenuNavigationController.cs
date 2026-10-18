@@ -9,7 +9,7 @@ using UButton = UnityEngine.UI.Button;
 /// <summary>
 /// Canvas 아래에 배치된 일시정지 메뉴 창들을 제어합니다.
 /// 기존 계층 이름으로 참조를 찾아 Canvas에만 부착하면 됩니다.
-/// 메뉴가 열려 있는 동안에는 Player의 Move 컴포넌트를 꺼서 게임 조작이 섞이지 않게 합니다.
+/// 메뉴가 열려 있는 동안에는 Move의 메뉴 입력 잠금으로 게임 조작을 막습니다.
 /// </summary>
 public sealed class MenuNavigationController : MonoBehaviour
 {
@@ -31,12 +31,11 @@ public sealed class MenuNavigationController : MonoBehaviour
     private GameObject settingsWindow;
     private RectTransform menuPointer;
     private RectTransform savePointer;
-    private Behaviour playerMove;
+    private Move playerMove;
 
     private Window currentWindow;
     private SaveLoadMode saveLoadMode;
     private int selectedIndex;
-    private bool movementWasEnabledBeforeMenu;
     // 메뉴를 열지 않은 초기 상태에서 Awake/CloseAll이 이동 상태를 바꾸지 않게 합니다.
     private bool movementLocked;
     // 하위 창에서 Menu로 돌아오게 한 Enter/Space가 같은 프레임의 Menu 입력으로
@@ -56,9 +55,9 @@ public sealed class MenuNavigationController : MonoBehaviour
         menuPointer = Find("Menu/MenuPointer")?.GetComponent<RectTransform>();
         savePointer = Find("SaveLoadWindow/SavePointer")?.GetComponent<RectTransform>();
 
-        // Player가 가진 Move를 Behaviour로 받아 메뉴 중에만 안전하게 비활성화합니다.
+        // 이동 컴포넌트를 끄지 않고 이동과 상호작용을 함께 잠급니다.
         GameObject player = GameObject.Find("Player");
-        playerMove = player == null ? null : player.GetComponent("Move") as Behaviour;
+        playerMove = player == null ? null : player.GetComponent<Move>();
 
         // 메인 메뉴의 이동 경로를 연결합니다.
         AddMenuButton("SaveMenuButton", OpenSave);
@@ -373,16 +372,15 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (locked)
         {
             if (movementLocked) return;
-            movementWasEnabledBeforeMenu = playerMove.enabled;
-            playerMove.enabled = false;
+            playerMove.SetMenuInputBlocked(true);
             movementLocked = true;
         }
         else
         {
             // CloseAll은 시작 시에도 실행됩니다. 이 컨트롤러가 실제로 잠갔던 경우에만
-            // 원래 이동 상태를 복구합니다.
+            // 메뉴 잠금만 해제하고 대화/돌 밀기의 잠금은 유지합니다.
             if (!movementLocked) return;
-            playerMove.enabled = movementWasEnabledBeforeMenu;
+            playerMove.SetMenuInputBlocked(false);
             movementLocked = false;
         }
     }
