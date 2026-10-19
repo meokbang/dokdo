@@ -118,7 +118,7 @@ public class DialogueChoiceView : MonoBehaviour
         if (number >= 0 && number < count) { selected = number; Refresh(); onChoose?.Invoke(selected); return; }
         if (allowClick && GameplayInput.ClickPressed && hovered >= 0)
         { selected = hovered; Refresh(); onChoose?.Invoke(selected); return; }
-        if (allowZ && GameplayInput.InteractPressed) onChoose?.Invoke(selected);
+        if (allowZ && GameplayInput.DialoguePressed) onChoose?.Invoke(selected);
     }
 
     public void Hide()

@@ -130,7 +130,7 @@ public class DialogueSystem : MonoBehaviour
         }
         bool clicked = allowClick && GameplayInput.ClickPressed &&
             RectTransformUtility.RectangleContainsScreenPoint(panel.transform as RectTransform, GameplayInput.PointerPosition, null);
-        if ((allowZ && GameplayInput.InteractPressed) || clicked) Advance();
+        if ((allowZ && GameplayInput.DialoguePressed) || clicked) Advance();
         if (IsOpen && nextArrow != null)
             nextArrow.anchoredPosition = arrowBasePosition + Vector2.up * (Mathf.Sin(Time.unscaledTime * 4f) * 2f);
     }
@@ -186,6 +186,14 @@ public class DialogueSystem : MonoBehaviour
         if (current != null && current.changeProgressOnFinish) progress = current.progressAfterFinish;
     }
 
+    void ApplyCompletionReward()
+    {
+        // 대사를 끝까지 본 경우에만 DialogueDatabase에 설정된 유물을 보유 처리합니다.
+        // -1은 보상 없음이며, 유물 번호는 RelicInventoryController의 목록 순서를 사용합니다.
+        if (current != null && current.rewardRelicIndex >= 0)
+            RelicInventoryController.SetOwned(current.rewardRelicIndex, true);
+    }
+
     public void SelectChoice(int index)
     {
         if (!IsOpen || pendingChoice != null || activeChoices == null || index < 0 || index >= activeChoices.Length) return;
@@ -237,7 +245,11 @@ public class DialogueSystem : MonoBehaviour
 
     public void Close(bool completed = false)
     {
-        if (completed && IsOpen) ApplyEntryProgress();
+        if (completed && IsOpen)
+        {
+            ApplyEntryProgress();
+            ApplyCompletionReward();
+        }
         activeChoices = null;
         pendingChoice = null;
         pendingNext = null;
