@@ -7,7 +7,7 @@ using UButton = UnityEngine.UI.Button;
 
 /// <summary>
 /// 유물 인벤토리의 10칸 목록, 3개 페이지, 상세 창과 보유 여부를 관리합니다.
-/// 각 유물의 보유 여부는 PlayerPrefs에 저장하며, 새 게임의 기본값은 모두 없음입니다.
+/// 보유 여부는 현재 실행 중에만 유지하며, 저장/불러오기 기능이 구현되기 전에는 자동으로 불러오지 않습니다.
 /// </summary>
 public sealed class RelicInventoryController : MonoBehaviour
 {
@@ -63,6 +63,17 @@ public sealed class RelicInventoryController : MonoBehaviour
         new("독도 폭격 사건 보고서", "미군의 오폭 사고 조사 과정에서 작성된 보고서이며 독도가 한국의 일부임을 명시하였다."),
         new("단체 사진", "독도 여정을 마무리 지으며 찍은 사진이다. 여정을 하며 만난 친구들이 모두 나와 있다.")
     };
+
+    // 저장/불러오기 기능이 완성되기 전까지는 실행 중에만 보유 상태를 보관합니다.
+    // 따라서 이전 실행의 PlayerPrefs 값이 새 게임 시작 상태에 영향을 주지 않습니다.
+    private static readonly bool[] RuntimeOwnedRelics = new bool[Relics.Length];
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRuntimeOwnership()
+    {
+        // 도메인 새로고침을 끈 에디터에서도 Play를 시작할 때 항상 미보유 상태로 초기화합니다.
+        System.Array.Clear(RuntimeOwnedRelics, 0, RuntimeOwnedRelics.Length);
+    }
 
     [SerializeField, Tooltip("유물 번호(item0~item29)와 같은 순서로 연결할 아이콘 스프라이트입니다.")]
     private Sprite[] relicSprites = new Sprite[0];
@@ -130,9 +141,10 @@ public sealed class RelicInventoryController : MonoBehaviour
             {
                 if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame) ShowAdjacentDetail(-1);
                 else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame) ShowAdjacentDetail(1);
-                // 상세 창은 Enter, 숫자패드 Enter, Space, Esc 모두 목록으로 돌아갑니다.
+                // 상세 창은 Z, Enter, 숫자패드 Enter, Space, Esc 모두 목록으로 돌아갑니다.
                 else if (Keyboard.current.escapeKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame ||
-                         Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame) CloseDetail();
+                         Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame ||
+                         Keyboard.current.zKey.wasPressedThisFrame) CloseDetail();
             }
             return;
         }
@@ -168,7 +180,8 @@ public sealed class RelicInventoryController : MonoBehaviour
         else if (Keyboard.current.downArrowKey.wasPressedThisFrame || Keyboard.current.sKey.wasPressedThisFrame) MovePointer(1, 0);
         else if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame) MovePointer(0, -1);
         else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame) MovePointer(0, 1);
-        else if (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame) ActivateSelection();
+        else if (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame ||
+                 Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.zKey.wasPressedThisFrame) ActivateSelection();
     }
 
     private void MovePointer(int rowDirection, int columnDirection)
@@ -272,8 +285,11 @@ public sealed class RelicInventoryController : MonoBehaviour
         RefreshPage();
 
         RelicData relic = Relics[relicIndex];
-        if (detailName != null) detailName.text = relic.Name;
-        if (detailDescription != null) detailDescription.text = relic.Description;
+        bool isOwned = IsOwned(relicIndex);
+        // 미보유 유물은 목록에서는 이미지로 구분하되, 상세 정보는 숨겨 수집 동기를 유지합니다.
+        if (detailName != null) detailName.text = isOwned ? relic.Name : "???";
+        if (detailDescription != null)
+            detailDescription.text = isOwned ? relic.Description : "아직 얻지 못한 유물입니다.";
         if (detailImage != null)
         {
             // 목록에서 선택한 유물의 이미지를 상세창에도 같은 순서로 표시합니다.
@@ -281,11 +297,10 @@ public sealed class RelicInventoryController : MonoBehaviour
             detailImage.sprite = relicSprite;
             detailImage.enabled = relicSprite != null;
             detailImage.preserveAspect = true;
-            detailImage.color = new Color(1f, 1f, 1f, IsOwned(relicIndex) ? 1f : 0.35f);
+            detailImage.color = new Color(1f, 1f, 1f, isOwned ? 1f : 0.35f);
         }
         if (detailOwned != null)
         {
-            bool isOwned = IsOwned(relicIndex);
             detailOwned.text = isOwned ? "보유함" : "보유하지 않음";
             // 보유 여부를 글자뿐 아니라 색으로도 즉시 구분할 수 있게 표시합니다.
             detailOwned.color = isOwned
@@ -349,7 +364,13 @@ public sealed class RelicInventoryController : MonoBehaviour
     {
         if (target == null || pointer == null) return;
         pointer.position = target.transform.position;
-        pointer.sizeDelta = target.GetComponent<RectTransform>().sizeDelta + new Vector2(10f, 10f);
+        RectTransform targetRect = target.GetComponent<RectTransform>();
+        if (targetRect == null) return;
+
+        // 뒤로가기와 페이지 화살표 아이콘은 포인터가 버튼과 정확히 같은 크기로 표시됩니다.
+        bool isIconButton = target.name.StartsWith("GoBack") ||
+                            target == previousPageButton || target == nextPageButton;
+        pointer.sizeDelta = isIconButton ? targetRect.sizeDelta : targetRect.sizeDelta + new Vector2(10f, 10f);
     }
 
     private void RefreshPage()
@@ -372,15 +393,15 @@ public sealed class RelicInventoryController : MonoBehaviour
         }
     }
 
-    /// <summary>다른 게임 시스템에서 유물을 얻었을 때 호출해 보유 상태를 저장합니다.</summary>
+    /// <summary>다른 게임 시스템에서 유물을 얻었을 때 현재 실행의 보유 상태를 갱신합니다.</summary>
     public static void SetOwned(int relicIndex, bool owned)
     {
         if (relicIndex < 0 || relicIndex >= Relics.Length) return;
-        PlayerPrefs.SetInt("RelicOwned_" + relicIndex, owned ? 1 : 0);
-        PlayerPrefs.Save();
+        RuntimeOwnedRelics[relicIndex] = owned;
     }
 
-    private static bool IsOwned(int relicIndex) => PlayerPrefs.GetInt("RelicOwned_" + relicIndex, 0) == 1;
+    private static bool IsOwned(int relicIndex) =>
+        relicIndex >= 0 && relicIndex < RuntimeOwnedRelics.Length && RuntimeOwnedRelics[relicIndex];
 
     private void AddButton(string path, UnityEngine.Events.UnityAction action)
     {

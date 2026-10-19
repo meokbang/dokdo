@@ -60,7 +60,8 @@ public class PlayerInteraction : MonoBehaviour
     void Awake() { movement = GetComponent<Move>(); body = GetComponent<Collider2D>(); }
     void Update()
     {
-        if (GameplayInput.InteractPressed) TryInteract();
+        // 대화 대상은 Z뿐 아니라 Enter와 Space로도 시작할 수 있습니다.
+        if (GameplayInput.DialoguePressed) TryInteract();
     }
     void GetCheckBox(out Vector2 center, out Vector2 size, Vector2? capturedDirection = null)
     {

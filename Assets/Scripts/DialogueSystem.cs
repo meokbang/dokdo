@@ -130,7 +130,7 @@ public class DialogueSystem : MonoBehaviour
         }
         bool clicked = allowClick && GameplayInput.ClickPressed &&
             RectTransformUtility.RectangleContainsScreenPoint(panel.transform as RectTransform, GameplayInput.PointerPosition, null);
-        if ((allowZ && GameplayInput.InteractPressed) || clicked) Advance();
+        if ((allowZ && GameplayInput.DialoguePressed) || clicked) Advance();
         if (IsOpen && nextArrow != null)
             nextArrow.anchoredPosition = arrowBasePosition + Vector2.up * (Mathf.Sin(Time.unscaledTime * 4f) * 2f);
     }
