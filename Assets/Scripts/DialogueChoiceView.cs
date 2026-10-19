@@ -24,7 +24,7 @@ public class DialogueChoiceView : MonoBehaviour
     Camera eventCamera;
     public bool IsVisible => root != null && root.gameObject.activeSelf;
 
-    public void Show(RectTransform panel, TMP_FontAsset font, DialogueDatabase.Choice[] choices, Action<int> choose)
+    public void Show(RectTransform panel, TMP_FontAsset font, DialogueDatabase.Choice[] choices, Action<int> choose, bool centered = false)
     {
         if (root == null)
         {
@@ -34,6 +34,10 @@ public class DialogueChoiceView : MonoBehaviour
             root.pivot = new Vector2(1f, 0f);
             root.anchoredPosition = new Vector2(-8f, 12f);
         }
+        root.SetParent(panel, false);
+        root.anchorMin = root.anchorMax = centered ? new Vector2(0.5f, 0.5f) : new Vector2(1f, 1f);
+        root.pivot = centered ? new Vector2(0.5f, 0.5f) : new Vector2(1f, 0f);
+        root.anchoredPosition = centered ? new Vector2(0f, -10f) : new Vector2(-8f, 12f);
         count = choices.Length;
         onChoose = choose;
         selected = 0;
@@ -45,7 +49,8 @@ public class DialogueChoiceView : MonoBehaviour
         var canvasRect = canvas != null ? canvas.transform as RectTransform : null;
         float available = canvasRect != null ? Mathf.Max(70f, canvasRect.rect.height - panel.rect.height - 60f) : 450f;
         float height = Mathf.Min(rowHeight, Mathf.Max(20f, (available - spacing * (count - 1)) / Mathf.Max(1, count)));
-        root.sizeDelta = new Vector2(Mathf.Min(width, Mathf.Max(100f, panel.rect.width - 16f)), count * (height + spacing) - spacing);
+        if (centered) height = Mathf.Min(120f, (panel.rect.height * 0.7f - spacing * (count - 1)) / Mathf.Max(1, count));
+        root.sizeDelta = new Vector2(centered ? Mathf.Min(1040f, panel.rect.width * 0.84f) : Mathf.Min(width, Mathf.Max(100f, panel.rect.width - 16f)), count * (height + spacing) - spacing);
         while (backgrounds.Count < count) CreateRow();
         for (int i = 0; i < backgrounds.Count; i++)
         {
@@ -58,11 +63,12 @@ public class DialogueChoiceView : MonoBehaviour
             rt.sizeDelta = new Vector2(0f, height);
             rt.anchoredPosition = new Vector2(0f, -i * (height + spacing));
             labels[i].font = font;
-            labels[i].fontSizeMax = Mathf.Min(fontSize, height * 0.42f);
-            labels[i].fontSizeMin = Mathf.Min(10f, labels[i].fontSizeMax);
+            labels[i].fontSizeMax = centered ? 24f : Mathf.Min(fontSize, height * 0.42f);
+            labels[i].fontSizeMin = Mathf.Min(centered ? 18f : 10f, labels[i].fontSizeMax);
             labels[i].fontSize = labels[i].fontSizeMax;
             labels[i].text = (i < 9 ? (i + 1) + ". " : "") + (choices[i]?.text ?? "");
             labels[i].color = textColor;
+            labels[i].overflowMode = centered ? TextOverflowModes.Overflow : TextOverflowModes.Ellipsis;
         }
         root.gameObject.SetActive(true);
         Refresh();

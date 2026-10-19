@@ -99,6 +99,22 @@ public static class GameplayInput
         }
     }
 
+    public static bool CancelPressed
+    {
+        get
+        {
+            bool pressed = false;
+#if ENABLE_INPUT_SYSTEM
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            pressed = keyboard != null && keyboard.xKey.wasPressedThisFrame;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            pressed |= Input.GetKeyDown(KeyCode.X);
+#endif
+            return pressed;
+        }
+    }
+
     public static bool FastDialogueHeld
     {
         get

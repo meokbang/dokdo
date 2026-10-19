@@ -400,7 +400,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         RuntimeOwnedRelics[relicIndex] = owned;
     }
 
-    private static bool IsOwned(int relicIndex) =>
+    public static bool IsOwned(int relicIndex) =>
         relicIndex >= 0 && relicIndex < RuntimeOwnedRelics.Length && RuntimeOwnedRelics[relicIndex];
 
     private void AddButton(string path, UnityEngine.Events.UnityAction action)

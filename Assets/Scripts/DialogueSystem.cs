@@ -11,6 +11,7 @@ public class DialogueSystem : MonoBehaviour
     [Header("대화창 연결")]
     [SerializeField] GameObject panel;
     [SerializeField] TextMeshProUGUI speakerText;
+    [SerializeField] GameObject speakerPlate;
     [SerializeField] TextMeshProUGUI bodyText;
     [SerializeField] RectTransform nextArrow;
     [SerializeField] DialogueChoiceView choiceView;
@@ -34,6 +35,7 @@ public class DialogueSystem : MonoBehaviour
     public int Progress { get => progress; set => progress = value; }
     public bool IsOpen { get; private set; }
     public DialogueDatabase Database { get => database; set => database = value; }
+    System.Action completionCallback;
     DialogueDatabase.Entry current;
     Move player;
     int lineIndex;
@@ -50,6 +52,9 @@ public class DialogueSystem : MonoBehaviour
 
     void Awake()
     {
+        if (speakerPlate == null && speakerText != null && speakerText.transform.parent != null &&
+            speakerText.transform.parent.name == "SpeakerPlate")
+            speakerPlate = speakerText.transform.parent.gameObject;
         if (nextArrow != null) arrowBasePosition = nextArrow.anchoredPosition;
         if (panel != null) panel.SetActive(false);
     }
@@ -64,6 +69,7 @@ public class DialogueSystem : MonoBehaviour
             Debug.LogError("DialogueSystem의 대화창 UI 연결이 비어 있습니다.", this);
             return false;
         }
+        completionCallback = null;
         interactionObjectName = target.name;
         current = entry;
         player = speakerPlayer;
@@ -73,16 +79,41 @@ public class DialogueSystem : MonoBehaviour
         IsOpen = true;
         player.SetDialogueInputBlocked(true);
         panel.SetActive(true);
-        speakerText.text = string.IsNullOrEmpty(entry.speakerName) ? target.name : entry.speakerName;
+        SetSpeaker(string.IsNullOrEmpty(entry.speakerName) ? target.name : entry.speakerName);
         ShowLine();
         return true;
+    }
+
+    // 씬 이벤트/토론도 기존 페이지 나누기와 글자 표시를 그대로 사용한다.
+    public bool ShowConversation(string speaker, string[] lines, System.Action onCompleted)
+    {
+        if (IsOpen || lines == null || lines.Length == 0 || panel == null || speakerText == null || bodyText == null) return false;
+        interactionObjectName = speaker ?? "";
+        current = new DialogueDatabase.Entry { speakerName = speaker ?? "", lines = lines };
+        player = null;
+        lineIndex = 0;
+        openedFrame = Time.frameCount;
+        lastAdvancedFrame = -1;
+        completionCallback = onCompleted;
+        IsOpen = true;
+        panel.SetActive(true);
+        ShowLine();
+        return true;
+    }
+
+    void SetSpeaker(string name)
+    {
+        speakerText.text = name ?? "";
+        bool named = !string.IsNullOrWhiteSpace(name);
+        if (speakerPlate != null) speakerPlate.SetActive(named);
+        else speakerText.gameObject.SetActive(named);
     }
 
     void ShowLine()
     {
         activeChoices = null;
         if (choiceView != null) choiceView.Hide();
-        speakerText.text = string.IsNullOrEmpty(current.speakerName) ? interactionObjectName : current.speakerName;
+        SetSpeaker(string.IsNullOrEmpty(current.speakerName) ? interactionObjectName : current.speakerName);
         bodyText.text = current.lines[lineIndex] ?? "";
         bodyText.pageToDisplay = 1;
         BeginPage();
@@ -216,7 +247,7 @@ public class DialogueSystem : MonoBehaviour
         pendingChoice = choice;
         pendingNext = next;
         openedFrame = Time.frameCount;
-        speakerText.text = playerSpeakerName;
+        SetSpeaker(playerSpeakerName);
         bodyText.text = choice.text ?? "";
         bodyText.pageToDisplay = 1;
         BeginPage();
@@ -239,12 +270,14 @@ public class DialogueSystem : MonoBehaviour
         current = next;
         lineIndex = 0;
         openedFrame = Time.frameCount;
-        speakerText.text = string.IsNullOrEmpty(next.speakerName) ? interactionObjectName : next.speakerName;
+        SetSpeaker(string.IsNullOrEmpty(next.speakerName) ? interactionObjectName : next.speakerName);
         ShowLine();
     }
 
     public void Close(bool completed = false)
     {
+        var callback = completed && IsOpen ? completionCallback : null;
+        completionCallback = null;
         if (completed && IsOpen)
         {
             ApplyEntryProgress();
@@ -260,6 +293,7 @@ public class DialogueSystem : MonoBehaviour
         IsOpen = false;
         if (panel != null) panel.SetActive(false);
         if (nextArrow != null) nextArrow.anchoredPosition = arrowBasePosition;
+        callback?.Invoke();
     }
 
     void OnDisable() { Close(false); }
