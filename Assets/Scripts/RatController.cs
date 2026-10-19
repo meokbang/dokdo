@@ -12,6 +12,9 @@ public class RatController : MonoBehaviour
     public Sprite northSprite, eastSprite, southSprite, westSprite;
     public Transform directionMarker;
     public Transform directionVisual;
+    [Header("사망 시 영혼 효과")]
+    [SerializeField] RatSoulEffect deathEffectPrefab;
+    RatSoulEffect activeSoul;
     [Header("보이는 움직임")]
     [Min(0.01f)] public float moveDuration = 0.25f;
     [Min(0.01f)] public float turnDuration = 0.2f;
@@ -100,13 +103,33 @@ public class RatController : MonoBehaviour
             StartCoroutine(EscapeRoutine(destination, escape));
             return;
         }
+        Die();
+    }
+
+    public void Die()
+    {
+        if (!IsAlive) return;
         IsAlive = false;
+        if (deathEffectPrefab != null)
+        {
+            activeSoul = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(activeSoul.gameObject, gameObject.scene);
+            var sourceRenderer = GetComponentInChildren<SpriteRenderer>();
+            var effectRenderer = activeSoul.GetComponent<SpriteRenderer>();
+            if (sourceRenderer != null && effectRenderer != null)
+            {
+                effectRenderer.sortingLayerID = sourceRenderer.sortingLayerID;
+                effectRenderer.sortingOrder = Mathf.Max(effectRenderer.sortingOrder, sourceRenderer.sortingOrder + 1);
+            }
+        }
         gameObject.SetActive(false);
     }
 
     public void Restore(Vector3 position, Facing initialFacing, bool active)
     {
         StopAllCoroutines();
+        if (activeSoul != null) Destroy(activeSoul.gameObject);
+        activeSoul = null;
         IsBusy = false;
         if (interactionLockOwned && manager != null && manager.player != null)
             manager.player.SetRatInteractionBlocked(false);

@@ -1045,6 +1045,7 @@ MonoBehaviour:
   westSprite: {fileID: 2080006527, guid: 0cdfd8ab71d968244a8ac9b676297ef1, type: 3}
   directionMarker: {fileID: 0}
   directionVisual: {fileID: 378251073}
+  deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
 --- !u!61 &83931799
@@ -7792,6 +7793,7 @@ MonoBehaviour:
   westSprite: {fileID: 2080006527, guid: 0cdfd8ab71d968244a8ac9b676297ef1, type: 3}
   directionMarker: {fileID: 0}
   directionVisual: {fileID: 631827495}
+  deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
 --- !u!61 &574409472
@@ -12630,6 +12632,7 @@ MonoBehaviour:
   westSprite: {fileID: 2080006527, guid: 0cdfd8ab71d968244a8ac9b676297ef1, type: 3}
   directionMarker: {fileID: 0}
   directionVisual: {fileID: 1305327478}
+  deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
 --- !u!61 &1021274813
@@ -14876,6 +14879,7 @@ MonoBehaviour:
   westSprite: {fileID: 2080006527, guid: 0cdfd8ab71d968244a8ac9b676297ef1, type: 3}
   directionMarker: {fileID: 0}
   directionVisual: {fileID: 340559301}
+  deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
 --- !u!61 &1179662134
@@ -15998,6 +16002,7 @@ MonoBehaviour:
   westSprite: {fileID: 2080006527, guid: 0cdfd8ab71d968244a8ac9b676297ef1, type: 3}
   directionMarker: {fileID: 0}
   directionVisual: {fileID: 1058683519}
+  deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
 --- !u!61 &1261240593
@@ -18031,6 +18036,7 @@ MonoBehaviour:
   westSprite: {fileID: 2080006527, guid: 0cdfd8ab71d968244a8ac9b676297ef1, type: 3}
   directionMarker: {fileID: 0}
   directionVisual: {fileID: 843628917}
+  deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
 --- !u!61 &1357110933
@@ -24706,6 +24712,7 @@ MonoBehaviour:
   westSprite: {fileID: 2080006527, guid: 0cdfd8ab71d968244a8ac9b676297ef1, type: 3}
   directionMarker: {fileID: 0}
   directionVisual: {fileID: 91506813}
+  deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
 --- !u!61 &1978040740
