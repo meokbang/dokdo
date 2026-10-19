@@ -52,6 +52,7 @@
   <ItemGroup>
     <Compile Include="Assets\Scripts\RatObstacle.cs" />
     <Compile Include="Assets\Scripts\PlayerSpriteAnimation.cs" />
+    <Compile Include="Assets\Scripts\StartMenuController.cs" />
     <Compile Include="Assets\Scripts\RelicInventoryController.cs" />
     <Compile Include="Assets\Scripts\enums.cs" />
     <Compile Include="Assets\Scripts\DialogueDatabase.cs" />
