@@ -46,12 +46,18 @@ public class RatController : MonoBehaviour
     void RefreshAppearance()
     {
         var renderer = GetComponent<SpriteRenderer>();
+        if (renderer == null && directionVisual != null)
+            renderer = directionVisual.GetComponentInChildren<SpriteRenderer>(true);
         Sprite sprite = facing == Facing.North ? northSprite : facing == Facing.East ? eastSprite :
             facing == Facing.South ? southSprite : westSprite;
         if (renderer != null && sprite != null) renderer.sprite = sprite;
         if (directionVisual != null)
             directionVisual.localRotation = Quaternion.Euler(0f, 0f,
                 facing == Facing.North ? 0f : facing == Facing.East ? -90f : facing == Facing.South ? 180f : 90f);
+        // 방향별 그림은 원래 그려진 방향을 사용하고, 부모 회전이 중복 적용되지 않게 한다.
+        if (renderer != null && directionVisual != null &&
+            renderer.transform != transform && renderer.transform.IsChildOf(directionVisual))
+            renderer.transform.rotation = transform.rotation;
         if (directionMarker != null)
             directionMarker.localPosition = new Vector3(FacingDirection.x * 0.35f, FacingDirection.y * 0.35f, -0.01f);
     }
