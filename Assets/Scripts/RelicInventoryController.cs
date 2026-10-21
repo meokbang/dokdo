@@ -141,10 +141,8 @@ public sealed class RelicInventoryController : MonoBehaviour
             {
                 if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame) ShowAdjacentDetail(-1);
                 else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame) ShowAdjacentDetail(1);
-                // 상세 창은 Z, Enter, 숫자패드 Enter, Space, Esc 모두 목록으로 돌아갑니다.
-                else if (Keyboard.current.escapeKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame ||
-                         Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame ||
-                         Keyboard.current.zKey.wasPressedThisFrame) CloseDetail();
+                // 상세 창은 확인 키 또는 메뉴/뒤로가기 키로 목록으로 돌아갑니다.
+                else if (GameplayInput.MenuPressed || GameplayInput.ConfirmPressed) CloseDetail();
             }
             return;
         }
@@ -174,14 +172,13 @@ public sealed class RelicInventoryController : MonoBehaviour
         wasInventoryVisible = true;
 
         if (Keyboard.current == null) return;
-        if (Keyboard.current.escapeKey.wasPressedThisFrame) return;
+        if (GameplayInput.MenuPressed) return;
 
         if (Keyboard.current.upArrowKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame) MovePointer(-1, 0);
         else if (Keyboard.current.downArrowKey.wasPressedThisFrame || Keyboard.current.sKey.wasPressedThisFrame) MovePointer(1, 0);
         else if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame) MovePointer(0, -1);
         else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame) MovePointer(0, 1);
-        else if (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame ||
-                 Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.zKey.wasPressedThisFrame) ActivateSelection();
+        else if (GameplayInput.ConfirmPressed) ActivateSelection();
     }
 
     private void MovePointer(int rowDirection, int columnDirection)

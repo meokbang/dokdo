@@ -75,7 +75,8 @@ MonoBehaviour:
     requiredProgress: -1
     speakerName: Rocky
     lines:
-    - "\uADF8\uC800 \uB3CC\uC774\uB2E4."
+    - "\uADF8\uC800 \uB3CC\uC774\uB2E4. (\uB2F9\uC2E0\uC740 \uD654\uC0B0\uC554\uC744
+      \uC5BB\uC5C8\uB2E4! \uBB50\uD558\uB294\uC9C0\uB294 \uC544\uC9C1 \uC548\uC815\uD574\uC9D0)"
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0

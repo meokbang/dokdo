@@ -32,6 +32,14 @@ public class DialogueSystem : MonoBehaviour
     public bool IsTyping => IsOpen && visibleCharacters < pageEnd;
 
     public int Progress { get => progress; set => progress = value; }
+    /// <summary>현재 대화의 초당 글자 수입니다. 설정 메뉴에서 1 이상으로만 변경합니다.</summary>
+    public float CharactersPerSecond
+    {
+        get => charactersPerSecond;
+        set => charactersPerSecond = Mathf.Max(1f, value);
+    }
+    /// <summary>켜져 있으면 X 키를 누르지 않아도 빠른 대사 표시 배율을 사용합니다.</summary>
+    public bool AutoFastForward { get; set; }
     public bool IsOpen { get; private set; }
     public DialogueDatabase Database { get => database; set => database = value; }
     DialogueDatabase.Entry current;
@@ -109,7 +117,8 @@ public class DialogueSystem : MonoBehaviour
     void AdvanceTyping(float deltaTime)
     {
         if (!IsTyping) return;
-        float multiplier = GameplayInput.FastDialogueHeld ? Mathf.Max(1f, fastForwardMultiplier) : 1f;
+        bool fastForward = GameplayInput.FastDialogueHeld || AutoFastForward;
+        float multiplier = fastForward ? Mathf.Max(1f, fastForwardMultiplier) : 1f;
         characterRemainder += Mathf.Max(0f, deltaTime) * Mathf.Max(1f, charactersPerSecond) * multiplier;
         int count = Mathf.FloorToInt(characterRemainder);
         if (count <= 0) return;
