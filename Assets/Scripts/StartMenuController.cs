@@ -30,6 +30,12 @@ public class StartMenuController : MonoBehaviour
     // 뒤로가기 버튼의 On Click에 연결하는 public 메서드입니다.
     public void ShowTitle()
     {
+        // 여기에 추가
+        if (GameSessionManager.Instance != null &&
+            GameSessionManager.Instance.IsLoading)
+        {
+            return;
+        }
         // SetActive(true)는 표시, false는 숨김입니다. 자식 오브젝트에도 적용됩니다.
         titlePanel.SetActive(true);
         gameSelectPanel.SetActive(false);
@@ -42,6 +48,12 @@ public class StartMenuController : MonoBehaviour
     // 실제 새 게임 실행과 저장 데이터 불러오기는 여기서 처리하지 않습니다.
     public void ShowGameSelect()
     {
+        // 여기에 추가
+        if (GameSessionManager.Instance != null &&
+            GameSessionManager.Instance.IsLoading)
+        {
+            return;
+        }
         titlePanel.SetActive(false);
         gameSelectPanel.SetActive(true);
 
@@ -66,6 +78,29 @@ public class StartMenuController : MonoBehaviour
     // NewGameButton에서 호출할 씬 이동 메서드입니다.
     public void StartNewGame()
     {
+        // 여기에 추가
+        if(GameSessionManager.Instance != null &&
+            GameSessionManager.Instance.IsLoading)
+        {
+            return;
+        }
         SceneManager.LoadSceneAsync("Assets/a.unity");
     } 
+
+    // 시작 화면에서 선택한 슬롯의 저장 데이터를 불러옵니다.
+    // slot에는 버튼에서 지정한 1, 2, 3이 전달됩니다.
+    public void LoadSavedGame(int slot)
+    {
+        if (GameSessionManager.Instance == null)
+        {
+            Debug.LogError("GameSessionManager가 없습니다.");
+            return;
+        }
+
+        // 로딩 중에 버튼을 여러 번 눌러도 중복 실행하지 않습니다.
+        if (GameSessionManager.Instance.IsLoading)
+            return;
+
+        GameSessionManager.Instance.LoadSlot(slot);
+    }
 }
