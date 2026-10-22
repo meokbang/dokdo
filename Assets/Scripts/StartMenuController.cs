@@ -1,5 +1,8 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement; // 새 게임의 플레이 씬으로 이동
+
+
 
 // 같은 시작 씬 안에서 제목 화면과 게임 선택 창을 전환합니다.
 // 화면이 바뀔 때 첫 번째 버튼을 선택해 키보드로 바로 조작할 수 있게 합니다.
@@ -60,4 +63,9 @@ public class StartMenuController : MonoBehaviour
         // 현재 화면에서 키보드 입력을 받을 버튼을 지정합니다.
         EventSystem.current.SetSelectedGameObject(button.gameObject);
     }
+    // NewGameButton에서 호출할 씬 이동 메서드입니다.
+    public void StartNewGame()
+    {
+        SceneManager.LoadSceneAsync("Assets/a.unity");
+    } 
 }

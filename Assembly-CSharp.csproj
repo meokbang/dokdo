@@ -54,6 +54,7 @@
     <Compile Include="Assets\Scripts\PlayerSpriteAnimation.cs" />
     <Compile Include="Assets\Scripts\StartMenuController.cs" />
     <Compile Include="Assets\Scripts\RelicInventoryController.cs" />
+    <Compile Include="Assets\Scripts\SaveFileManager.cs" />
     <Compile Include="Assets\Scripts\enums.cs" />
     <Compile Include="Assets\Scripts\DialogueDatabase.cs" />
     <Compile Include="Assets\Scripts\DataManager.cs" />
@@ -61,6 +62,9 @@
     <Compile Include="Assets\Scripts\MenuNavigationController.cs" />
     <Compile Include="Assets\Scripts\Button.cs" />
     <Compile Include="Assets\Scripts\DialogueChoiceView.cs" />
+    <Compile Include="Assets\Scripts\GameSessionManager.cs" />
+    <Compile Include="Assets\Scripts\PlayTimeManager.cs" />
+    <Compile Include="Assets\Scripts\SaveData.cs" />
     <Compile Include="Assets\Scripts\ItemCode.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionPointer.cs" />
     <Compile Include="Assets\Scripts\bottomUIappear.cs" />

@@ -5,14 +5,16 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UButton = UnityEngine.UI.Button;
-
+using UnityEngine.SceneManagement;
 /// <summary>
 /// Canvas 아래에 배치된 일시정지 메뉴 창들을 제어합니다.
 /// 기존 계층 이름으로 참조를 찾아 Canvas에만 부착하면 됩니다.
 /// 메뉴가 열려 있는 동안에는 Move의 메뉴 입력 잠금으로 게임 조작을 막습니다.
 /// </summary>
 public sealed class MenuNavigationController : MonoBehaviour
-{
+{   
+    
+
     // 현재 보이는 메뉴 종류입니다. 한 번에 한 창만 열립니다.
     private enum Window { None, Menu, SaveLoad, Relic, Quest, Settings }
     // SaveLoadWindow는 공유하지만, 저장과 불러오기 중 어떤 경로인지 기록합니다.
@@ -86,6 +88,12 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void Update()
     {
+        // 불러오는 동안 Esc나 방향키로 메뉴를 조작하지 못하게 합니다.
+        if (GameSessionManager.Instance != null &&
+            GameSessionManager.Instance.IsLoading)
+        {
+            return;
+        }
         // 플레이 모드 중 스크립트를 다시 컴파일한 직후에는 Awake가 다시 호출되지 않을 수 있습니다.
         // 이 경우 비어 있는 버튼 목록을 즉시 다시 구성해 메뉴 입력이 끊기지 않게 합니다.
         EnsureButtonLists();
@@ -181,10 +189,16 @@ public sealed class MenuNavigationController : MonoBehaviour
         SetActive(dimmer, false);
         SetPlayerMovementLocked(false);
         currentWindow = Window.None;
+
+        // 모든 메뉴를 닫았으므로 메뉴에 의한 시간 중단을 해제합니다.
+        PlayTimeManager.Instance?.SetPaused("Menu", false);
     }
 
     private void SetWindow(Window target)
     {
+        // 메뉴나 하위 창이 표시되는 동안 플레이 시간을 멈춥니다.
+        PlayTimeManager.Instance?.SetPaused("Menu", target != Window.None);
+
         // 메뉴를 처음 열 때만 이동을 잠급니다. 메뉴 창 사이를 이동할 때는
         // 원래 이동 가능 상태를 다시 기록하지 않습니다.
         if (target != Window.None && currentWindow == Window.None)
@@ -345,12 +359,91 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (button != null) button.onClick.AddListener(GoBack);
     }
 
-    private void UseSlot(int slot)
+    // 저장/불러오기 창에서 슬롯 버튼을 눌렀을 때 호출됩니다.
+private void UseSlot(int slot)
+{
+    // 로딩 중에는 저장이나 추가 불러오기를 실행하지 않습니다.
+    if (GameSessionManager.Instance != null &&
+        GameSessionManager.Instance.IsLoading)
     {
-        // 실제 저장 데이터 처리는 저장 시스템에서 구현합니다. 여기서는 두 진입 버튼이
-        // 같은 창을 사용해도 저장/불러오기 모드가 구분되도록 유지합니다.
-        Debug.Log($"{saveLoadMode} requested for slot {slot}.");
+        return;
     }
+
+    if (saveLoadMode == SaveLoadMode.Save)
+    {
+        SaveCurrentGame(slot);
+    }
+    else
+    {
+        if (GameSessionManager.Instance == null)
+        {
+            Debug.LogError("GameSessionManager가 없습니다.");
+            return;
+        }
+
+        GameSessionManager.Instance.LoadSlot(slot);
+    }
+}
+private void SaveCurrentGame(int slot)
+{
+    // 기존 메뉴 코드에서 찾아둔 플레이어 이동 컴포넌트를 사용합니다.
+    if (playerMove == null)
+    {
+        Debug.LogError("저장 실패: 플레이어를 찾을 수 없습니다.");
+        return;
+    }
+
+    PlayTimeManager timeManager = PlayTimeManager.Instance;
+
+    if (timeManager == null)
+    {
+        Debug.LogError("저장 실패: PlayTimeManager가 없습니다.");
+        return;
+    }
+
+    // 플레이어가 실제로 속한 씬을 저장합니다.
+    Scene playerScene = playerMove.gameObject.scene;
+
+    if (!playerScene.IsValid() ||
+        string.IsNullOrWhiteSpace(playerScene.path))
+    {
+        Debug.LogError("저장 실패: 플레이어의 씬 경로가 없습니다.");
+        return;
+    }
+
+    // 불러올 때 이동할 수 있는 씬인지 확인합니다.
+    if (!Application.CanStreamedLevelBeLoaded(playerScene.path))
+    {
+        Debug.LogError(
+            "저장 실패: 플레이어의 씬이 빌드 씬 목록에 없습니다.");
+        return;
+    }
+
+    // 현재 상태를 저장 데이터에 담습니다.
+    SaveData data = new SaveData
+    {
+        scenePath = playerScene.path,
+        playerPosition = playerMove.transform.position,
+        playTimeSeconds = timeManager.PlayTimeSeconds
+    };
+
+    // 파일 저장에 성공했을 때만 성공 메시지를 출력합니다.
+    bool success = SaveFileManager.Save(slot, data);
+
+    if (success)
+    {
+        Debug.Log(
+            $"슬롯 {slot} 저장 완료\n" +
+            $"씬: {data.scenePath}\n" +
+            $"위치: {data.playerPosition}\n" +
+            $"플레이 시간: {timeManager.GetFormattedTime()}");
+    }
+    else
+    {
+        Debug.LogError($"슬롯 {slot} 저장에 실패했습니다.");
+    }
+}
+    
 
     private void ShowTitleNotImplemented() => Debug.Log("Return to title is not implemented yet.");
 
