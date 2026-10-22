@@ -1,0 +1,288 @@
+using TMPro;
+using UnityEngine;
+
+// 열린 프레임의 Z 입력을 대사 넘기기로 다시 처리하지 않도록 상호작용보다 늦게 갱신.
+[DefaultExecutionOrder(200)]
+public class DialogueSystem : MonoBehaviour
+{
+    [Header("대사와 공유 진행도")]
+    [SerializeField] DialogueDatabase database;
+    [SerializeField] int progress;
+    [Header("대화창 연결")]
+    [SerializeField] GameObject panel;
+    [SerializeField] TextMeshProUGUI speakerText;
+    [SerializeField] TextMeshProUGUI bodyText;
+    [SerializeField] RectTransform nextArrow;
+    [SerializeField] DialogueChoiceView choiceView;
+    // 선택지가 표시된 동안에는 대사 넘김 대신 이 배열을 통해 선택지 입력을 처리합니다.
+    DialogueDatabase.Choice[] activeChoices;
+    string interactionObjectName;
+    [Header("선택한 대사를 말하는 이름")]
+    [SerializeField] string playerSpeakerName = "플레이어";
+    // 선택한 문장을 먼저 보여 준 뒤, 다음 확인 입력에서 실제 분기/진행도 변경을 적용합니다.
+    DialogueDatabase.Choice pendingChoice;
+    DialogueDatabase.Entry pendingNext;
+    [SerializeField] bool allowZ = true;
+    [SerializeField] bool allowClick = true;
+
+    [Header("글자 표시 속도")]
+    [Min(1f)] [SerializeField] float charactersPerSecond = 30f;
+    [Min(1f)] [SerializeField] float fastForwardMultiplier = 10f;
+    // TMP 페이지 안에서 타자 효과로 표시할 글자 범위와, 프레임마다 남는 소수 글자 수입니다.
+    int visibleCharacters;
+    int pageEnd;
+    float characterRemainder;
+    public bool IsTyping => IsOpen && visibleCharacters < pageEnd;
+
+    public int Progress { get => progress; set => progress = value; }
+    /// <summary>현재 대화의 초당 글자 수입니다. 설정 메뉴에서 1 이상으로만 변경합니다.</summary>
+    public float CharactersPerSecond
+    {
+        get => charactersPerSecond;
+        set => charactersPerSecond = Mathf.Max(1f, value);
+    }
+    /// <summary>켜져 있으면 X 키를 누르지 않아도 빠른 대사 표시 배율을 사용합니다.</summary>
+    public bool AutoFastForward { get; set; }
+    public bool IsOpen { get; private set; }
+    public DialogueDatabase Database { get => database; set => database = value; }
+    DialogueDatabase.Entry current;
+    Move player;
+    int lineIndex;
+    int openedFrame;
+    int lastAdvancedFrame = -1;
+    Vector2 arrowBasePosition;
+
+    /// <summary>상호작용 대상과 같은 씬에 있는 대화 시스템을 찾아 다중 씬에서도 잘못 연결되지 않게 합니다.</summary>
+    public static DialogueSystem FindFor(GameObject target)
+    {
+        foreach (var dialogue in FindObjectsByType<DialogueSystem>(FindObjectsSortMode.None))
+            if (dialogue.gameObject.scene == target.scene) return dialogue;
+        return null;
+    }
+
+    /// <summary>대화창을 시작 시 숨기고, 화살표 애니메이션의 원래 위치를 기억합니다.</summary>
+    void Awake()
+    {
+        if (nextArrow != null) arrowBasePosition = nextArrow.anchoredPosition;
+        if (panel != null) panel.SetActive(false);
+    }
+
+    public bool TryStart(GameObject target, Move speakerPlayer)
+    {
+        if (IsOpen || target == null || speakerPlayer == null || database == null) return false;
+        var entry = database.Find(target.name, progress);
+        if (entry == null || entry.lines == null || entry.lines.Length == 0) return false;
+        if (panel == null || speakerText == null || bodyText == null)
+        {
+            Debug.LogError("DialogueSystem의 대화창 UI 연결이 비어 있습니다.", this);
+            return false;
+        }
+        interactionObjectName = target.name;
+        current = entry;
+        player = speakerPlayer;
+        lineIndex = 0;
+        openedFrame = Time.frameCount;
+        lastAdvancedFrame = -1;
+        IsOpen = true;
+        player.SetDialogueInputBlocked(true);
+        panel.SetActive(true);
+        speakerText.text = string.IsNullOrEmpty(entry.speakerName) ? target.name : entry.speakerName;
+        ShowLine();
+        return true;
+    }
+
+    /// <summary>현재 줄을 TMP에 넣고 선택지 상태를 초기화한 뒤, 첫 페이지의 타자 효과를 시작합니다.</summary>
+    void ShowLine()
+    {
+        activeChoices = null;
+        if (choiceView != null) choiceView.Hide();
+        speakerText.text = string.IsNullOrEmpty(current.speakerName) ? interactionObjectName : current.speakerName;
+        bodyText.text = current.lines[lineIndex] ?? "";
+        bodyText.pageToDisplay = 1;
+        BeginPage();
+    }
+
+    /// <summary>TMP 자동 줄/페이지 나누기가 끝난 뒤 현재 페이지에 해당하는 문자 구간을 계산합니다.</summary>
+    void BeginPage()
+    {
+        bodyText.maxVisibleCharacters = int.MaxValue;
+        bodyText.ForceMeshUpdate();
+        int pageIndex = Mathf.Clamp(bodyText.pageToDisplay - 1, 0, Mathf.Max(0, bodyText.textInfo.pageCount - 1));
+        if (bodyText.textInfo.characterCount == 0)
+            visibleCharacters = pageEnd = 0;
+        else
+        {
+            var page = bodyText.textInfo.pageInfo[pageIndex];
+            visibleCharacters = page.firstCharacterIndex;
+            pageEnd = page.lastCharacterIndex + 1;
+        }
+        characterRemainder = 0f;
+        bodyText.maxVisibleCharacters = visibleCharacters;
+        if (nextArrow != null) nextArrow.gameObject.SetActive(!IsTyping);
+    }
+
+    /// <summary>시간 경과에 맞춰 한 프레임에 표시할 글자 수를 누적해 타자 효과를 구현합니다.</summary>
+    void AdvanceTyping(float deltaTime)
+    {
+        if (!IsTyping) return;
+        bool fastForward = GameplayInput.FastDialogueHeld || AutoFastForward;
+        float multiplier = fastForward ? Mathf.Max(1f, fastForwardMultiplier) : 1f;
+        characterRemainder += Mathf.Max(0f, deltaTime) * Mathf.Max(1f, charactersPerSecond) * multiplier;
+        int count = Mathf.FloorToInt(characterRemainder);
+        if (count <= 0) return;
+        characterRemainder -= count;
+        visibleCharacters = Mathf.Min(pageEnd, visibleCharacters + count);
+        bodyText.maxVisibleCharacters = visibleCharacters;
+        if (nextArrow != null) nextArrow.gameObject.SetActive(!IsTyping);
+    }
+
+    /// <summary>대화 진행, 클릭 판정, 선택지 입력, 다음 화살표의 상하 애니메이션을 갱신합니다.</summary>
+    void Update()
+    {
+        if (!IsOpen || Time.frameCount <= openedFrame) return;
+        AdvanceTyping(Time.unscaledDeltaTime);
+        if (TryShowChoices())
+        {
+            choiceView.PollInput(allowZ, allowClick);
+            return;
+        }
+        bool clicked = allowClick && GameplayInput.ClickPressed &&
+            RectTransformUtility.RectangleContainsScreenPoint(panel.transform as RectTransform, GameplayInput.PointerPosition, null);
+        if ((allowZ && GameplayInput.DialoguePressed) || clicked) Advance();
+        if (IsOpen && nextArrow != null)
+            nextArrow.anchoredPosition = arrowBasePosition + Vector2.up * (Mathf.Sin(Time.unscaledTime * 4f) * 2f);
+    }
+
+    public void Advance()
+    {
+        if (!IsOpen || lastAdvancedFrame == Time.frameCount) return;
+        lastAdvancedFrame = Time.frameCount;
+        if (IsTyping)
+        {
+            visibleCharacters = pageEnd;
+            bodyText.maxVisibleCharacters = pageEnd;
+            if (nextArrow != null) nextArrow.gameObject.SetActive(true);
+            return;
+        }
+        if (TryShowChoices()) return;
+        bodyText.ForceMeshUpdate();
+        if (bodyText.pageToDisplay < bodyText.textInfo.pageCount)
+        {
+            bodyText.pageToDisplay++;
+            BeginPage();
+            return;
+        }
+        if (pendingChoice != null) { ContinueAfterChoice(); return; }
+        NextLine();
+    }
+
+    /// <summary>현재 엔트리의 다음 줄로 이동하고, 마지막 줄이면 완료 보상과 함께 대화를 닫습니다.</summary>
+    void NextLine()
+    {
+        lineIndex++;
+        if (lineIndex >= current.lines.Length) Close(true);
+        else ShowLine();
+    }
+
+    /// <summary>현재 줄 뒤에 설정된 선택지가 있으면 한 번만 표시하고 일반 대사 넘김을 멈춥니다.</summary>
+    bool TryShowChoices()
+    {
+        if (!IsOpen || IsTyping || pendingChoice != null || choiceView == null) return false;
+        if (activeChoices != null) return true;
+        if (bodyText.pageToDisplay < bodyText.textInfo.pageCount || current.choicePoints == null) return false;
+        foreach (var point in current.choicePoints)
+        {
+            if (point == null || point.afterLine != lineIndex + 1 || point.choices == null || point.choices.Length == 0) continue;
+            activeChoices = point.choices;
+            choiceView.Show(panel.transform as RectTransform, bodyText.font, activeChoices, SelectChoice);
+            if (nextArrow != null) nextArrow.gameObject.SetActive(false);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>대화 엔트리 자체에 지정된 완료 진행도를 적용합니다.</summary>
+    void ApplyEntryProgress()
+    {
+        if (current != null && current.changeProgressOnFinish) progress = current.progressAfterFinish;
+    }
+
+    void ApplyCompletionReward()
+    {
+        // 대사를 끝까지 본 경우에만 DialogueDatabase에 설정된 유물을 보유 처리합니다.
+        // -1은 보상 없음이며, 유물 번호는 RelicInventoryController의 목록 순서를 사용합니다.
+        if (current != null && current.rewardRelicIndex >= 0)
+            RelicInventoryController.SetOwned(current.rewardRelicIndex, true);
+    }
+
+    public void SelectChoice(int index)
+    {
+        if (!IsOpen || pendingChoice != null || activeChoices == null || index < 0 || index >= activeChoices.Length) return;
+        var choice = activeChoices[index];
+        if (choice == null) return;
+        DialogueDatabase.Entry next = null;
+        if (!string.IsNullOrWhiteSpace(choice.nextDialogueId))
+        {
+            next = database.FindById(choice.nextDialogueId);
+            if (next == null || next.lines == null || next.lines.Length == 0)
+            {
+                Debug.LogWarning("선택지의 다음 대화 ID 또는 대사를 확인하세요: " + choice.nextDialogueId, database);
+                return;
+            }
+        }
+        lastAdvancedFrame = Time.frameCount;
+        choiceView.Hide();
+        activeChoices = null;
+        // 선택 결과를 먼저 플레이어의 대사로 보여준 뒤 다음 입력에서 분기한다.
+        pendingChoice = choice;
+        pendingNext = next;
+        openedFrame = Time.frameCount;
+        speakerText.text = playerSpeakerName;
+        bodyText.text = choice.text ?? "";
+        bodyText.pageToDisplay = 1;
+        BeginPage();
+    }
+
+    /// <summary>선택 문장을 보여 준 뒤 다음 엔트리로 분기하거나 같은 대화의 다음 줄을 계속합니다.</summary>
+    void ContinueAfterChoice()
+    {
+        var choice = pendingChoice;
+        var next = pendingNext;
+        pendingChoice = null;
+        pendingNext = null;
+        if (next != null) ApplyEntryProgress();
+        if (next == null)
+        {
+            NextLine();
+            if (choice.changeProgress) progress = choice.progressAfterChoice;
+            return;
+        }
+        if (choice.changeProgress) progress = choice.progressAfterChoice;
+        current = next;
+        lineIndex = 0;
+        openedFrame = Time.frameCount;
+        speakerText.text = string.IsNullOrEmpty(next.speakerName) ? interactionObjectName : next.speakerName;
+        ShowLine();
+    }
+
+    public void Close(bool completed = false)
+    {
+        if (completed && IsOpen)
+        {
+            ApplyEntryProgress();
+            ApplyCompletionReward();
+        }
+        activeChoices = null;
+        pendingChoice = null;
+        pendingNext = null;
+        if (choiceView != null) choiceView.Hide();
+        if (player != null) player.SetDialogueInputBlocked(false);
+        player = null;
+        current = null;
+        IsOpen = false;
+        if (panel != null) panel.SetActive(false);
+        if (nextArrow != null) nextArrow.anchoredPosition = arrowBasePosition;
+    }
+
+    void OnDisable() { Close(false); }
+}

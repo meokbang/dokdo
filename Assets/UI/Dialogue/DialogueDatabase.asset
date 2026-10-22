@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 928f2586fb207c94f985c75c3dc2b069, type: 3}
+  m_Name: DialogueDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueDatabase
+  entries:
+  - objectName: NPC(girl)
+    dialogueId: 
+    branchOnly: 0
+    requiredProgress: 0
+    speakerName: "\uB3C5\uB3C4\uACBD\uBE44\uB300\uB300\uC6D0"
+    lines:
+    - "\uC548\uB155\uD558\uC138\uC694. \uC774\uACF3\uC740 \uB3C5\uB3C4\uC785\uB2C8\uB2E4."
+    - "\uC800\uB294 \uC5EC\uAE30\uC11C \uB3C5\uB3C4\uB97C \uC9C0\uD0A4\uACE0 \uC788\uC5B4\uC694."
+    choicePoints:
+    - afterLine: 2
+      choices:
+      - text: "\uB3C5\uB3C4\uC5D0 \uB300\uD574 \uC54C\uB824\uC8FC\uC138\uC694."
+        nextDialogueId: girl_about_dokdo
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uB2E4\uC74C\uC5D0 \uC774\uC57C\uAE30\uD560\uAC8C\uC694."
+        nextDialogueId: girl_goodbye
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 1
+    progressAfterFinish: 1
+    rewardRelicIndex: -1
+  - objectName: NPC(girl)
+    dialogueId: 
+    branchOnly: 0
+    requiredProgress: 1
+    speakerName: "\uB3C5\uB3C4\uACBD\uBE44\uB300\uB300\uC6D0"
+    lines:
+    - "\uB2E4\uC2DC \uB4E3\uACE0 \uC2F6\uB2C8?"
+    choicePoints: []
+    changeProgressOnFinish: 1
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+  - objectName: 
+    dialogueId: girl_about_dokdo
+    branchOnly: 1
+    requiredProgress: 0
+    speakerName: "\uB3C5\uB3C4\uACBD\uBE44\uB300\uB300\uC6D0"
+    lines:
+    - "\uB3C5\uB3C4\uC5D0 \uAD00\uC2EC\uC744 \uAC00\uC838 \uC8FC\uC154\uC11C \uACE0\uB9C8\uC6CC\uC694!"
+    - "\uB3C5\uB3C4\uB294 \uC61B\uB0A0\uC5D0 \uC6B0\uC0B0\uB3C4\uB85C \uBD88\uB838\uC5B4\uC694."
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+  - objectName: 
+    dialogueId: girl_goodbye
+    branchOnly: 1
+    requiredProgress: 0
+    speakerName: "\uB3C5\uB3C4\uACBD\uBE44\uB300\uB300\uC6D0"
+    lines:
+    - "\uB124, \uB2E4\uC74C\uC5D0 \uB610 \uC774\uC57C\uAE30\uD574\uC694."
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+  - objectName: Rocky
+    dialogueId: 
+    branchOnly: 0
+    requiredProgress: -1
+    speakerName: Rocky
+    lines:
+    - "\uADF8\uC800 \uB3CC\uC774\uB2E4. (\uB2F9\uC2E0\uC740 \uD654\uC0B0\uC554\uC744
+      \uC5BB\uC5C8\uB2E4! \uBB50\uD558\uB294\uC9C0\uB294 \uC544\uC9C1 \uC548\uC815\uD574\uC9D0)"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: 0
