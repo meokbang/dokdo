@@ -181,6 +181,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         else if (GameplayInput.ConfirmPressed) ActivateSelection();
     }
 
+    /// <summary>10칸(2행×5열) 유물 슬롯에서 상하좌우 이동과 화면 끝 페이지 순환을 처리합니다.</summary>
     private void MovePointer(int rowDirection, int columnDirection)
     {
         if (selection != Selection.Slot)
@@ -212,6 +213,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         ChangePage(columnDirection < 0 ? -1 : 1);
     }
 
+    /// <summary>슬롯 아래의 뒤로가기·이전 페이지·다음 페이지 컨트롤 사이를 이동합니다.</summary>
     private void MoveControlPointer(int rowDirection, int columnDirection)
     {
         if (selection == Selection.Back)
@@ -245,6 +247,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         else SelectControl(Selection.NextPage);
     }
 
+    /// <summary>방향에 따라 3개 페이지를 순환하고, 현재 포인터 종류를 유지해 다시 배치합니다.</summary>
     private void ChangePage(int direction)
     {
         // 첫/마지막 페이지에서도 끊기지 않고 3개 페이지를 순환합니다.
@@ -254,6 +257,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         else SelectControl(selection);
     }
 
+    /// <summary>현재 페이지의 슬롯 번호를 전체 유물 번호로 변환해 상세 창을 엽니다.</summary>
     private void OpenDetail(int slot)
     {
         if (slot < 0 || slot >= slotButtons.Count) return;
@@ -306,6 +310,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         }
     }
 
+    /// <summary>상세 창을 닫고, 마지막으로 보던 유물 슬롯에 포인터를 복원합니다.</summary>
     private void CloseDetail()
     {
         if (detailWindow != null) detailWindow.SetActive(false);
@@ -416,6 +421,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         };
     }
 
+    /// <summary>페이지 번호와 10개 슬롯 아이콘을 갱신하고, 미보유 아이템에는 반투명 표시를 적용합니다.</summary>
     private void RefreshPage()
     {
         if (pageNumber != null) pageNumber.text = (page + 1) + " / " + PageCount;
@@ -443,9 +449,11 @@ public sealed class RelicInventoryController : MonoBehaviour
         RuntimeOwnedRelics[relicIndex] = owned;
     }
 
+    /// <summary>유효한 번호인지 함께 검사해, 잘못된 인덱스는 항상 미보유로 처리합니다.</summary>
     private static bool IsOwned(int relicIndex) =>
         relicIndex >= 0 && relicIndex < RuntimeOwnedRelics.Length && RuntimeOwnedRelics[relicIndex];
 
+    /// <summary>상세 창 버튼처럼 키보드 포인터 목록에 포함되지 않는 UI 버튼에 클릭 동작만 연결합니다.</summary>
     private void AddButton(string path, UnityEngine.Events.UnityAction action)
     {
         UButton button = Find(path)?.GetComponent<UButton>();

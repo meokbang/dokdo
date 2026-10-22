@@ -14,10 +14,12 @@ public class DialogueSystem : MonoBehaviour
     [SerializeField] TextMeshProUGUI bodyText;
     [SerializeField] RectTransform nextArrow;
     [SerializeField] DialogueChoiceView choiceView;
+    // 선택지가 표시된 동안에는 대사 넘김 대신 이 배열을 통해 선택지 입력을 처리합니다.
     DialogueDatabase.Choice[] activeChoices;
     string interactionObjectName;
     [Header("선택한 대사를 말하는 이름")]
     [SerializeField] string playerSpeakerName = "플레이어";
+    // 선택한 문장을 먼저 보여 준 뒤, 다음 확인 입력에서 실제 분기/진행도 변경을 적용합니다.
     DialogueDatabase.Choice pendingChoice;
     DialogueDatabase.Entry pendingNext;
     [SerializeField] bool allowZ = true;
@@ -26,6 +28,7 @@ public class DialogueSystem : MonoBehaviour
     [Header("글자 표시 속도")]
     [Min(1f)] [SerializeField] float charactersPerSecond = 30f;
     [Min(1f)] [SerializeField] float fastForwardMultiplier = 10f;
+    // TMP 페이지 안에서 타자 효과로 표시할 글자 범위와, 프레임마다 남는 소수 글자 수입니다.
     int visibleCharacters;
     int pageEnd;
     float characterRemainder;
@@ -49,6 +52,7 @@ public class DialogueSystem : MonoBehaviour
     int lastAdvancedFrame = -1;
     Vector2 arrowBasePosition;
 
+    /// <summary>상호작용 대상과 같은 씬에 있는 대화 시스템을 찾아 다중 씬에서도 잘못 연결되지 않게 합니다.</summary>
     public static DialogueSystem FindFor(GameObject target)
     {
         foreach (var dialogue in FindObjectsByType<DialogueSystem>(FindObjectsSortMode.None))
@@ -56,6 +60,7 @@ public class DialogueSystem : MonoBehaviour
         return null;
     }
 
+    /// <summary>대화창을 시작 시 숨기고, 화살표 애니메이션의 원래 위치를 기억합니다.</summary>
     void Awake()
     {
         if (nextArrow != null) arrowBasePosition = nextArrow.anchoredPosition;
@@ -86,6 +91,7 @@ public class DialogueSystem : MonoBehaviour
         return true;
     }
 
+    /// <summary>현재 줄을 TMP에 넣고 선택지 상태를 초기화한 뒤, 첫 페이지의 타자 효과를 시작합니다.</summary>
     void ShowLine()
     {
         activeChoices = null;
@@ -96,6 +102,7 @@ public class DialogueSystem : MonoBehaviour
         BeginPage();
     }
 
+    /// <summary>TMP 자동 줄/페이지 나누기가 끝난 뒤 현재 페이지에 해당하는 문자 구간을 계산합니다.</summary>
     void BeginPage()
     {
         bodyText.maxVisibleCharacters = int.MaxValue;
@@ -114,6 +121,7 @@ public class DialogueSystem : MonoBehaviour
         if (nextArrow != null) nextArrow.gameObject.SetActive(!IsTyping);
     }
 
+    /// <summary>시간 경과에 맞춰 한 프레임에 표시할 글자 수를 누적해 타자 효과를 구현합니다.</summary>
     void AdvanceTyping(float deltaTime)
     {
         if (!IsTyping) return;
@@ -128,6 +136,7 @@ public class DialogueSystem : MonoBehaviour
         if (nextArrow != null) nextArrow.gameObject.SetActive(!IsTyping);
     }
 
+    /// <summary>대화 진행, 클릭 판정, 선택지 입력, 다음 화살표의 상하 애니메이션을 갱신합니다.</summary>
     void Update()
     {
         if (!IsOpen || Time.frameCount <= openedFrame) return;
@@ -167,6 +176,7 @@ public class DialogueSystem : MonoBehaviour
         NextLine();
     }
 
+    /// <summary>현재 엔트리의 다음 줄로 이동하고, 마지막 줄이면 완료 보상과 함께 대화를 닫습니다.</summary>
     void NextLine()
     {
         lineIndex++;
@@ -174,6 +184,7 @@ public class DialogueSystem : MonoBehaviour
         else ShowLine();
     }
 
+    /// <summary>현재 줄 뒤에 설정된 선택지가 있으면 한 번만 표시하고 일반 대사 넘김을 멈춥니다.</summary>
     bool TryShowChoices()
     {
         if (!IsOpen || IsTyping || pendingChoice != null || choiceView == null) return false;
@@ -190,6 +201,7 @@ public class DialogueSystem : MonoBehaviour
         return false;
     }
 
+    /// <summary>대화 엔트리 자체에 지정된 완료 진행도를 적용합니다.</summary>
     void ApplyEntryProgress()
     {
         if (current != null && current.changeProgressOnFinish) progress = current.progressAfterFinish;
@@ -231,6 +243,7 @@ public class DialogueSystem : MonoBehaviour
         BeginPage();
     }
 
+    /// <summary>선택 문장을 보여 준 뒤 다음 엔트리로 분기하거나 같은 대화의 다음 줄을 계속합니다.</summary>
     void ContinueAfterChoice()
     {
         var choice = pendingChoice;

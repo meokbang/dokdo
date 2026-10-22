@@ -433,6 +433,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         ApplyDialogueSpeed();
     }
 
+    /// <summary>마우스 드래그 등으로 슬라이더가 바뀌면 값을 1~5 정수로 보정해 대화 시스템에 적용합니다.</summary>
     private void OnDialogueSpeedSliderChanged(float value)
     {
         dialogueSpeedValue = Mathf.Clamp(Mathf.RoundToInt(value), 1, 5);
@@ -455,6 +456,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         UpdateDialogueAutoAccelerationLabel();
     }
 
+    /// <summary>자동 가속 상태를 반전하고, 실제 대화 시스템과 버튼 표시를 함께 갱신합니다.</summary>
     private void ToggleDialogueAutoAcceleration()
     {
         dialogueAutoAccelerationEnabled = !dialogueAutoAccelerationEnabled;
@@ -462,12 +464,14 @@ public sealed class MenuNavigationController : MonoBehaviour
         UpdateDialogueAutoAccelerationLabel();
     }
 
+    /// <summary>대화창이 현재 비활성 상태여도 찾아 두어, 다음 대화부터 자동 가속이 적용되게 합니다.</summary>
     private void ApplyDialogueAutoAcceleration()
     {
         dialogueSystem ??= FindFirstObjectByType<DialogueSystem>(FindObjectsInactive.Include);
         if (dialogueSystem != null) dialogueSystem.AutoFastForward = dialogueAutoAccelerationEnabled;
     }
 
+    /// <summary>버튼의 기존 Text를 켜짐/꺼짐 상태 표시로 사용합니다.</summary>
     private void UpdateDialogueAutoAccelerationLabel()
     {
         if (dialogueAutoAccelerationButton == null) return;
@@ -577,6 +581,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         }
     }
 
+    /// <summary>키 입력 대기 상태를 끝내고, 중복 키 검사 결과를 포함한 모든 슬롯 표시를 새로 고칩니다.</summary>
     private void FinishKeyBindingCapture()
     {
         waitingForKeyBinding = false;
@@ -584,6 +589,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         SelectKeyBinding(selectedKeyBindingIndex);
     }
 
+    /// <summary>9개 버튼 인덱스를 동작 3종×각 3슬롯 구조로 변환해 표시 문자열을 갱신합니다.</summary>
     private void RefreshKeyBindingLabels()
     {
         for (int i = 0; i < keyBindingButtons.Count; i++)
@@ -634,6 +640,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         MoveSettingsPointerTo(keyBindingButtons[bindingIndex]);
     }
 
+    /// <summary>왼쪽 카테고리 버튼과, 선택 시 미리 보일 가운데/오른쪽 패널을 같은 인덱스로 묶습니다.</summary>
     private void AddSettingsCategory(string leftButtonName, string panelName)
     {
         UButton leftButton = Find("SettingsMenu/" + leftButtonName)?.GetComponent<UButton>();
@@ -675,6 +682,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         settingsRightButtons[categoryIndex].Add(rightButtons);
     }
 
+    /// <summary>설정의 왼쪽 카테고리 → 가운데 항목 → 오른쪽 값이라는 3단계 포인터 이동을 처리합니다.</summary>
     private void UpdateSettingsNavigation()
     {
         if (settingsLeftButtons.Count == 0 || Keyboard.current == null) return;
@@ -746,6 +754,7 @@ public sealed class MenuNavigationController : MonoBehaviour
             SelectSettingsControl(settingsLeftIndex, settingsMiddleIndex, (settingsRightIndex + 1) % rightButtons.Count);
     }
 
+    /// <summary>카테고리를 바꾸면 가운데·오른쪽 선택을 첫 항목으로 초기화하고 해당 패널을 표시합니다.</summary>
     private void SelectSettingsCategory(int categoryIndex)
     {
         if (settingsLeftButtons.Count == 0) return;
@@ -757,6 +766,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         MoveSettingsPointerTo(settingsLeftButtons[settingsLeftIndex]);
     }
 
+    /// <summary>왼쪽 카테고리에서 확인 키를 눌렀을 때 가운데 설명 텍스트 선택으로 진입합니다.</summary>
     private void EnterSettingsMiddle()
     {
         if (settingsLeftButtons.Count == 0) return;
@@ -782,6 +792,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         else MoveSettingsPointerToText(settingsMiddleTexts[categoryIndex][settingsMiddleIndex]);
     }
 
+    /// <summary>가운데 항목의 종류에 따라 슬라이더·키 슬롯·일반 버튼 중 알맞은 오른쪽 조작으로 진입합니다.</summary>
     private void EnterSettingsRight()
     {
         if (IsDialogueSpeedSelected() && dialogueSpeedSlider != null)
@@ -826,6 +837,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         MoveSettingsPointerTo(rightButtons[settingsRightIndex]);
     }
 
+    /// <summary>슬라이더나 오른쪽 값 조작에서 Esc를 눌렀을 때 가운데 항목으로 한 단계 돌아갑니다.</summary>
     private void ReturnToSettingsMiddle()
     {
         settingsStage = SettingsStage.Middle;
@@ -833,6 +845,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         MoveSettingsPointerToText(settingsMiddleTexts[settingsLeftIndex][settingsMiddleIndex]);
     }
 
+    /// <summary>가운데 항목에서 Esc를 눌렀을 때 현재 카테고리를 유지한 채 왼쪽 열로 돌아갑니다.</summary>
     private void ReturnToSettingsLeft()
     {
         settingsStage = SettingsStage.Left;
@@ -840,6 +853,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         MoveSettingsPointerTo(settingsLeftButtons[settingsLeftIndex]);
     }
 
+    /// <summary>선택된 카테고리의 패널만 표시합니다. 패널이 없는 카테고리는 모두 숨깁니다.</summary>
     private void ShowSettingsPanels()
     {
         for (int i = 0; i < settingsPanels.Count; i++)
