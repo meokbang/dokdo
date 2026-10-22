@@ -360,14 +360,60 @@ public sealed class RelicInventoryController : MonoBehaviour
     private void MovePointerTo(UButton target)
     {
         if (target == null || pointer == null) return;
-        pointer.position = target.transform.position;
         RectTransform targetRect = target.GetComponent<RectTransform>();
         if (targetRect == null) return;
 
         // 뒤로가기와 페이지 화살표 아이콘은 포인터가 버튼과 정확히 같은 크기로 표시됩니다.
         bool isIconButton = target.name.StartsWith("GoBack") ||
                             target == previousPageButton || target == nextPageButton;
-        pointer.sizeDelta = isIconButton ? targetRect.sizeDelta : targetRect.sizeDelta + new Vector2(10f, 10f);
+        MovePointerToTarget(targetRect, isIconButton ? Vector2.zero : new Vector2(10f, 10f));
+    }
+
+    /// <summary>
+    /// 슬롯/페이지 버튼이 서로 다른 레이아웃 그룹이나 부모에 있어도 대상의 실제 월드 사각형을
+    /// 기준으로 포인터 중심과 크기를 맞춥니다.
+    /// </summary>
+    private void MovePointerToTarget(RectTransform target, Vector2 padding)
+    {
+        if (pointer == null || target == null) return;
+
+        Vector3[] corners = GetWorldRectCorners(target);
+        Vector3 targetCenter = (corners[0] + corners[2]) * 0.5f;
+        if (pointer.parent == null)
+        {
+            pointer.position = targetCenter;
+            return;
+        }
+
+        // 앵커가 있는 InvPointer는 월드 좌표를 직접 대입하면 위치가 유지될 수 있으므로,
+        // 부모 로컬 좌표로 변환해 실제 선택 칸의 중앙으로 이동시킵니다.
+        pointer.localPosition = pointer.parent.InverseTransformPoint(targetCenter);
+
+        Vector3 localMin = pointer.parent.InverseTransformPoint(corners[0]);
+        Vector3 localMax = localMin;
+        for (int i = 1; i < corners.Length; i++)
+        {
+            Vector3 localCorner = pointer.parent.InverseTransformPoint(corners[i]);
+            localMin = Vector3.Min(localMin, localCorner);
+            localMax = Vector3.Max(localMax, localCorner);
+        }
+
+        Vector2 targetSize = new Vector2(localMax.x - localMin.x, localMax.y - localMin.y);
+        pointer.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, targetSize.x + padding.x);
+        pointer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, targetSize.y + padding.y);
+    }
+
+    /// <summary>창이 숨겨진 상태에서도 최신 RectTransform 배치를 반영하도록 모서리를 직접 변환합니다.</summary>
+    private static Vector3[] GetWorldRectCorners(RectTransform target)
+    {
+        Rect rect = target.rect;
+        return new[]
+        {
+            target.TransformPoint(new Vector3(rect.xMin, rect.yMin, 0f)),
+            target.TransformPoint(new Vector3(rect.xMin, rect.yMax, 0f)),
+            target.TransformPoint(new Vector3(rect.xMax, rect.yMax, 0f)),
+            target.TransformPoint(new Vector3(rect.xMax, rect.yMin, 0f))
+        };
     }
 
     private void RefreshPage()

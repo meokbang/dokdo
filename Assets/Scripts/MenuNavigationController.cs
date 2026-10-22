@@ -45,6 +45,9 @@ public sealed class MenuNavigationController : MonoBehaviour
     private Slider dialogueSpeedSlider;
     private DialogueSystem dialogueSystem;
     private UButton dialogueAutoAccelerationButton;
+    private UButton aspect16By9Button;
+    private UButton aspect4By3Button;
+    private Camera gameplayCamera;
     private Move playerMove;
 
     private Window currentWindow;
@@ -85,7 +88,10 @@ public sealed class MenuNavigationController : MonoBehaviour
         settingsPointer = Find("SettingsMenu/SettingsPointer")?.GetComponent<RectTransform>();
         dialogueSpeedSlider = Find("SettingsMenu/GeneralSettingsWindow/DialogueSpeedSlider")?.GetComponent<Slider>();
         dialogueAutoAccelerationButton = Find("SettingsMenu/GeneralSettingsWindow/OnOffbutton1")?.GetComponent<UButton>();
+        aspect16By9Button = Find("SettingsMenu/GraphicSettingsWindow/Key1")?.GetComponent<UButton>();
+        aspect4By3Button = Find("SettingsMenu/GraphicSettingsWindow/Key2")?.GetComponent<UButton>();
         dialogueSystem = FindFirstObjectByType<DialogueSystem>(FindObjectsInactive.Include);
+        gameplayCamera = Camera.main;
 
         // 이동 컴포넌트를 끄지 않고 이동과 상호작용을 함께 잠급니다.
         GameObject player = GameObject.Find("Player");
@@ -363,10 +369,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         // 현재 창의 포인터가 선택 버튼 위치를 따라갑니다.
         RectTransform pointer = currentWindow == Window.Menu ? menuPointer : savePointer;
         if (pointer != null)
-        {
-            pointer.position = selected.transform.position;
-            ResizePointerToSelectedButton(pointer, selected.GetComponent<RectTransform>());
-        }
+            MovePointerToTarget(pointer, selected.GetComponent<RectTransform>(), GetPointerPadding(selected.GetComponent<RectTransform>()));
     }
 
     private List<UButton> GetCurrentButtons() => currentWindow == Window.Menu ? menuButtons : saveLoadButtons;
@@ -412,6 +415,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         ConfigureDialogueSpeedSlider();
         ConfigureDialogueAutoAccelerationButton();
         ConfigureKeyBindingButtons();
+        ConfigureAspectRatioButtons();
     }
 
     /// <summary>대화 속도 슬라이더를 1~5 정수 범위로 초기화하고 마우스 드래그 값을 받습니다.</summary>
@@ -495,6 +499,50 @@ public sealed class MenuNavigationController : MonoBehaviour
             keyBindingButtons[i].onClick.AddListener(() => BeginKeyBinding(bindingIndex));
         }
         RefreshKeyBindingLabels();
+    }
+
+    /// <summary>그래픽 설정의 16:9·4:3 버튼을 메인 카메라 표시 비율과 연결합니다.</summary>
+    private void ConfigureAspectRatioButtons()
+    {
+        aspect16By9Button ??= Find("SettingsMenu/GraphicSettingsWindow/Key1")?.GetComponent<UButton>();
+        aspect4By3Button ??= Find("SettingsMenu/GraphicSettingsWindow/Key2")?.GetComponent<UButton>();
+        if (aspect16By9Button != null)
+        {
+            aspect16By9Button.onClick.RemoveListener(ApplyAspect16By9);
+            aspect16By9Button.onClick.AddListener(ApplyAspect16By9);
+        }
+        if (aspect4By3Button != null)
+        {
+            aspect4By3Button.onClick.RemoveListener(ApplyAspect4By3);
+            aspect4By3Button.onClick.AddListener(ApplyAspect4By3);
+        }
+
+        // 현재 프로젝트의 기본 화면이 16:9이므로 시작 시에도 같은 비율을 적용합니다.
+        ApplyAspect16By9();
+    }
+
+    private void ApplyAspect16By9() => ApplyAspectRatio(16f / 9f);
+    private void ApplyAspect4By3() => ApplyAspectRatio(4f / 3f);
+
+    /// <summary>화면을 늘리지 않고 대상 비율에 맞춰 메인 카메라에 여백을 적용합니다.</summary>
+    private void ApplyAspectRatio(float targetAspect)
+    {
+        gameplayCamera ??= Camera.main;
+        if (gameplayCamera == null || Screen.height <= 0) return;
+
+        float screenAspect = (float)Screen.width / Screen.height;
+        Rect viewport;
+        if (screenAspect > targetAspect)
+        {
+            float width = targetAspect / screenAspect;
+            viewport = new Rect((1f - width) * 0.5f, 0f, width, 1f);
+        }
+        else
+        {
+            float height = screenAspect / targetAspect;
+            viewport = new Rect(0f, (1f - height) * 0.5f, 1f, height);
+        }
+        gameplayCamera.rect = viewport;
     }
 
     /// <summary>선택한 슬롯의 다음 키보드 입력을 기다립니다. 마우스 클릭은 슬롯을 비웁니다.</summary>
@@ -677,6 +725,13 @@ public sealed class MenuNavigationController : MonoBehaviour
             return;
         }
 
+        if (IsScreenRatioSelected() && confirm)
+        {
+            if (settingsRightIndex == 0) ApplyAspect16By9();
+            else ApplyAspect4By3();
+            return;
+        }
+
         if (IsControlKeyBindingSelected())
         {
             UpdateKeyBindingNavigation(moveUp, moveDown, confirm);
@@ -795,8 +850,8 @@ public sealed class MenuNavigationController : MonoBehaviour
     {
         if (target == null || settingsPointer == null) return;
         EventSystem.current?.SetSelectedGameObject(null);
-        settingsPointer.position = target.transform.position;
-        ResizePointerToSelectedButton(settingsPointer, target.GetComponent<RectTransform>());
+        RectTransform targetRect = target.GetComponent<RectTransform>();
+        MovePointerToTarget(settingsPointer, targetRect, GetPointerPadding(targetRect));
     }
 
     /// <summary>가운데 열은 설명 Text 자체를 선택하므로 포인터 위치만 옮기고 크기는 유지합니다.</summary>
@@ -804,12 +859,14 @@ public sealed class MenuNavigationController : MonoBehaviour
     {
         if (target == null || settingsPointer == null) return;
         EventSystem.current?.SetSelectedGameObject(null);
-        settingsPointer.position = target.position;
+        // 가운데 항목은 텍스트의 피벗이 바뀌어도 중앙에 정확히 오도록 월드 사각형의 중심을 사용합니다.
+        MovePointerToTarget(settingsPointer, target, null);
     }
 
     private bool IsDialogueSpeedSelected() => settingsLeftIndex == 0 && settingsMiddleIndex == 0;
     private bool IsDialogueAutoAccelerationSelected() => settingsLeftIndex == 0 && settingsMiddleIndex == 1;
     private bool IsControlKeyBindingSelected() => settingsLeftIndex == 2;
+    private bool IsScreenRatioSelected() => settingsLeftIndex == 3 && settingsMiddleIndex == 0;
 
     private void SetDialogueSpeed(int value)
     {
@@ -832,8 +889,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (dialogueSpeedSlider == null || settingsPointer == null) return;
         EventSystem.current?.SetSelectedGameObject(null);
         RectTransform sliderRect = dialogueSpeedSlider.GetComponent<RectTransform>();
-        settingsPointer.position = sliderRect.position;
-        ResizePointerToSelectedButton(settingsPointer, sliderRect);
+        MovePointerToTarget(settingsPointer, sliderRect, GetPointerPadding(sliderRect));
     }
 
     private void AddMenuButton(string name, UnityEngine.Events.UnityAction action)
@@ -907,14 +963,61 @@ public sealed class MenuNavigationController : MonoBehaviour
         }
     }
 
-    private static void ResizePointerToSelectedButton(RectTransform pointer, RectTransform selected)
+    /// <summary>
+    /// 서로 다른 부모/스케일 아래에 있는 버튼에도 포인터가 맞도록, 대상의 월드 사각형을
+    /// 포인터 부모의 로컬 크기로 변환해 위치와 크기를 함께 갱신합니다.
+    /// padding이 null이면(설정 가운데 텍스트) 위치만 갱신합니다.
+    /// </summary>
+    private static void MovePointerToTarget(RectTransform pointer, RectTransform target, Vector2? padding)
     {
-        if (pointer == null || selected == null) return;
+        if (pointer == null || target == null) return;
 
-        // 일반 항목에는 5px 테두리를 두지만, 뒤로가기/닫기 아이콘에는
-        // 포인터가 버튼 이미지 크기와 정확히 겹치도록 여백을 더하지 않습니다.
-        bool isBackButton = selected.name.StartsWith("GoBack") || selected.name == "CloseMenu";
-        pointer.sizeDelta = isBackButton ? selected.sizeDelta : selected.sizeDelta + new Vector2(10f, 10f);
+        Vector3[] corners = GetWorldRectCorners(target);
+        Vector3 targetCenter = (corners[0] + corners[2]) * 0.5f;
+
+        // RectTransform.position은 앵커 구성이 다른 UI에서 레이아웃 갱신 시 되돌아갈 수 있습니다.
+        // 포인터 부모의 로컬 좌표를 사용하면 메뉴를 옮긴 뒤에도 항상 같은 화면 위치를 가리킵니다.
+        if (pointer.parent != null)
+            pointer.localPosition = pointer.parent.InverseTransformPoint(targetCenter);
+        else
+            pointer.position = targetCenter;
+
+        if (!padding.HasValue || pointer.parent == null) return;
+
+        // 대상이 다른 패널 안에 있어도 캔버스 스케일을 고려한 실제 표시 크기를 계산합니다.
+        Vector3 localMin = pointer.parent.InverseTransformPoint(corners[0]);
+        Vector3 localMax = localMin;
+        for (int i = 1; i < corners.Length; i++)
+        {
+            Vector3 localCorner = pointer.parent.InverseTransformPoint(corners[i]);
+            localMin = Vector3.Min(localMin, localCorner);
+            localMax = Vector3.Max(localMax, localCorner);
+        }
+
+        Vector2 targetSize = new Vector2(localMax.x - localMin.x, localMax.y - localMin.y);
+        pointer.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, targetSize.x + padding.Value.x);
+        pointer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, targetSize.y + padding.Value.y);
+    }
+
+    /// <summary>뒤로가기/닫기 아이콘은 여백 없이, 나머지 선택 항목은 사방 5px 여백으로 표시합니다.</summary>
+    private static Vector2 GetPointerPadding(RectTransform target)
+    {
+        if (target == null) return Vector2.zero;
+        bool isBackButton = target.name.StartsWith("GoBack") || target.name == "CloseMenu";
+        return isBackButton ? Vector2.zero : new Vector2(10f, 10f);
+    }
+
+    /// <summary>비활성화된 패널에서도 최신 RectTransform 값을 읽도록 사각형 모서리를 직접 월드 좌표로 변환합니다.</summary>
+    private static Vector3[] GetWorldRectCorners(RectTransform target)
+    {
+        Rect rect = target.rect;
+        return new[]
+        {
+            target.TransformPoint(new Vector3(rect.xMin, rect.yMin, 0f)),
+            target.TransformPoint(new Vector3(rect.xMin, rect.yMax, 0f)),
+            target.TransformPoint(new Vector3(rect.xMax, rect.yMax, 0f)),
+            target.TransformPoint(new Vector3(rect.xMax, rect.yMin, 0f))
+        };
     }
 
     /// <summary>Enter, Space 또는 Z가 아직 눌린 상태인지 확인합니다.</summary>
