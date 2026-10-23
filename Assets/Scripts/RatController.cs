@@ -12,6 +12,9 @@ public class RatController : MonoBehaviour
     public Sprite northSprite, eastSprite, southSprite, westSprite;
     public Transform directionMarker;
     public Transform directionVisual;
+    [Header("사망 시 영혼 효과")]
+    [SerializeField] RatSoulEffect deathEffectPrefab;
+    RatSoulEffect activeSoul;
     [Header("보이는 움직임")]
     [Min(0.01f)] public float moveDuration = 0.25f;
     [Min(0.01f)] public float turnDuration = 0.2f;
@@ -46,12 +49,18 @@ public class RatController : MonoBehaviour
     void RefreshAppearance()
     {
         var renderer = GetComponent<SpriteRenderer>();
+        if (renderer == null && directionVisual != null)
+            renderer = directionVisual.GetComponentInChildren<SpriteRenderer>(true);
         Sprite sprite = facing == Facing.North ? northSprite : facing == Facing.East ? eastSprite :
             facing == Facing.South ? southSprite : westSprite;
         if (renderer != null && sprite != null) renderer.sprite = sprite;
         if (directionVisual != null)
             directionVisual.localRotation = Quaternion.Euler(0f, 0f,
                 facing == Facing.North ? 0f : facing == Facing.East ? -90f : facing == Facing.South ? 180f : 90f);
+        // 방향별 그림은 원래 그려진 방향을 사용하고, 부모 회전이 중복 적용되지 않게 한다.
+        if (renderer != null && directionVisual != null &&
+            renderer.transform != transform && renderer.transform.IsChildOf(directionVisual))
+            renderer.transform.rotation = transform.rotation;
         if (directionMarker != null)
             directionMarker.localPosition = new Vector3(FacingDirection.x * 0.35f, FacingDirection.y * 0.35f, -0.01f);
     }
@@ -94,13 +103,33 @@ public class RatController : MonoBehaviour
             StartCoroutine(EscapeRoutine(destination, escape));
             return;
         }
+        Die();
+    }
+
+    public void Die()
+    {
+        if (!IsAlive) return;
         IsAlive = false;
+        if (deathEffectPrefab != null)
+        {
+            activeSoul = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(activeSoul.gameObject, gameObject.scene);
+            var sourceRenderer = GetComponentInChildren<SpriteRenderer>();
+            var effectRenderer = activeSoul.GetComponent<SpriteRenderer>();
+            if (sourceRenderer != null && effectRenderer != null)
+            {
+                effectRenderer.sortingLayerID = sourceRenderer.sortingLayerID;
+                effectRenderer.sortingOrder = Mathf.Max(effectRenderer.sortingOrder, sourceRenderer.sortingOrder + 1);
+            }
+        }
         gameObject.SetActive(false);
     }
 
     public void Restore(Vector3 position, Facing initialFacing, bool active)
     {
         StopAllCoroutines();
+        if (activeSoul != null) Destroy(activeSoul.gameObject);
+        activeSoul = null;
         IsBusy = false;
         if (interactionLockOwned && manager != null && manager.player != null)
             manager.player.SetRatInteractionBlocked(false);

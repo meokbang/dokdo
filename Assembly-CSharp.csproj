@@ -64,6 +64,7 @@
   <ItemGroup>
     <Compile Include="Assets\Scripts\RatObstacle.cs" />
     <Compile Include="Assets\Scripts\PlayerSpriteAnimation.cs" />
+    <Compile Include="Assets\Scripts\RatSoulEffect.cs" />
     <Compile Include="Assets\Scripts\enums.cs" />
     <Compile Include="Assets\Scripts\DialogueDatabase.cs" />
     <Compile Include="Assets\Scripts\RatPuzzleManager.cs" />
