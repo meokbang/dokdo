@@ -34,6 +34,7 @@ MonoBehaviour:
         progressAfterChoice: 0
     changeProgressOnFinish: 1
     progressAfterFinish: 1
+    rewardRelicIndex: -1
   - objectName: NPC(girl)
     dialogueId: 
     branchOnly: 0
@@ -44,6 +45,7 @@ MonoBehaviour:
     choicePoints: []
     changeProgressOnFinish: 1
     progressAfterFinish: 0
+    rewardRelicIndex: -1
   - objectName: 
     dialogueId: girl_about_dokdo
     branchOnly: 1
@@ -55,6 +57,7 @@ MonoBehaviour:
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
+    rewardRelicIndex: -1
   - objectName: 
     dialogueId: girl_goodbye
     branchOnly: 1
@@ -65,3 +68,15 @@ MonoBehaviour:
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
+    rewardRelicIndex: -1
+  - objectName: Rocky
+    dialogueId: 
+    branchOnly: 0
+    requiredProgress: -1
+    speakerName: Rocky
+    lines:
+    - "\uADF8\uC800 \uB3CC\uC774\uB2E4."
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: 0

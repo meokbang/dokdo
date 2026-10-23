@@ -65,12 +65,20 @@
     <Compile Include="Assets\Scripts\RatObstacle.cs" />
     <Compile Include="Assets\Scripts\PlayerSpriteAnimation.cs" />
     <Compile Include="Assets\Scripts\RatSoulEffect.cs" />
+    <Compile Include="Assets\Scripts\RelicInventoryController.cs" />
     <Compile Include="Assets\Scripts\enums.cs" />
     <Compile Include="Assets\Scripts\DialogueDatabase.cs" />
+    <Compile Include="Assets\Scripts\DataManager.cs" />
     <Compile Include="Assets\Scripts\RatPuzzleManager.cs" />
+    <Compile Include="Assets\Scripts\MenuNavigationController.cs" />
     <Compile Include="Assets\Scripts\Button.cs" />
+    <Compile Include="Assets\Scripts\DiscussionController.cs" />
+    <Compile Include="Assets\Scripts\DiscussionEvidenceView.cs" />
     <Compile Include="Assets\Scripts\DialogueChoiceView.cs" />
+    <Compile Include="Assets\Scripts\DiscussionScenario.cs" />
     <Compile Include="Assets\Scripts\ItemCode.cs" />
+    <Compile Include="Assets\Scripts\DialogueHistoryView.cs" />
+    <Compile Include="Assets\Scripts\bottomUIappear.cs" />
     <Compile Include="Assets\Scripts\Coin.cs" />
     <Compile Include="Assets\Scripts\TerrainZone.cs" />
     <Compile Include="Assets\Scripts\GameplayInput.cs" />
@@ -79,11 +87,7 @@
     <Compile Include="Assets\Scripts\PushableRock.cs" />
     <Compile Include="Assets\Scripts\RatController.cs" />
     <Compile Include="Assets\Scripts\BoundaryGrass.cs" />
-    <Compile Include="Assets\Scripts\bottomUIappear.cs" />
     <Compile Include="Assets\Scripts\Move.cs" />
-    <Compile Include="Assets\Scripts\DataManager.cs" />
-    <Compile Include="Assets\Scripts\MenuNavigationController.cs" />
-    <Compile Include="Assets\Scripts\RelicInventoryController.cs" />
     <Compile Include="Assets\Scripts\DialogueSystem.cs" />
   </ItemGroup>
   <ItemGroup>

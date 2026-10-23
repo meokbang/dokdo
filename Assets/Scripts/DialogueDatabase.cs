@@ -36,6 +36,8 @@ public class DialogueDatabase : ScriptableObject
         public ChoicePoint[] choicePoints = new ChoicePoint[0];
         public bool changeProgressOnFinish;
         public int progressAfterFinish;
+        [Min(-1)] [Tooltip("대화를 끝까지 완료했을 때 보유 처리할 유물 번호입니다. -1이면 보상을 지급하지 않습니다.")]
+        public int rewardRelicIndex = -1;
     }
     public Entry[] entries = new Entry[0];
 

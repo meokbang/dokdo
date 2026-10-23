@@ -7,7 +7,7 @@ using UButton = UnityEngine.UI.Button;
 
 /// <summary>
 /// 유물 인벤토리의 10칸 목록, 3개 페이지, 상세 창과 보유 여부를 관리합니다.
-/// 각 유물의 보유 여부는 PlayerPrefs에 저장하며, 새 게임의 기본값은 모두 없음입니다.
+/// 보유 여부는 현재 실행 중에만 유지하며, 저장/불러오기 기능이 구현되기 전에는 자동으로 불러오지 않습니다.
 /// </summary>
 public sealed class RelicInventoryController : MonoBehaviour
 {
@@ -64,8 +64,22 @@ public sealed class RelicInventoryController : MonoBehaviour
         new("단체 사진", "독도 여정을 마무리 지으며 찍은 사진이다. 여정을 하며 만난 친구들이 모두 나와 있다.")
     };
 
+    // 저장/불러오기 기능이 완성되기 전까지는 실행 중에만 보유 상태를 보관합니다.
+    // 따라서 이전 실행의 PlayerPrefs 값이 새 게임 시작 상태에 영향을 주지 않습니다.
+    private static readonly bool[] RuntimeOwnedRelics = new bool[Relics.Length];
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRuntimeOwnership()
+    {
+        // 도메인 새로고침을 끈 에디터에서도 Play를 시작할 때 항상 미보유 상태로 초기화합니다.
+        System.Array.Clear(RuntimeOwnedRelics, 0, RuntimeOwnedRelics.Length);
+    }
+
+    [SerializeField, Tooltip("유물 번호(item0~item29)와 같은 순서로 연결할 아이콘 스프라이트입니다.")]
+    private Sprite[] relicSprites = new Sprite[0];
+
     private readonly List<UButton> slotButtons = new();
-    private readonly List<Text> slotLabels = new();
+    private readonly List<Image> slotImages = new();
     private GameObject inventoryWindow;
     private GameObject detailWindow;
     private RectTransform pointer;
@@ -73,6 +87,7 @@ public sealed class RelicInventoryController : MonoBehaviour
     private Text detailName;
     private Text detailDescription;
     private Text detailOwned;
+    private Image detailImage;
     private MenuNavigationController menuController;
     private UButton previousPageButton;
     private UButton nextPageButton;
@@ -92,6 +107,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         detailName = Find("RelicInventoryWindowDetail/ItemName")?.GetComponent<Text>();
         detailDescription = Find("RelicInventoryWindowDetail/ItemDesc")?.GetComponent<Text>();
         detailOwned = Find("RelicInventoryWindowDetail/IsOwned")?.GetComponent<Text>();
+        detailImage = Find("RelicInventoryWindowDetail/ItemImage")?.GetComponent<Image>();
         menuController = GetComponent<MenuNavigationController>();
 
         for (int i = 1; i <= SlotsPerPage; i++)
@@ -102,7 +118,7 @@ public sealed class RelicInventoryController : MonoBehaviour
             int slot = i - 1;
             button.onClick.AddListener(() => OpenDetail(slot));
             slotButtons.Add(button);
-            slotLabels.Add(EnsureSlotLabel(button));
+            slotImages.Add(EnsureSlotImage(button));
         }
 
         previousPageButton = Find("RelicInventoryWindow/PageLeft(LeftArrow)")?.GetComponent<UButton>();
@@ -125,9 +141,10 @@ public sealed class RelicInventoryController : MonoBehaviour
             {
                 if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame) ShowAdjacentDetail(-1);
                 else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame) ShowAdjacentDetail(1);
-                // 상세 창은 Enter, 숫자패드 Enter, Space, Esc 모두 목록으로 돌아갑니다.
+                // 상세 창은 Z, Enter, 숫자패드 Enter, Space, Esc 모두 목록으로 돌아갑니다.
                 else if (Keyboard.current.escapeKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame ||
-                         Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame) CloseDetail();
+                         Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame ||
+                         Keyboard.current.zKey.wasPressedThisFrame) CloseDetail();
             }
             return;
         }
@@ -147,6 +164,12 @@ public sealed class RelicInventoryController : MonoBehaviour
             selection = Selection.Slot;
             RefreshPage();
             SelectSlot(selectedSlot);
+
+            // Menu에서 유물창을 연 Enter/Space는 이미 메뉴 선택에 사용된 입력입니다.
+            // 같은 프레임에 첫 유물 슬롯까지 실행되지 않도록, 초기 포인터 배치만 한 뒤
+            // 이번 프레임의 인벤토리 입력 처리는 여기서 끝냅니다.
+            wasInventoryVisible = true;
+            return;
         }
         wasInventoryVisible = true;
 
@@ -157,7 +180,8 @@ public sealed class RelicInventoryController : MonoBehaviour
         else if (Keyboard.current.downArrowKey.wasPressedThisFrame || Keyboard.current.sKey.wasPressedThisFrame) MovePointer(1, 0);
         else if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame) MovePointer(0, -1);
         else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame) MovePointer(0, 1);
-        else if (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame) ActivateSelection();
+        else if (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame ||
+                 Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.zKey.wasPressedThisFrame) ActivateSelection();
     }
 
     private void MovePointer(int rowDirection, int columnDirection)
@@ -261,9 +285,28 @@ public sealed class RelicInventoryController : MonoBehaviour
         RefreshPage();
 
         RelicData relic = Relics[relicIndex];
-        if (detailName != null) detailName.text = relic.Name;
-        if (detailDescription != null) detailDescription.text = relic.Description;
-        if (detailOwned != null) detailOwned.text = IsOwned(relicIndex) ? "보유함" : "보유하지 않음";
+        bool isOwned = IsOwned(relicIndex);
+        // 미보유 유물은 목록에서는 이미지로 구분하되, 상세 정보는 숨겨 수집 동기를 유지합니다.
+        if (detailName != null) detailName.text = isOwned ? relic.Name : "???";
+        if (detailDescription != null)
+            detailDescription.text = isOwned ? relic.Description : "아직 얻지 못한 유물입니다.";
+        if (detailImage != null)
+        {
+            // 목록에서 선택한 유물의 이미지를 상세창에도 같은 순서로 표시합니다.
+            Sprite relicSprite = relicIndex < relicSprites.Length ? relicSprites[relicIndex] : null;
+            detailImage.sprite = relicSprite;
+            detailImage.enabled = relicSprite != null;
+            detailImage.preserveAspect = true;
+            detailImage.color = new Color(1f, 1f, 1f, isOwned ? 1f : 0.35f);
+        }
+        if (detailOwned != null)
+        {
+            detailOwned.text = isOwned ? "보유함" : "보유하지 않음";
+            // 보유 여부를 글자뿐 아니라 색으로도 즉시 구분할 수 있게 표시합니다.
+            detailOwned.color = isOwned
+                ? new Color(0.1f, 0.7f, 0.2f, 1f)
+                : new Color(0.85f, 0.15f, 0.15f, 1f);
+        }
     }
 
     private void CloseDetail()
@@ -321,29 +364,44 @@ public sealed class RelicInventoryController : MonoBehaviour
     {
         if (target == null || pointer == null) return;
         pointer.position = target.transform.position;
-        pointer.sizeDelta = target.GetComponent<RectTransform>().sizeDelta + new Vector2(10f, 10f);
+        RectTransform targetRect = target.GetComponent<RectTransform>();
+        if (targetRect == null) return;
+
+        // 뒤로가기와 페이지 화살표 아이콘은 포인터가 버튼과 정확히 같은 크기로 표시됩니다.
+        bool isIconButton = target.name.StartsWith("GoBack") ||
+                            target == previousPageButton || target == nextPageButton;
+        pointer.sizeDelta = isIconButton ? targetRect.sizeDelta : targetRect.sizeDelta + new Vector2(10f, 10f);
     }
 
     private void RefreshPage()
     {
         if (pageNumber != null) pageNumber.text = (page + 1) + " / " + PageCount;
 
-        for (int slot = 0; slot < slotLabels.Count; slot++)
+        for (int slot = 0; slot < slotImages.Count; slot++)
         {
             int relicIndex = page * SlotsPerPage + slot;
-            slotLabels[slot].text = Relics[relicIndex].Name;
+            Image icon = slotImages[slot];
+            if (icon == null) continue;
+
+            Sprite relicSprite = relicIndex < relicSprites.Length ? relicSprites[relicIndex] : null;
+            icon.sprite = relicSprite;
+            icon.enabled = relicSprite != null;
+
+            // 아직 얻지 못한 유물은 같은 이미지에 낮은 알파를 적용해 흐리게 보이도록 합니다.
+            float alpha = IsOwned(relicIndex) ? 1f : 0.35f;
+            icon.color = new Color(1f, 1f, 1f, alpha);
         }
     }
 
-    /// <summary>다른 게임 시스템에서 유물을 얻었을 때 호출해 보유 상태를 저장합니다.</summary>
+    /// <summary>다른 게임 시스템에서 유물을 얻었을 때 현재 실행의 보유 상태를 갱신합니다.</summary>
     public static void SetOwned(int relicIndex, bool owned)
     {
         if (relicIndex < 0 || relicIndex >= Relics.Length) return;
-        PlayerPrefs.SetInt("RelicOwned_" + relicIndex, owned ? 1 : 0);
-        PlayerPrefs.Save();
+        RuntimeOwnedRelics[relicIndex] = owned;
     }
 
-    private static bool IsOwned(int relicIndex) => PlayerPrefs.GetInt("RelicOwned_" + relicIndex, 0) == 1;
+    public static bool IsOwned(int relicIndex) =>
+        relicIndex >= 0 && relicIndex < RuntimeOwnedRelics.Length && RuntimeOwnedRelics[relicIndex];
 
     private void AddButton(string path, UnityEngine.Events.UnityAction action)
     {
@@ -351,26 +409,28 @@ public sealed class RelicInventoryController : MonoBehaviour
         if (button != null) button.onClick.AddListener(action);
     }
 
-    private Text EnsureSlotLabel(UButton button)
+    private Image EnsureSlotImage(UButton button)
     {
+        // 기존 이름 텍스트는 보이지 않게 하고, 버튼 안에 아이콘 전용 Image를 사용합니다.
         Text label = button.GetComponentInChildren<Text>(true);
-        if (label != null) return label;
+        if (label != null) label.gameObject.SetActive(false);
 
-        GameObject labelObject = new GameObject("RelicName", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
-        labelObject.transform.SetParent(button.transform, false);
-        label = labelObject.GetComponent<Text>();
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.color = Color.black;
-        label.alignment = TextAnchor.MiddleCenter;
-        label.horizontalOverflow = HorizontalWrapMode.Wrap;
-        label.verticalOverflow = VerticalWrapMode.Overflow;
+        Image icon = button.transform.Find("RelicIcon")?.GetComponent<Image>();
+        if (icon != null) return icon;
 
-        RectTransform rect = label.GetComponent<RectTransform>();
+        GameObject iconObject = new GameObject("RelicIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        iconObject.transform.SetParent(button.transform, false);
+        icon = iconObject.GetComponent<Image>();
+        icon.preserveAspect = true;
+        // 아이콘이 버튼 클릭이나 포인터 입력을 가로채지 않게 합니다.
+        icon.raycastTarget = false;
+
+        RectTransform rect = icon.GetComponent<RectTransform>();
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.offsetMin = new Vector2(4f, 4f);
         rect.offsetMax = new Vector2(-4f, -4f);
-        return label;
+        return icon;
     }
 
     private GameObject Find(string path)

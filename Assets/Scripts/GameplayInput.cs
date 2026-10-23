@@ -60,6 +60,29 @@ public static class GameplayInput
         }
     }
 
+    /// <summary>
+    /// 대화 시작과 진행에 사용하는 확인 입력입니다.
+    /// 기존 Z 상호작용을 유지하면서 Enter와 Space도 같은 동작으로 처리합니다.
+    /// </summary>
+    public static bool DialoguePressed
+    {
+        get
+        {
+            bool pressed = InteractPressed;
+#if ENABLE_INPUT_SYSTEM
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            pressed |= keyboard != null && (keyboard.enterKey.wasPressedThisFrame ||
+                                            keyboard.numpadEnterKey.wasPressedThisFrame ||
+                                            keyboard.spaceKey.wasPressedThisFrame);
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            pressed |= Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) ||
+                       Input.GetKeyDown(KeyCode.Space);
+#endif
+            return pressed;
+        }
+    }
+
     public static bool RunHeld
     {
         get
@@ -76,6 +99,22 @@ public static class GameplayInput
         }
     }
 
+    public static bool CancelPressed
+    {
+        get
+        {
+            bool pressed = false;
+#if ENABLE_INPUT_SYSTEM
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            pressed = keyboard != null && keyboard.xKey.wasPressedThisFrame;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            pressed |= Input.GetKeyDown(KeyCode.X);
+#endif
+            return pressed;
+        }
+    }
+
     public static bool FastDialogueHeld
     {
         get
@@ -89,6 +128,36 @@ public static class GameplayInput
             held |= Input.GetKey(KeyCode.X);
 #endif
             return held;
+        }
+    }
+
+    public static bool HistoryPressed
+    {
+        get
+        {
+            bool pressed = false;
+#if ENABLE_INPUT_SYSTEM
+            pressed = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.vKey.wasPressedThisFrame;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            pressed |= Input.GetKeyDown(KeyCode.V);
+#endif
+            return pressed;
+        }
+    }
+
+    public static bool HistoryClosePressed
+    {
+        get
+        {
+            bool pressed = false;
+#if ENABLE_INPUT_SYSTEM
+            pressed = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            pressed |= Input.GetKeyDown(KeyCode.Escape);
+#endif
+            return pressed;
         }
     }
 

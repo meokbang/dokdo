@@ -1,9 +1,16 @@
 fileFormatVersion: 2
 guid: dd0b36d958b780745890f34c58e5ce62
+AssetOrigin:
+  serializedVersion: 1
+  productId: 317193
+  packageName: Pixel Art Top Down - Village
+  packageVersion: 1.0.11
+  assetPath: Assets/Cainos/Pixel Art Top Down - Village/Texture/TX Village Building.png
+  uploadId: 1001176
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
-  serializedVersion: 12
+  serializedVersion: 13
   mipmaps:
     mipMapMode: 0
     enableMipMap: 0
@@ -20,11 +27,12 @@ TextureImporter:
     externalNormalMap: 0
     heightScale: 0.25
     normalMapFilter: 0
+    flipGreenChannel: 0
   isReadable: 0
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMasterTextureLimit: 0
+  ignoreMipmapLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -63,9 +71,10 @@ TextureImporter:
   textureFormatSet: 0
   ignorePngGamma: 0
   applyGammaDecoding: 0
+  swizzle: 50462976
   cookieLightType: 0
   platformSettings:
-  - serializedVersion: 3
+  - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
     maxTextureSize: 2048
     resizeAlgorithm: 0
@@ -75,9 +84,10 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
+  - serializedVersion: 4
     buildTarget: Standalone
     maxTextureSize: 2048
     resizeAlgorithm: 0
@@ -87,9 +97,10 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
+  - serializedVersion: 4
     buildTarget: Server
     maxTextureSize: 2048
     resizeAlgorithm: 0
@@ -99,9 +110,10 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
+  - serializedVersion: 4
     buildTarget: Android
     maxTextureSize: 2048
     resizeAlgorithm: 0
@@ -111,9 +123,10 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
+  - serializedVersion: 4
     buildTarget: WebGL
     maxTextureSize: 2048
     resizeAlgorithm: 0
@@ -123,10 +136,11 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
-    buildTarget: iPhone
+  - serializedVersion: 4
+    buildTarget: iOS
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: 4
@@ -135,6 +149,7 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
@@ -151,6 +166,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.39506173, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -172,6 +188,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5714286, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -193,6 +210,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 1, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -214,6 +232,7 @@ TextureImporter:
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -235,6 +254,7 @@ TextureImporter:
       alignment: 6
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -256,6 +276,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.43835616, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -277,6 +298,7 @@ TextureImporter:
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -298,6 +320,7 @@ TextureImporter:
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -319,6 +342,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49090907, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -340,6 +364,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49484533, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -361,6 +386,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49090907, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -382,6 +408,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -403,6 +430,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 1, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -424,6 +452,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -445,6 +474,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 1, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -466,6 +496,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 1, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -487,6 +518,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 1, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -508,6 +540,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4827586, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -529,6 +562,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: -0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -550,6 +584,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: -0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -571,6 +606,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: -0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -592,6 +628,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.99999994, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -613,6 +650,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.505618, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -634,6 +672,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -655,6 +694,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -676,6 +716,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -697,6 +738,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -718,6 +760,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -739,6 +782,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -760,6 +804,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -781,6 +826,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -802,6 +848,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4964029, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -823,6 +870,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -844,6 +892,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -865,6 +914,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -886,6 +936,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: -0, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -907,6 +958,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4864865, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -928,6 +980,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4864865, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -949,6 +1002,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 1, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -970,6 +1024,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49729732, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -991,6 +1046,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1012,6 +1068,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.47368422, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1033,6 +1090,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 1, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1054,6 +1112,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1075,6 +1134,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1096,6 +1156,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1117,6 +1178,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1138,6 +1200,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1159,6 +1222,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49753693, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1180,6 +1244,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1201,6 +1266,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 1, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1222,6 +1288,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1243,6 +1310,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49557522, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1264,6 +1332,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1285,6 +1354,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49425286, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1306,6 +1376,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4964029, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1327,6 +1398,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1348,6 +1420,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1369,6 +1442,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: -0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1390,6 +1464,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4888889, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1411,6 +1486,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4888889, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1432,6 +1508,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49815497, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1453,6 +1530,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1474,6 +1552,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49315068, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1495,6 +1574,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.43670887, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1516,6 +1596,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1537,6 +1618,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49655172, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1558,6 +1640,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 1, y: 0.023809526}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1579,6 +1662,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: 0.16363636}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1600,6 +1684,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: -0, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1621,6 +1706,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: -0, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1642,6 +1728,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1663,6 +1750,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 1, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1684,6 +1772,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1705,6 +1794,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49999997, y: 0.055555556}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1726,6 +1816,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape:
       - - {x: -12, y: -44}
@@ -1755,6 +1846,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1776,6 +1868,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1797,6 +1890,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 1, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1818,6 +1912,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1839,6 +1934,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49735448, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1860,6 +1956,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49425286, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1881,6 +1978,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.49775788, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1902,6 +2000,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1923,6 +2022,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0.053191487}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1944,6 +2044,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1965,6 +2066,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5069445, y: 0.20689654}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1986,6 +2088,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -2007,6 +2110,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4935065, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -2028,6 +2132,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4915254, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -2049,6 +2154,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4915254, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -2070,6 +2176,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4814815, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -2091,6 +2198,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.4814815, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -2102,6 +2210,7 @@ TextureImporter:
       edges: []
       weights: []
     outline: []
+    customData: 
     physicsShape: []
     bones: []
     spriteID: 5e97eb03825dee720800000000000000
@@ -2111,117 +2220,111 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
     nameFileIdTable:
-      TX Village Building - Tower 01 - Shed: -1739351416
-      TX Village Building - Wall 01 Coner TL 01: -1130358399
-      TX Village Building - House 14 02: 1059880272
-      TX Village Building - House 12 01: -1275020715
-      TX Village Building - House 12 02: -771086897
-      TX Village Building - Tower 01 03: 1585517484
-      TX Village Building - House 08 02: -566176441
-      TX Village Building - House 15: 152645679
-      TX Village Building - House 01 02: 1508567734
-      TX Village Building - Wall 01 Coner TR 01: 112972629
-      TX Village Building - Dock 01 E 01: -1536645311
-      TX Village Building - Dock 01 S 02: 1621526345
-      TX Village Building - Stall 03: 1249819727
-      TX Village Building - Wall 01 V: 923924007
-      TX Village Building - Dock 01 N 02: -647739944
-      TX Village Building - House 14 01: 2003560657
+      TX Village Building - Barn 01: 1926213930
+      TX Village Building - Barn 01 Inner: -1192502602
+      TX Village Building - Blacksmith 01 01: 710608319
+      TX Village Building - Blacksmith 01 02: -2037434580
+      TX Village Building - Blacksmith 01 03: -833420715
+      TX Village Building - Blacksmith 01 Chimney: 230532994
+      TX Village Building - Blacksmith 01 Chimney Inner Mask: -1914696125
+      TX Village Building - Blacksmith 01 Chimney Lit: 1698540348
+      TX Village Building - Chape 01 01: -12814110
+      TX Village Building - Chape 01 02: 284815137
+      TX Village Building - Chape 01 03: 1041381984
+      TX Village Building - Chape 01 04: 1862014743
+      TX Village Building - Chape 01 05: 1417533575
       TX Village Building - Chape 01 06: -1283969889
       TX Village Building - Chape 01 07: 1797936350
-      TX Village Building - Shed 01 W: -2067524291
-      TX Village Building - Stall 06: 1221455242
-      TX Village Building_2: 1386868516
-      TX Village Building - House 12 03: -1765868868
-      TX Village Building - House 05 01: 251507027
-      TX Village Building - Well 01: 321422938
-      TX Village Building - Chape 01 01: -12814110
-      TX Village Building - Wall 01 Coner TL 02: 401718380
-      TX Village Building - Warehouse 01: 1441466353
+      TX Village Building - Dock 01 E 01: -1536645311
+      TX Village Building - Dock 01 E 02: 1562274491
       TX Village Building - Dock 01 N 01: 1359237453
-      TX Village Building - Blacksmith 01 Chimney Lit: 1698540348
-      TX Village Building - Blacksmith 01 03: -833420715
-      TX Village Building - House 07 01: 1449631234
-      TX Village Building - Tower 01 - Stairs B: -1309858519
-      TX Village Building - Tower 01 - Stairs M: 2115182465
-      TX Village Building_0: 1570833063
-      TX Village Building - Shrine 01: -512258666
+      TX Village Building - Dock 01 N 02: -647739944
+      TX Village Building - Dock 01 S 01: -383767611
+      TX Village Building - Dock 01 S 02: 1621526345
+      TX Village Building - Dock 01 W 01: -1032454425
+      TX Village Building - Dock 01 W 02: -1307189706
+      TX Village Building - Dock Platform 01: -1145947853
+      TX Village Building - House 01 01: -1819673597
+      TX Village Building - House 01 02: 1508567734
       TX Village Building - House 02: 1109993800
-      TX Village Building - House 13 02: -1586711873
-      TX Village Building - House 11 03: 354369025
+      TX Village Building - House 03 01: -1600301139
+      TX Village Building - House 03 02: 1074166381
+      TX Village Building - House 03 Inner: 249843856
+      TX Village Building - House 04 01: -437913526
+      TX Village Building - House 04 02: -664289660
+      TX Village Building - House 05 01: 251507027
+      TX Village Building - House 05 02: -289666714
+      TX Village Building - House 06: -1679128948
+      TX Village Building - House 07 01: 1449631234
+      TX Village Building - House 07 02: 577195011
+      TX Village Building - House 07 03: -164127745
+      TX Village Building - House 07 04: 862690638
+      TX Village Building - House 07 Inner: 929223268
+      TX Village Building - House 08 01: -157376038
+      TX Village Building - House 08 02: -566176441
+      TX Village Building - House 08 Inner 01: 1735995204
+      TX Village Building - House 08 Inner 02: 2012800385
+      TX Village Building - House 09: 1730132348
       TX Village Building - House 10 01: 404467726
       TX Village Building - House 10 02: 913489288
-      TX Village Building - Stall 01: -321096532
-      TX Village Building - House 07 02: 577195011
-      TX Village Building - House 11 02: -1589923630
-      TX Village Building - Tent 01 V L: -1783221430
-      TX Village Building - Tower 01 02: -1970078689
-      TX Village Building - Teepee 01: -2099075269
-      TX Village Building - Tower 01 01: -1251038297
-      TX Village Building - Barn 01 Inner: -1192502602
-      TX Village Building - Chape 01 04: 1862014743
-      TX Village Building - Wall 01 H Gate: 562905441
-      TX Village Building - House 01 01: -1819673597
-      TX Village Building - Wall 01 H 01: -1347629011
-      TX Village Building - Shrine 01 Lit: 1049674931
-      TX Village Building - House 11 Inner: -874213847
-      TX Village Building - House 03 Inner: 249843856
-      TX Village Building - Tent 01 H: 2146293289
-      TX Village Building - House 07 Inner: 929223268
-      TX Village Building - House 07 03: -164127745
-      TX Village Building - Shed 01 S: 1797936350
-      TX Village Building - Wall 01 Coner BR: 1357070497
-      TX Village Building - House 09: 1730132348
-      TX Village Building - Stall 05: 1103208066
-      TX Village Building - Dock 01 S 01: -383767611
-      TX Village Building - Wall 01 H 03: -1765808798
-      TX Village Building - Wall 01 Coner BL: 530456191
-      TX Village Building - House 08 Inner 02: 2012800385
-      TX Village Building - House 11 Chimney: -604443375
-      TX Village Building - Stall 02: 1854874221
-      TX Village Building - Wall 01 H 02: -485152101
-      TX Village Building - Stall 04: -472747565
-      TX Village Building - Shed 01 S Back: -2111381322
-      TX Village Building - Blacksmith 01 Chimney Inner Mask: -1914696125
-      TX Village Building - Chape 01 05: 1417533575
-      TX Village Building - House 06: -1679128948
-      TX Village Building - Dock 01 E 02: 1562274491
       TX Village Building - House 11 01: -1441482764
-      TX Village Building - House 08 Inner 01: 1735995204
-      TX Village Building - House 03 02: 1074166381
-      TX Village Building - Tent 01 V R: -1436146120
-      TX Village Building - Barn 01: 1926213930
-      TX Village Building - House 04 02: -664289660
-      TX Village Building - Shed 01 E: -824677095
-      TX Village Building - Dock Platform 01: -1145947853
-      TX Village Building - Blacksmith 01 02: -2037434580
-      TX Village Building - Wall 01 Coner TR 02: 543440531
-      TX Village Building - Dock 01 W 02: -1307189706
-      TX Village Building - House 05 02: -289666714
-      TX Village Building - House 03 01: -1600301139
-      TX Village Building - Chape 01 02: 284815137
-      TX Village Building - Tower 01 - Door: 1285052070
-      TX Village Building - House 13 01: -461629110
-      TX Village Building - Chape 01 03: 1041381984
-      TX Village Building - Blacksmith 01 01: 710608319
+      TX Village Building - House 11 02: -1589923630
+      TX Village Building - House 11 03: 354369025
       TX Village Building - House 11 04: 462312801
-      TX Village Building - House 04 01: -437913526
-      TX Village Building - House 07 04: 862690638
-      TX Village Building - Blacksmith 01 Chimney: 230532994
-      TX Village Building - House 08 01: -157376038
-      TX Village Building - Dock 01 W 01: -1032454425
+      TX Village Building - House 11 Chimney: -604443375
+      TX Village Building - House 11 Inner: -874213847
+      TX Village Building - House 12 01: -1275020715
+      TX Village Building - House 12 02: -771086897
+      TX Village Building - House 12 03: -1765868868
+      TX Village Building - House 13 01: -461629110
+      TX Village Building - House 13 02: -1586711873
+      TX Village Building - House 14 01: 2003560657
+      TX Village Building - House 14 02: 1059880272
+      TX Village Building - House 15: 152645679
+      TX Village Building - Shed 01 E: -824677095
+      TX Village Building - Shed 01 S: 1797936350
+      TX Village Building - Shed 01 S Back: -2111381322
+      TX Village Building - Shed 01 W: -2067524291
+      TX Village Building - Shrine 01: -512258666
+      TX Village Building - Shrine 01 Lit: 1049674931
+      TX Village Building - Stall 01: -321096532
+      TX Village Building - Stall 02: 1854874221
+      TX Village Building - Stall 03: 1249819727
+      TX Village Building - Stall 04: -472747565
+      TX Village Building - Stall 05: 1103208066
+      TX Village Building - Stall 06: 1221455242
+      TX Village Building - Teepee 01: -2099075269
+      TX Village Building - Tent 01 H: 2146293289
+      TX Village Building - Tent 01 V L: -1783221430
+      TX Village Building - Tent 01 V R: -1436146120
+      TX Village Building - Tower 01 - Door: 1285052070
+      TX Village Building - Tower 01 - Shed: -1739351416
+      TX Village Building - Tower 01 - Stairs B: -1309858519
       TX Village Building - Tower 01 - Stairs F: -152149859
-  spritePackingTag: 
+      TX Village Building - Tower 01 - Stairs M: 2115182465
+      TX Village Building - Tower 01 01: -1251038297
+      TX Village Building - Tower 01 02: -1970078689
+      TX Village Building - Tower 01 03: 1585517484
+      TX Village Building - Wall 01 Coner BL: 530456191
+      TX Village Building - Wall 01 Coner BR: 1357070497
+      TX Village Building - Wall 01 Coner TL 01: -1130358399
+      TX Village Building - Wall 01 Coner TL 02: 401718380
+      TX Village Building - Wall 01 Coner TR 01: 112972629
+      TX Village Building - Wall 01 Coner TR 02: 543440531
+      TX Village Building - Wall 01 H 01: -1347629011
+      TX Village Building - Wall 01 H 02: -485152101
+      TX Village Building - Wall 01 H 03: -1765808798
+      TX Village Building - Wall 01 H Gate: 562905441
+      TX Village Building - Wall 01 V: 923924007
+      TX Village Building - Warehouse 01: 1441466353
+      TX Village Building - Well 01: 321422938
+      TX Village Building_0: 1570833063
+      TX Village Building_2: 1386868516
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 317193
-  packageName: Pixel Art Top Down - Village
-  packageVersion: 1.0.11
-  assetPath: Assets/Cainos/Pixel Art Top Down - Village/Texture/TX Village Building.png
-  uploadId: 1001176

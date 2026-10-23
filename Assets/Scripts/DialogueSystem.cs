@@ -1,3 +1,4 @@
+using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ public class DialogueSystem : MonoBehaviour
     [Header("대화창 연결")]
     [SerializeField] GameObject panel;
     [SerializeField] TextMeshProUGUI speakerText;
+    [SerializeField] GameObject speakerPlate;
     [SerializeField] TextMeshProUGUI bodyText;
     [SerializeField] RectTransform nextArrow;
     [SerializeField] DialogueChoiceView choiceView;
@@ -34,12 +36,26 @@ public class DialogueSystem : MonoBehaviour
     public int Progress { get => progress; set => progress = value; }
     public bool IsOpen { get; private set; }
     public DialogueDatabase Database { get => database; set => database = value; }
+    System.Action completionCallback;
     DialogueDatabase.Entry current;
     Move player;
     int lineIndex;
     int openedFrame;
     int lastAdvancedFrame = -1;
     Vector2 arrowBasePosition;
+    DialogueHistoryView historyView;
+    DialogueHistoryView.Entry historyEntry;
+    bool eventPlayerLine;
+    bool preserveHistoryBetweenLines;
+    public static bool AnyDialogueOpen => FindObjectsByType<DialogueSystem>(FindObjectsSortMode.None).Any(d => d.IsOpen);
+
+    void RecordVisibleText()
+    {
+        if (historyEntry == null || bodyText == null) return;
+        int count = Mathf.Min(visibleCharacters, bodyText.textInfo.characterCount);
+        int end = count > 0 ? bodyText.textInfo.characterInfo[count - 1].index + bodyText.textInfo.characterInfo[count - 1].stringLength : 0;
+        DialogueHistoryView.Reveal(historyEntry, bodyText.text.Substring(0, Mathf.Min(end, bodyText.text.Length)));
+    }
 
     public static DialogueSystem FindFor(GameObject target)
     {
@@ -50,6 +66,11 @@ public class DialogueSystem : MonoBehaviour
 
     void Awake()
     {
+        historyView = GetComponent<DialogueHistoryView>();
+        if (historyView == null) historyView = gameObject.AddComponent<DialogueHistoryView>();
+        if (speakerPlate == null && speakerText != null && speakerText.transform.parent != null &&
+            speakerText.transform.parent.name == "SpeakerPlate")
+            speakerPlate = speakerText.transform.parent.gameObject;
         if (nextArrow != null) arrowBasePosition = nextArrow.anchoredPosition;
         if (panel != null) panel.SetActive(false);
     }
@@ -64,6 +85,10 @@ public class DialogueSystem : MonoBehaviour
             Debug.LogError("DialogueSystem의 대화창 UI 연결이 비어 있습니다.", this);
             return false;
         }
+        DialogueHistoryView.ClearConversation();
+        preserveHistoryBetweenLines = false;
+        completionCallback = null;
+        eventPlayerLine = false;
         interactionObjectName = target.name;
         current = entry;
         player = speakerPlayer;
@@ -73,17 +98,46 @@ public class DialogueSystem : MonoBehaviour
         IsOpen = true;
         player.SetDialogueInputBlocked(true);
         panel.SetActive(true);
-        speakerText.text = string.IsNullOrEmpty(entry.speakerName) ? target.name : entry.speakerName;
+        SetSpeaker(string.IsNullOrEmpty(entry.speakerName) ? target.name : entry.speakerName);
         ShowLine();
         return true;
+    }
+
+    // 씬 이벤트/토론도 기존 페이지 나누기와 글자 표시를 그대로 사용한다.
+    public bool ShowConversation(string speaker, string[] lines, System.Action onCompleted, bool isPlayerLine = false, bool keepHistory = false)
+    {
+        if (IsOpen || lines == null || lines.Length == 0 || panel == null || speakerText == null || bodyText == null) return false;
+        if (!keepHistory) DialogueHistoryView.ClearConversation();
+        preserveHistoryBetweenLines = keepHistory;
+        eventPlayerLine = isPlayerLine;
+        interactionObjectName = speaker ?? "";
+        current = new DialogueDatabase.Entry { speakerName = speaker ?? "", lines = lines };
+        player = null;
+        lineIndex = 0;
+        openedFrame = Time.frameCount;
+        lastAdvancedFrame = -1;
+        completionCallback = onCompleted;
+        IsOpen = true;
+        panel.SetActive(true);
+        ShowLine();
+        return true;
+    }
+
+    void SetSpeaker(string name)
+    {
+        speakerText.text = name ?? "";
+        bool named = !string.IsNullOrWhiteSpace(name);
+        if (speakerPlate != null) speakerPlate.SetActive(named);
+        else speakerText.gameObject.SetActive(named);
     }
 
     void ShowLine()
     {
         activeChoices = null;
         if (choiceView != null) choiceView.Hide();
-        speakerText.text = string.IsNullOrEmpty(current.speakerName) ? interactionObjectName : current.speakerName;
+        SetSpeaker(string.IsNullOrEmpty(current.speakerName) ? interactionObjectName : current.speakerName);
         bodyText.text = current.lines[lineIndex] ?? "";
+        historyEntry = DialogueHistoryView.Begin(speakerText.text, eventPlayerLine);
         bodyText.pageToDisplay = 1;
         BeginPage();
     }
@@ -103,6 +157,7 @@ public class DialogueSystem : MonoBehaviour
         }
         characterRemainder = 0f;
         bodyText.maxVisibleCharacters = visibleCharacters;
+        RecordVisibleText();
         if (nextArrow != null) nextArrow.gameObject.SetActive(!IsTyping);
     }
 
@@ -116,12 +171,20 @@ public class DialogueSystem : MonoBehaviour
         characterRemainder -= count;
         visibleCharacters = Mathf.Min(pageEnd, visibleCharacters + count);
         bodyText.maxVisibleCharacters = visibleCharacters;
+        RecordVisibleText();
         if (nextArrow != null) nextArrow.gameObject.SetActive(!IsTyping);
+    }
+
+    public void ToggleHistory()
+    {
+        if (historyView != null && bodyText != null) historyView.Toggle(bodyText.font);
     }
 
     void Update()
     {
         if (!IsOpen || Time.frameCount <= openedFrame) return;
+        if (GameplayInput.HistoryPressed) { ToggleHistory(); return; }
+        if (DialogueHistoryView.IsBlocking) return;
         AdvanceTyping(Time.unscaledDeltaTime);
         if (TryShowChoices())
         {
@@ -130,19 +193,20 @@ public class DialogueSystem : MonoBehaviour
         }
         bool clicked = allowClick && GameplayInput.ClickPressed &&
             RectTransformUtility.RectangleContainsScreenPoint(panel.transform as RectTransform, GameplayInput.PointerPosition, null);
-        if ((allowZ && GameplayInput.InteractPressed) || clicked) Advance();
+        if ((allowZ && GameplayInput.DialoguePressed) || clicked) Advance();
         if (IsOpen && nextArrow != null)
             nextArrow.anchoredPosition = arrowBasePosition + Vector2.up * (Mathf.Sin(Time.unscaledTime * 4f) * 2f);
     }
 
     public void Advance()
     {
-        if (!IsOpen || lastAdvancedFrame == Time.frameCount) return;
+        if (!IsOpen || DialogueHistoryView.IsBlocking || lastAdvancedFrame == Time.frameCount) return;
         lastAdvancedFrame = Time.frameCount;
         if (IsTyping)
         {
             visibleCharacters = pageEnd;
             bodyText.maxVisibleCharacters = pageEnd;
+            RecordVisibleText();
             if (nextArrow != null) nextArrow.gameObject.SetActive(true);
             return;
         }
@@ -186,9 +250,17 @@ public class DialogueSystem : MonoBehaviour
         if (current != null && current.changeProgressOnFinish) progress = current.progressAfterFinish;
     }
 
+    void ApplyCompletionReward()
+    {
+        // 대사를 끝까지 본 경우에만 DialogueDatabase에 설정된 유물을 보유 처리합니다.
+        // -1은 보상 없음이며, 유물 번호는 RelicInventoryController의 목록 순서를 사용합니다.
+        if (current != null && current.rewardRelicIndex >= 0)
+            RelicInventoryController.SetOwned(current.rewardRelicIndex, true);
+    }
+
     public void SelectChoice(int index)
     {
-        if (!IsOpen || pendingChoice != null || activeChoices == null || index < 0 || index >= activeChoices.Length) return;
+        if (DialogueHistoryView.IsBlocking || !IsOpen || pendingChoice != null || activeChoices == null || index < 0 || index >= activeChoices.Length) return;
         var choice = activeChoices[index];
         if (choice == null) return;
         DialogueDatabase.Entry next = null;
@@ -208,8 +280,9 @@ public class DialogueSystem : MonoBehaviour
         pendingChoice = choice;
         pendingNext = next;
         openedFrame = Time.frameCount;
-        speakerText.text = playerSpeakerName;
+        SetSpeaker(playerSpeakerName);
         bodyText.text = choice.text ?? "";
+        historyEntry = DialogueHistoryView.Begin(playerSpeakerName, true);
         bodyText.pageToDisplay = 1;
         BeginPage();
     }
@@ -231,13 +304,22 @@ public class DialogueSystem : MonoBehaviour
         current = next;
         lineIndex = 0;
         openedFrame = Time.frameCount;
-        speakerText.text = string.IsNullOrEmpty(next.speakerName) ? interactionObjectName : next.speakerName;
+        SetSpeaker(string.IsNullOrEmpty(next.speakerName) ? interactionObjectName : next.speakerName);
         ShowLine();
     }
 
     public void Close(bool completed = false)
     {
-        if (completed && IsOpen) ApplyEntryProgress();
+        if (IsOpen && (!preserveHistoryBetweenLines || !completed)) DialogueHistoryView.ClearConversation();
+        if (historyView != null) historyView.Hide();
+        historyEntry = null;
+        var callback = completed && IsOpen ? completionCallback : null;
+        completionCallback = null;
+        if (completed && IsOpen)
+        {
+            ApplyEntryProgress();
+            ApplyCompletionReward();
+        }
         activeChoices = null;
         pendingChoice = null;
         pendingNext = null;
@@ -248,6 +330,7 @@ public class DialogueSystem : MonoBehaviour
         IsOpen = false;
         if (panel != null) panel.SetActive(false);
         if (nextArrow != null) nextArrow.anchoredPosition = arrowBasePosition;
+        callback?.Invoke();
     }
 
     void OnDisable() { Close(false); }

@@ -86,6 +86,7 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void Update()
     {
+        if (DialogueHistoryView.IsBlocking) return;
         // 플레이 모드 중 스크립트를 다시 컴파일한 직후에는 Awake가 다시 호출되지 않을 수 있습니다.
         // 이 경우 비어 있는 버튼 목록을 즉시 다시 구성해 메뉴 입력이 끊기지 않게 합니다.
         EnsureButtonLists();
@@ -125,7 +126,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame)
             Navigate(0, 1);
         else if (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame ||
-                 Keyboard.current.spaceKey.wasPressedThisFrame)
+                 Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.zKey.wasPressedThisFrame)
             ActivateSelectedButton();
     }
 
@@ -387,16 +388,18 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private static void ResizePointerToSelectedButton(RectTransform pointer, RectTransform selected)
     {
-        if (selected == null) return;
+        if (pointer == null || selected == null) return;
 
-        // 5px 테두리를 두어 일반 항목에는 맞추고, 작은 뒤로가기/닫기 버튼에서는
-        // 포인터도 함께 작아지도록 합니다.
-        pointer.sizeDelta = selected.sizeDelta + new Vector2(10f, 10f);
+        // 일반 항목에는 5px 테두리를 두지만, 뒤로가기/닫기 아이콘에는
+        // 포인터가 버튼 이미지 크기와 정확히 겹치도록 여백을 더하지 않습니다.
+        bool isBackButton = selected.name.StartsWith("GoBack") || selected.name == "CloseMenu";
+        pointer.sizeDelta = isBackButton ? selected.sizeDelta : selected.sizeDelta + new Vector2(10f, 10f);
     }
 
-    /// <summary>Enter 또는 Space가 아직 눌린 상태인지 확인합니다.</summary>
+    /// <summary>Enter, Space 또는 Z가 아직 눌린 상태인지 확인합니다.</summary>
     private static bool IsSubmitHeld(Keyboard keyboard)
     {
-        return keyboard.enterKey.isPressed || keyboard.numpadEnterKey.isPressed || keyboard.spaceKey.isPressed;
+        return keyboard.enterKey.isPressed || keyboard.numpadEnterKey.isPressed ||
+               keyboard.spaceKey.isPressed || keyboard.zKey.isPressed;
     }
 }

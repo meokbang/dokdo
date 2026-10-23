@@ -257,6 +257,7 @@ MonoBehaviour:
   progress: 0
   panel: {fileID: 7303300786541160482}
   speakerText: {fileID: 2706185420190451633}
+  speakerPlate: {fileID: 6034328851708326330}
   bodyText: {fileID: 7633909806954525418}
   nextArrow: {fileID: 8207629086857516447}
   choiceView: {fileID: 9123602123739355567}
