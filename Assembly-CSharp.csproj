@@ -76,6 +76,7 @@
     <Compile Include="Assets\Scripts\DialogueChoiceView.cs" />
     <Compile Include="Assets\Scripts\DiscussionScenario.cs" />
     <Compile Include="Assets\Scripts\ItemCode.cs" />
+    <Compile Include="Assets\Scripts\DialogueHistoryView.cs" />
     <Compile Include="Assets\Scripts\bottomUIappear.cs" />
     <Compile Include="Assets\Scripts\Coin.cs" />
     <Compile Include="Assets\Scripts\TerrainZone.cs" />

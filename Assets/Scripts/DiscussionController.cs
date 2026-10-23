@@ -24,6 +24,7 @@ public class DiscussionController : MonoBehaviour
     Phase phase;
     int selectedEvidence;
     bool hintUnlocked;
+    TextMeshProUGUI historyHint;
     public Phase CurrentPhase => phase;
     public bool GrantStartingEvidence { get => grantStartingEvidence; set => grantStartingEvidence = value; }
 
@@ -36,6 +37,8 @@ public class DiscussionController : MonoBehaviour
             enabled = false;
             return;
         }
+        DialogueHistoryView.ClearConversation();
+        CreateHistoryHint();
         hintButton.onClick.AddListener(RequestHint);
         evidenceView.Hide();
         choiceHost.gameObject.SetActive(false);
@@ -45,8 +48,32 @@ public class DiscussionController : MonoBehaviour
         Say(scenario.fishermanName, scenario.openingLines, ShowEvidence);
     }
 
+    void CreateHistoryHint()
+    {
+        var canvas = choiceHost.GetComponentInParent<Canvas>();
+        historyHint = new GameObject("HistoryHint", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+        historyHint.transform.SetParent(canvas.transform, false);
+        var rt = historyHint.rectTransform;
+        rt.anchorMin = rt.anchorMax = Vector2.one;
+        rt.pivot = Vector2.one;
+        rt.sizeDelta = new Vector2(420f, 42f);
+        rt.anchoredPosition = new Vector2(-24f, -18f);
+        historyHint.font = font;
+        historyHint.fontSize = 20f;
+        historyHint.color = Color.white;
+        historyHint.alignment = TextAlignmentOptions.MidlineRight;
+        historyHint.raycastTarget = false;
+        historyHint.text = "V키를 누르면 대화 기록을 볼 수 있습니다";
+    }
+
     void Update()
     {
+        if (phase != Phase.Finished && !dialogue.IsOpen && GameplayInput.HistoryPressed)
+        {
+            dialogue.ToggleHistory();
+            return;
+        }
+        if (DialogueHistoryView.IsBlocking) return;
         if (GameplayInput.CancelPressed && GoBack()) return;
         if (phase == Phase.Evidence) evidenceView.PollInput();
         else if (phase == Phase.Statements || phase == Phase.Strategy) choiceView.PollInput(true, true);
@@ -55,6 +82,8 @@ public class DiscussionController : MonoBehaviour
     void SetPhase(Phase value)
     {
         phase = value;
+        if (historyHint != null) historyHint.gameObject.SetActive(value != Phase.Finished);
+        if (value == Phase.Finished) DialogueHistoryView.ClearConversation();
         hintButton.gameObject.SetActive(hintUnlocked && value != Phase.Finished);
         hintButton.interactable = hintUnlocked && value == Phase.Strategy;
         // EventSystem이 이전 힌트 버튼을 선택한 채 Enter/Space를 다시 실행하지 않도록 한다.
@@ -68,7 +97,7 @@ public class DiscussionController : MonoBehaviour
         choiceView.Hide();
         choiceHost.gameObject.SetActive(false);
         SetPhase(Phase.Dialogue);
-        if (!dialogue.ShowConversation(speaker, lines, next))
+        if (!dialogue.ShowConversation(speaker, lines, next, speaker == scenario.playerName, keepHistory: true))
             Debug.LogError("토론 대화창을 열 수 없습니다. UI 연결과 기존 대화를 확인하세요.", this);
     }
 
@@ -93,6 +122,7 @@ public class DiscussionController : MonoBehaviour
 
     public void ChooseEvidence(int visibleIndex)
     {
+        if (DialogueHistoryView.IsBlocking) return;
         if (phase != Phase.Evidence || visibleIndex < 0 || visibleIndex >= available.Count) return;
         selectedEvidence = available[visibleIndex];
         evidenceView.Hide();
@@ -108,6 +138,7 @@ public class DiscussionController : MonoBehaviour
     // X는 선택 화면에서만 취소한다. 대화 중 X의 기존 글자 가속은 유지한다.
     public bool GoBack()
     {
+        if (DialogueHistoryView.IsBlocking) return false;
         if (phase != Phase.Statements && phase != Phase.Strategy) return false;
         choiceView.Hide();
         choiceHost.gameObject.SetActive(false);
@@ -127,13 +158,18 @@ public class DiscussionController : MonoBehaviour
 
     public void ChooseStatement(int index)
     {
+        if (DialogueHistoryView.IsBlocking) return;
         if (phase != Phase.Statements || index < 0 || index >= scenario.evidence[selectedEvidence].statements.Length) return;
         var statement = scenario.evidence[selectedEvidence].statements[index];
         // 독립적인 확률: 메탄 특수 문구 30%, 어부 통증 반응은 각각 50%.
         bool oneHit = statement.rollOneHit && UnityEngine.Random.value < scenario.oneHitChance;
         string pain = scenario.painReplies[UnityEngine.Random.value < 0.5f ? 0 : 1];
-        var playerLines = oneHit ? new[] { statement.text, scenario.oneHitLine } : new[] { statement.text };
-        Say(scenario.playerName, playerLines, () => Respond(statement.response, pain));
+        Say(scenario.playerName, statement.text, () => {
+            if (oneHit)
+                Say("", scenario.oneHitLine, () => Respond(statement.response, pain));
+            else
+                Respond(statement.response, pain);
+        });
     }
 
     void Respond(DiscussionScenario.Response response, string pain)
@@ -157,12 +193,14 @@ public class DiscussionController : MonoBehaviour
 
     public void RequestHint()
     {
+        if (DialogueHistoryView.IsBlocking) return;
         if (phase != Phase.Strategy || !hintUnlocked) return;
         Say(scenario.chiefName, scenario.hintLines, ShowStrategy);
     }
 
     public void ChooseStrategy(int index)
     {
+        if (DialogueHistoryView.IsBlocking) return;
         if (phase != Phase.Strategy || index < 0 || index >= scenario.strategyOptions.Length) return;
         Say(scenario.playerName, scenario.strategyOptions[index], () => {
             if (index != scenario.correctStrategyIndex)
@@ -175,6 +213,7 @@ public class DiscussionController : MonoBehaviour
 
     void OnDestroy()
     {
+        DialogueHistoryView.ClearConversation();
         if (hintButton != null) hintButton.onClick.RemoveListener(RequestHint);
     }
 }

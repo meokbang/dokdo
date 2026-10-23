@@ -131,6 +131,36 @@ public static class GameplayInput
         }
     }
 
+    public static bool HistoryPressed
+    {
+        get
+        {
+            bool pressed = false;
+#if ENABLE_INPUT_SYSTEM
+            pressed = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.vKey.wasPressedThisFrame;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            pressed |= Input.GetKeyDown(KeyCode.V);
+#endif
+            return pressed;
+        }
+    }
+
+    public static bool HistoryClosePressed
+    {
+        get
+        {
+            bool pressed = false;
+#if ENABLE_INPUT_SYSTEM
+            pressed = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            pressed |= Input.GetKeyDown(KeyCode.Escape);
+#endif
+            return pressed;
+        }
+    }
+
     public static bool CameraPeekHeld
     {
         get
