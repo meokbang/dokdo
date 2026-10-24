@@ -8,6 +8,14 @@ public class CameraFollow : MonoBehaviour
     [SerializeField, Min(0f)] float lookAheadDistance = 10f;
     Move movement;
 
+    public void SetTarget(Transform target, bool snap = true)
+    {
+        player = target;
+        movement = null;
+        if (snap && player != null)
+            transform.position = new Vector3(player.position.x, player.position.y, transform.position.z);
+    }
+
     Vector3 GetTargetPosition()
     {
         Vector3 target = new Vector3(player.position.x, player.position.y, transform.position.z);
