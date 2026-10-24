@@ -131,6 +131,21 @@ public static class GameplayInput
         }
     }
 
+    public static bool NotebookPressed
+    {
+        get
+        {
+            bool pressed = false;
+#if ENABLE_INPUT_SYSTEM
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            pressed = keyboard != null && keyboard.cKey.wasPressedThisFrame;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            pressed |= Input.GetKeyDown(KeyCode.C);
+#endif
+            return pressed;
+        }
+    }
     public static bool HistoryPressed
     {
         get

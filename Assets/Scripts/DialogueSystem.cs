@@ -177,12 +177,12 @@ public class DialogueSystem : MonoBehaviour
 
     public void ToggleHistory()
     {
-        if (historyView != null && bodyText != null) historyView.Toggle(bodyText.font);
+        if (!NotebookController.IsBlocking && historyView != null && bodyText != null) historyView.Toggle(bodyText.font);
     }
 
     void Update()
     {
-        if (!IsOpen || Time.frameCount <= openedFrame) return;
+        if (NotebookController.IsBlocking || !IsOpen || Time.frameCount <= openedFrame) return;
         if (GameplayInput.HistoryPressed) { ToggleHistory(); return; }
         if (DialogueHistoryView.IsBlocking) return;
         AdvanceTyping(Time.unscaledDeltaTime);
@@ -200,7 +200,7 @@ public class DialogueSystem : MonoBehaviour
 
     public void Advance()
     {
-        if (!IsOpen || DialogueHistoryView.IsBlocking || lastAdvancedFrame == Time.frameCount) return;
+        if (NotebookController.IsBlocking || !IsOpen || DialogueHistoryView.IsBlocking || lastAdvancedFrame == Time.frameCount) return;
         lastAdvancedFrame = Time.frameCount;
         if (IsTyping)
         {
@@ -260,7 +260,7 @@ public class DialogueSystem : MonoBehaviour
 
     public void SelectChoice(int index)
     {
-        if (DialogueHistoryView.IsBlocking || !IsOpen || pendingChoice != null || activeChoices == null || index < 0 || index >= activeChoices.Length) return;
+        if (NotebookController.IsBlocking || DialogueHistoryView.IsBlocking || !IsOpen || pendingChoice != null || activeChoices == null || index < 0 || index >= activeChoices.Length) return;
         var choice = activeChoices[index];
         if (choice == null) return;
         DialogueDatabase.Entry next = null;

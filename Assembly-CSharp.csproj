@@ -71,6 +71,7 @@
     <Compile Include="Assets\Scripts\DataManager.cs" />
     <Compile Include="Assets\Scripts\RatPuzzleManager.cs" />
     <Compile Include="Assets\Scripts\MenuNavigationController.cs" />
+    <Compile Include="Assets\Scripts\NotebookController.cs" />
     <Compile Include="Assets\Scripts\Button.cs" />
     <Compile Include="Assets\Scripts\DiscussionController.cs" />
     <Compile Include="Assets\Scripts\DiscussionEvidenceView.cs" />

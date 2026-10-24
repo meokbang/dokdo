@@ -111,7 +111,7 @@ public class DialogueChoiceView : MonoBehaviour
 
     public void PollInput(bool allowZ, bool allowClick)
     {
-        if (DialogueHistoryView.IsBlocking || !IsVisible || Time.frameCount <= shownFrame) return;
+        if (NotebookController.IsBlocking || DialogueHistoryView.IsBlocking || !IsVisible || Time.frameCount <= shownFrame) return;
         Vector2 pointer = GameplayInput.PointerPosition;
         int hovered = -1;
         for (int i = 0; i < count; i++)

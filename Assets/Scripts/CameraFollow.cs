@@ -13,7 +13,7 @@ public class CameraFollow : MonoBehaviour
         Vector3 target = new Vector3(player.position.x, player.position.y, transform.position.z);
         if (movement == null || movement.transform != player)
             movement = player.GetComponent<Move>();
-        if (GameplayInput.CameraPeekHeld && !DialogueSystem.AnyDialogueOpen && !DialogueHistoryView.IsBlocking && movement != null)
+        if (GameplayInput.CameraPeekHeld && !NotebookController.IsBlocking && !DialogueSystem.AnyDialogueOpen && !DialogueHistoryView.IsBlocking && movement != null)
             target += (Vector3)(movement.FacingDirection * lookAheadDistance);
         return target;
     }

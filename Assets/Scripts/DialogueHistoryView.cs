@@ -231,13 +231,14 @@ public class DialogueHistoryView : MonoBehaviour
         var track = Rect("Scrollbar", scrollRoot);
         Fill(track, new Vector2(1, 0), Vector2.one);
         track.offsetMin = new Vector2(-8, 0);
-        Image(track, new Color(0.82f, 0.81f, 0.77f));
+        Image(track, new Color(1f, 1f, 1f, 0.12f));
         var handle = Rect("Handle", track); Fill(handle, Vector2.zero, Vector2.one);
         var handleImage = Image(handle, new Color(0.8f, 0.8f, 0.8f));
         var bar = track.gameObject.AddComponent<UnityEngine.UI.Scrollbar>();
         bar.handleRect = handle; bar.targetGraphic = handleImage;
         bar.direction = UnityEngine.UI.Scrollbar.Direction.BottomToTop;
         scroll.verticalScrollbar = bar;
+        scroll.verticalScrollbarVisibility = UnityEngine.UI.ScrollRect.ScrollbarVisibility.AutoHide;
         var footer = Text("Help", panel, "마우스 휠 / 방향키로 이전 대화 보기", 16);
         Fill(footer.rectTransform, Vector2.zero, new Vector2(1, 0));
         footer.rectTransform.offsetMin = new Vector2(26, 8); footer.rectTransform.offsetMax = new Vector2(-26, 36);
@@ -246,7 +247,7 @@ public class DialogueHistoryView : MonoBehaviour
 
     void Render()
     {
-        if (renderedVersion == version) return;
+        if (renderedVersion == version) { RefreshScrollLayout(); return; }
         int used = 0;
         foreach (var entry in entries)
         {
@@ -260,9 +261,23 @@ public class DialogueHistoryView : MonoBehaviour
         }
         for (int i = used; i < rows.Count; i++) rows[i].gameObject.SetActive(false);
         renderedVersion = version;
-        Canvas.ForceUpdateCanvases();
-        UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+        RefreshScrollLayout();
         scroll.StopMovement();
         scroll.verticalNormalizedPosition = 0;
+    }
+
+    void RefreshScrollLayout()
+    {
+        // Text wrapping and ContentSizeFitter must settle before measuring the scrollbar.
+        Canvas.ForceUpdateCanvases();
+        UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+        Canvas.ForceUpdateCanvases();
+        scroll.Rebuild(UnityEngine.UI.CanvasUpdate.PostLayout);
+        float viewHeight = scroll.viewport.rect.height;
+        float contentHeight = content.rect.height;
+        var bar = scroll.verticalScrollbar;
+        if (bar == null) return;
+        bar.size = Mathf.Clamp01(viewHeight / Mathf.Max(viewHeight, contentHeight));
+        bar.gameObject.SetActive(contentHeight > viewHeight + 0.5f);
     }
 }

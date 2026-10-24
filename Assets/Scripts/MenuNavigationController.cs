@@ -86,7 +86,7 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void Update()
     {
-        if (DialogueHistoryView.IsBlocking) return;
+        if (NotebookController.IsBlocking || DialogueHistoryView.IsBlocking) return;
         // 플레이 모드 중 스크립트를 다시 컴파일한 직후에는 Awake가 다시 호출되지 않을 수 있습니다.
         // 이 경우 비어 있는 버튼 목록을 즉시 다시 구성해 메뉴 입력이 끊기지 않게 합니다.
         EnsureButtonLists();
