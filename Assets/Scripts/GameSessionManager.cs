@@ -12,6 +12,10 @@ public class GameSessionManager : MonoBehaviour
     // 실제 플레이 씬 경로입니다.
     private const string GameplayScenePath = "Assets/Scenes/a.unity";
 
+    // 두 탐험 씬은 같은 메뉴의 저장/불러오기와 시간 관리를 사용합니다.
+    private static bool IsGameplayScene(string path) =>
+        path == GameplayScenePath || path == "Assets/Scenes/MainGameScene.unity";
+
     // 씬을 이동하는 동안 보관할 저장 데이터입니다.
     private SaveData pendingData;
 
@@ -19,7 +23,7 @@ public class GameSessionManager : MonoBehaviour
     private static void InitializeDirectGameplay()
     {
         // Direct exploration entry still needs the same services as the title scene.
-        if (SceneManager.GetActiveScene().path != GameplayScenePath) return;
+        if (!IsGameplayScene(SceneManager.GetActiveScene().path)) return;
         if (PlayTimeManager.Instance == null)
             new GameObject("PlayTimeManager").AddComponent<PlayTimeManager>();
         if (Instance == null)
@@ -46,7 +50,7 @@ public class GameSessionManager : MonoBehaviour
     {
         // a 씬을 직접 실행한 경우에도 정식 진입 처리를 합니다.
         // 임시 테스트 스크립트가 아니라 실제 게임에서 사용할 처리입니다.
-        if (SceneManager.GetActiveScene().path == GameplayScenePath &&
+        if (IsGameplayScene(SceneManager.GetActiveScene().path) &&
             !IsLoading)
         {
             IsLoading = true;
@@ -88,8 +92,8 @@ public class GameSessionManager : MonoBehaviour
         // Preserve compatibility with saves made before the exploration scene was moved.
         if (data.scenePath == "Assets/a.unity") data.scenePath = GameplayScenePath;
 
-        // 현재 구현은 a 씬의 플레이어만 복원합니다.
-        if (data.scenePath != GameplayScenePath ||
+        // 지원하는 탐험 씬의 플레이어를 복원합니다.
+        if (!IsGameplayScene(data.scenePath) ||
             !Application.CanStreamedLevelBeLoaded(data.scenePath))
         {
             Debug.LogError("불러올 플레이 씬을 찾을 수 없습니다.");
@@ -138,7 +142,7 @@ public class GameSessionManager : MonoBehaviour
 
             // 기존 메뉴의 Menu 중단 상태는 그대로 유지합니다.
             PlayTimeManager.Instance.SetGameplayActive(
-                SceneManager.GetActiveScene().path == GameplayScenePath);
+                IsGameplayScene(SceneManager.GetActiveScene().path));
 
             yield break;
         }
@@ -156,7 +160,7 @@ public class GameSessionManager : MonoBehaviour
         // 타이틀 등 플레이 씬이 아닌 곳에서는 시간을 세지 않습니다.
         PlayTimeManager.Instance?.SetGameplayActive(false);
 
-        if (scene.path != GameplayScenePath)
+        if (!IsGameplayScene(scene.path))
             return;
 
         IsLoading = true;
