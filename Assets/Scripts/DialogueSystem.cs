@@ -69,8 +69,11 @@ public class DialogueSystem : MonoBehaviour
 
     public bool TryStart(GameObject target, Move speakerPlayer)
     {
-        if (IsOpen || target == null || speakerPlayer == null || database == null) return false;
-        var entry = database.Find(target.name, progress);
+        if (IsOpen || target == null || speakerPlayer == null) return false;
+
+        // 모든 실제 대사는 DialogueDatabase 에셋에서 선택합니다.
+        // 퀘스트 상태 조건도 DialogueDatabase.Entry의 Required Quest Id에서 함께 판정합니다.
+        DialogueDatabase.Entry entry = database == null ? null : database.Find(target.name, progress);
         if (entry == null || entry.lines == null || entry.lines.Length == 0) return false;
         if (panel == null || speakerText == null || bodyText == null)
         {
@@ -215,6 +218,18 @@ public class DialogueSystem : MonoBehaviour
             RelicInventoryController.SetOwned(current.rewardRelicIndex, true);
     }
 
+    /// <summary>대화 항목에 설정한 퀘스트 ID에 따라 수락 또는 완료 처리를 요청합니다.</summary>
+    void ApplyEntryQuestChanges()
+    {
+        if (current == null) return;
+
+        // 두 필드는 비워둘 수 있으므로, 값이 있을 때만 QuestRegistry를 호출합니다.
+        if (!string.IsNullOrWhiteSpace(current.startQuestId))
+            QuestRegistry.StartQuest(current.startQuestId);
+        if (!string.IsNullOrWhiteSpace(current.completeQuestId))
+            QuestRegistry.CompleteQuest(current.completeQuestId);
+    }
+
     public void SelectChoice(int index)
     {
         if (!IsOpen || pendingChoice != null || activeChoices == null || index < 0 || index >= activeChoices.Length) return;
@@ -271,6 +286,8 @@ public class DialogueSystem : MonoBehaviour
         {
             ApplyEntryProgress();
             ApplyCompletionReward();
+            // 보상과 별도로, DialogueDatabase에 지정된 퀘스트 ID의 수락/완료를 적용합니다.
+            ApplyEntryQuestChanges();
         }
         activeChoices = null;
         pendingChoice = null;

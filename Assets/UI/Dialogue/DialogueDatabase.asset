@@ -73,11 +73,44 @@ MonoBehaviour:
     dialogueId: 
     branchOnly: 0
     requiredProgress: -1
+    requiredQuestId: rocky_talk_again
+    requiredQuestState: 0
     speakerName: Rocky
     lines:
-    - "\uADF8\uC800 \uB3CC\uC774\uB2E4. (\uB2F9\uC2E0\uC740 \uD654\uC0B0\uC554\uC744
-      \uC5BB\uC5C8\uB2E4! \uBB50\uD558\uB294\uC9C0\uB294 \uC544\uC9C1 \uC548\uC815\uD574\uC9D0)"
+    - "화산암을 줄게. 대신 나에게 다시 말을 걸어 봐!"
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
-    rewardRelicIndex: 0
+    rewardRelicIndex: -1
+    startQuestId: rocky_talk_again
+    completeQuestId: 
+  - objectName: Rocky
+    dialogueId: 
+    branchOnly: 0
+    requiredProgress: -1
+    requiredQuestId: rocky_talk_again
+    requiredQuestState: 1
+    speakerName: Rocky
+    lines:
+    - "다시 찾아왔구나! 약속대로 퀘스트를 완료했어."
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: rocky_talk_again
+  - objectName: Rocky
+    dialogueId: 
+    branchOnly: 0
+    requiredProgress: -1
+    requiredQuestId: rocky_talk_again
+    requiredQuestState: 2
+    speakerName: Rocky
+    lines:
+    - "퀘스트는 이미 끝났어. 다시 찾아와 줘서 고마워!"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
