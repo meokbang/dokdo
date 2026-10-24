@@ -51,7 +51,7 @@ public class NotebookController : MonoBehaviour
     static void SceneLoaded(Scene scene, LoadSceneMode mode) { Install(scene); }
     static void Install(Scene scene)
     {
-        if (scene.path != "Assets/a.unity") return;
+        if (scene.path != "Assets/Scenes/a.unity") return;
         foreach (var root in scene.GetRootGameObjects())
             if (root.GetComponentInChildren<NotebookController>(true) != null) return;
         var owner = new GameObject("Notebook");

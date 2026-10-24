@@ -1,0 +1,23 @@
+using System;
+using UnityEngine;
+
+// Unity가 이 클래스의 필드들을 JSON으로 변환할 수 있게 합니다.
+[Serializable]
+public class SaveData
+{
+    // 저장 데이터 형식의 버전입니다.
+    // 나중에 저장 항목이 바뀌었을 때 구분하기 위해 사용합니다.
+    public int version = 1;
+
+    // 저장한 씬의 경로입니다.
+    // 예: "Assets/Scenes/SampleScene.unity"
+    public string scenePath;
+
+    // 저장 당시 플레이어의 월드 좌표입니다.
+    // x, y, z 위치를 함께 보관합니다.
+    public Vector3 playerPosition;
+
+    // 누적 플레이 시간입니다. 단위는 초입니다.
+    // 메뉴·일시정지·로딩 시간을 제외하는 처리는 별도 시간 관리자에서 합니다.
+    public double playTimeSeconds;
+}
