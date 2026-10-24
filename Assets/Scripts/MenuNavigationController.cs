@@ -17,10 +17,20 @@ public sealed class MenuNavigationController : MonoBehaviour
     private enum Window { None, Menu, SaveLoad, Relic, Quest, Settings }
     // SaveLoadWindow는 공유하지만, 저장과 불러오기 중 어떤 경로인지 기록합니다.
     private enum SaveLoadMode { Save, Load }
+    // 설정 화면 안에서 포인터가 머무는 열입니다.
+    private enum SettingsStage { Left, Middle, Right }
 
     // 키보드로 선택할 수 있는 각 창의 버튼 목록입니다.
     private readonly List<UButton> menuButtons = new();
     private readonly List<UButton> saveLoadButtons = new();
+    private readonly List<UButton> settingsLeftButtons = new();
+    // 가운데 열은 클릭 버튼이 아닌 기존 설정 설명 Text의 위치만 사용합니다.
+    private readonly List<List<RectTransform>> settingsMiddleTexts = new();
+    // 각 가운데 항목에 연결된 오른쪽 값 버튼 묶음입니다.
+    private readonly List<List<List<UButton>>> settingsRightButtons = new();
+    private readonly List<GameObject> settingsPanels = new();
+    // 조작 설정 화면의 3행 × 3열 키 슬롯입니다.
+    private readonly List<UButton> keyBindingButtons = new();
 
     private GameObject dimmer;
     private GameObject menu;
@@ -31,16 +41,37 @@ public sealed class MenuNavigationController : MonoBehaviour
     private GameObject settingsWindow;
     private RectTransform menuPointer;
     private RectTransform savePointer;
+    private RectTransform settingsPointer;
+    private Slider dialogueSpeedSlider;
+    private DialogueSystem dialogueSystem;
+    private UButton dialogueAutoAccelerationButton;
+    private UButton aspect16By9Button;
+    private UButton aspect4By3Button;
+    private Camera gameplayCamera;
     private Move playerMove;
 
     private Window currentWindow;
     private SaveLoadMode saveLoadMode;
     private int selectedIndex;
+    private int settingsLeftIndex;
+    private int settingsMiddleIndex;
+    private int settingsRightIndex;
+    private int selectedKeyBindingIndex;
+    private bool waitingForKeyBinding;
+    private int keyBindingStartedFrame;
+    // 대화 속도는 1~5의 정수이며, 새 게임에서 기본값 3으로 시작합니다.
+    private int dialogueSpeedValue = 3;
+    // 자동 가속은 기본적으로 꺼져 있으며, 켜면 X 키 없이도 빠른 대사 표시를 사용합니다.
+    private bool dialogueAutoAccelerationEnabled;
+    private SettingsStage settingsStage;
     // 메뉴를 열지 않은 초기 상태에서 Awake/CloseAll이 이동 상태를 바꾸지 않게 합니다.
     private bool movementLocked;
     // 하위 창에서 Menu로 돌아오게 한 Enter/Space가 같은 프레임의 Menu 입력으로
     // 다시 처리되는 것을 막기 위한 입력 소거 플래그입니다.
     private bool ignoreSubmitUntilReleased;
+
+    /// <summary>현재 선택된 대화 속도(1~5)입니다. 대화 시스템에서 필요할 때 읽을 수 있습니다.</summary>
+    public int DialogueSpeed => dialogueSpeedValue;
 
     private void Awake()
     {
@@ -54,6 +85,13 @@ public sealed class MenuNavigationController : MonoBehaviour
         settingsWindow = Find("SettingsMenu");
         menuPointer = Find("Menu/MenuPointer")?.GetComponent<RectTransform>();
         savePointer = Find("SaveLoadWindow/SavePointer")?.GetComponent<RectTransform>();
+        settingsPointer = Find("SettingsMenu/SettingsPointer")?.GetComponent<RectTransform>();
+        dialogueSpeedSlider = Find("SettingsMenu/GeneralSettingsWindow/DialogueSpeedSlider")?.GetComponent<Slider>();
+        dialogueAutoAccelerationButton = Find("SettingsMenu/GeneralSettingsWindow/OnOffbutton1")?.GetComponent<UButton>();
+        aspect16By9Button = Find("SettingsMenu/GraphicSettingsWindow/Key1")?.GetComponent<UButton>();
+        aspect4By3Button = Find("SettingsMenu/GraphicSettingsWindow/Key2")?.GetComponent<UButton>();
+        dialogueSystem = FindFirstObjectByType<DialogueSystem>(FindObjectsInactive.Include);
+        gameplayCamera = Camera.main;
 
         // 이동 컴포넌트를 끄지 않고 이동과 상호작용을 함께 잠급니다.
         GameObject player = GameObject.Find("Player");
@@ -80,6 +118,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         // 저장/불러오기 창의 이전 상태를 따라갈 수 있으므로 여기서는 연결하지 않습니다.
         AddBackButton("QuestWindow/GoBackfromQuests(Esc)");
         AddBackButton("SettingsMenu/GoBacktoInv(Esc)");
+        InitializeSettingsNavigation();
 
         CloseAll();
     }
@@ -90,30 +129,60 @@ public sealed class MenuNavigationController : MonoBehaviour
         // 플레이 모드 중 스크립트를 다시 컴파일한 직후에는 Awake가 다시 호출되지 않을 수 있습니다.
         // 이 경우 비어 있는 버튼 목록을 즉시 다시 구성해 메뉴 입력이 끊기지 않게 합니다.
         EnsureButtonLists();
+        EnsureSettingsNavigation();
 
         if (Keyboard.current == null) return;
+
+        // 대화 중에는 메뉴/뒤로가기 키가 대사 진행 또는 대화 조작에만 쓰이도록 합니다.
+        // 따라서 대화창이 열려 있는 동안에는 어떤 메뉴도 새로 열리지 않습니다.
+        dialogueSystem ??= FindFirstObjectByType<DialogueSystem>(FindObjectsInactive.Include);
+        if (dialogueSystem != null && dialogueSystem.IsOpen) return;
 
         // 유물창의 뒤로가기 입력으로 Menu를 연 직후에는, 키를 뗄 때까지 Submit을
         // 받지 않습니다. 스크립트 Update 실행 순서는 보장되지 않으므로 이 처리가
         // 없으면 같은 Enter/Space가 Menu의 첫 번째 저장 버튼까지 눌러 버릴 수 있습니다.
         if (ignoreSubmitUntilReleased)
         {
-            if (IsSubmitHeld(Keyboard.current)) return;
+            if (IsSubmitHeld()) return;
             ignoreSubmitUntilReleased = false;
         }
 
         // 유물 상세 창의 Esc는 인벤토리로 돌아가는 동작을 우선합니다.
         if (relicDetailWindow != null && relicDetailWindow.activeSelf) return;
 
-        // Esc는 모든 창에서 보이는 뒤로가기/닫기 버튼과 같은 역할을 합니다.
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        // 키를 새로 지정하는 동안에는 기존 메뉴 키도 단순한 '다음 입력'으로 받아야 합니다.
+        // 이 처리가 없으면 Esc를 메뉴 키 슬롯에 지정하려 할 때 설정 창이 먼저 닫힙니다.
+        if (currentWindow == Window.Settings && waitingForKeyBinding)
         {
+            UpdateSettingsNavigation();
+            return;
+        }
+
+        // Esc는 모든 창에서 보이는 뒤로가기/닫기 버튼과 같은 역할을 합니다.
+        if (GameplayInput.MenuPressed)
+        {
+            // 설정은 오른쪽 값 → 가운데 항목 → 왼쪽 카테고리 순으로 한 단계씩 돌아갑니다.
+            if (currentWindow == Window.Settings && settingsStage == SettingsStage.Right)
+            {
+                ReturnToSettingsMiddle();
+                return;
+            }
+            if (currentWindow == Window.Settings && settingsStage == SettingsStage.Middle)
+            {
+                ReturnToSettingsLeft();
+                return;
+            }
             GoBack();
             return;
         }
 
-        if (currentWindow == Window.None || currentWindow == Window.Relic ||
-            currentWindow == Window.Quest || currentWindow == Window.Settings) return;
+        if (currentWindow == Window.Settings)
+        {
+            UpdateSettingsNavigation();
+            return;
+        }
+
+        if (currentWindow == Window.None || currentWindow == Window.Relic || currentWindow == Window.Quest) return;
 
         // 메인 메뉴는 보이는 3×2 배치대로 움직입니다.
         // 저장/불러오기는 세로 목록이므로 위/왼쪽, 아래/오른쪽을 이전/다음으로 사용합니다.
@@ -125,8 +194,7 @@ public sealed class MenuNavigationController : MonoBehaviour
             Navigate(0, -1);
         else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame)
             Navigate(0, 1);
-        else if (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame ||
-                 Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.zKey.wasPressedThisFrame)
+        else if (GameplayInput.ConfirmPressed)
             ActivateSelectedButton();
     }
 
@@ -160,7 +228,11 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void OpenRelic() => SetWindow(Window.Relic);
     private void OpenQuest() => SetWindow(Window.Quest);
-    private void OpenSettings() => SetWindow(Window.Settings);
+    private void OpenSettings()
+    {
+        SetWindow(Window.Settings);
+        SelectSettingsCategory(0);
+    }
 
     private void GoBack()
     {
@@ -298,10 +370,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         // 현재 창의 포인터가 선택 버튼 위치를 따라갑니다.
         RectTransform pointer = currentWindow == Window.Menu ? menuPointer : savePointer;
         if (pointer != null)
-        {
-            pointer.position = selected.transform.position;
-            ResizePointerToSelectedButton(pointer, selected.GetComponent<RectTransform>());
-        }
+            MovePointerToTarget(pointer, selected.GetComponent<RectTransform>(), GetPointerPadding(selected.GetComponent<RectTransform>()));
     }
 
     private List<UButton> GetCurrentButtons() => currentWindow == Window.Menu ? menuButtons : saveLoadButtons;
@@ -313,6 +382,529 @@ public sealed class MenuNavigationController : MonoBehaviour
         // Awake의 초기화는 이름으로 참조를 찾고 버튼을 다시 연결하는 작업만 수행하므로,
         // 런타임 재컴파일 뒤에 호출해도 안전합니다.
         Awake();
+    }
+
+    private void EnsureSettingsNavigation()
+    {
+        // 재컴파일 뒤에는 런타임 목록이 비어 있을 수 있으므로 설정 메뉴 참조도 다시 구성합니다.
+        if (settingsLeftButtons.Count == 0) InitializeSettingsNavigation();
+    }
+
+    private void InitializeSettingsNavigation()
+    {
+        settingsLeftButtons.Clear();
+        settingsMiddleTexts.Clear();
+        settingsRightButtons.Clear();
+        settingsPanels.Clear();
+
+        // 기존 화면 패널을 그대로 사용합니다. 왼쪽 카테고리를 선택하는 즉시
+        // 해당 패널(가운데 설명과 오른쪽 값 버튼)을 미리 표시합니다.
+        AddSettingsCategory("GeneralSettings", "GeneralSettingsWindow");
+        AddSettingsCategory("SoundSettings", null);
+        AddSettingsCategory("ControlSettings", "ControlSettingsWindow");
+        AddSettingsCategory("GraphicSettings", "GraphicSettingsWindow");
+        AddSettingsCategory("OtherSettings", null);
+
+        // 가운데에는 이미 씬에 있는 설명 텍스트를 사용합니다. 새 버튼 UI를 만들지 않습니다.
+        AddSettingsItem(0, "GeneralSettingsName1");
+        AddSettingsItem(0, "GeneralSettingsName1 (1)", "OnOffbutton1");
+        AddSettingsItem(2, "GeneralSettingsName1", "Key1", "Key2", "Key3");
+        AddSettingsItem(2, "GeneralSettingsName1 (1)", "Key1 (1)", "Key2 (1)", "FastKey3");
+        AddSettingsItem(2, "MenuSettingsName", "MenuKey1", "MenuKey2", "MenuKey3");
+        AddSettingsItem(3, "GeneralSettingsName1", "Key1", "Key2");
+
+        ConfigureDialogueSpeedSlider();
+        ConfigureDialogueAutoAccelerationButton();
+        ConfigureKeyBindingButtons();
+        ConfigureAspectRatioButtons();
+    }
+
+    /// <summary>대화 속도 슬라이더를 1~5 정수 범위로 초기화하고 마우스 드래그 값을 받습니다.</summary>
+    private void ConfigureDialogueSpeedSlider()
+    {
+        dialogueSpeedSlider ??= Find("SettingsMenu/GeneralSettingsWindow/DialogueSpeedSlider")?.GetComponent<Slider>();
+        if (dialogueSpeedSlider == null) return;
+
+        dialogueSpeedSlider.wholeNumbers = true;
+        dialogueSpeedSlider.minValue = 1;
+        dialogueSpeedSlider.maxValue = 5;
+        dialogueSpeedSlider.onValueChanged.RemoveListener(OnDialogueSpeedSliderChanged);
+        dialogueSpeedSlider.onValueChanged.AddListener(OnDialogueSpeedSliderChanged);
+        dialogueSpeedSlider.SetValueWithoutNotify(dialogueSpeedValue);
+        ApplyDialogueSpeed();
+    }
+
+    /// <summary>마우스 드래그 등으로 슬라이더가 바뀌면 값을 1~5 정수로 보정해 대화 시스템에 적용합니다.</summary>
+    private void OnDialogueSpeedSliderChanged(float value)
+    {
+        dialogueSpeedValue = Mathf.Clamp(Mathf.RoundToInt(value), 1, 5);
+        // wholeNumbers가 켜져 있어도 외부 코드가 소수 값을 넣을 수 있으므로 정수로 되돌립니다.
+        if (!Mathf.Approximately(dialogueSpeedSlider.value, dialogueSpeedValue))
+            dialogueSpeedSlider.SetValueWithoutNotify(dialogueSpeedValue);
+        ApplyDialogueSpeed();
+    }
+
+    /// <summary>대화 자동 가속 버튼을 기본 꺼짐 상태로 준비하고 마우스 클릭을 연결합니다.</summary>
+    private void ConfigureDialogueAutoAccelerationButton()
+    {
+        dialogueAutoAccelerationButton ??= Find("SettingsMenu/GeneralSettingsWindow/OnOffbutton1")?.GetComponent<UButton>();
+        if (dialogueAutoAccelerationButton == null) return;
+
+        dialogueAutoAccelerationButton.onClick.RemoveListener(ToggleDialogueAutoAcceleration);
+        dialogueAutoAccelerationButton.onClick.AddListener(ToggleDialogueAutoAcceleration);
+        dialogueAutoAccelerationEnabled = false;
+        ApplyDialogueAutoAcceleration();
+        UpdateDialogueAutoAccelerationLabel();
+    }
+
+    /// <summary>자동 가속 상태를 반전하고, 실제 대화 시스템과 버튼 표시를 함께 갱신합니다.</summary>
+    private void ToggleDialogueAutoAcceleration()
+    {
+        dialogueAutoAccelerationEnabled = !dialogueAutoAccelerationEnabled;
+        ApplyDialogueAutoAcceleration();
+        UpdateDialogueAutoAccelerationLabel();
+    }
+
+    /// <summary>대화창이 현재 비활성 상태여도 찾아 두어, 다음 대화부터 자동 가속이 적용되게 합니다.</summary>
+    private void ApplyDialogueAutoAcceleration()
+    {
+        dialogueSystem ??= FindFirstObjectByType<DialogueSystem>(FindObjectsInactive.Include);
+        if (dialogueSystem != null) dialogueSystem.AutoFastForward = dialogueAutoAccelerationEnabled;
+    }
+
+    /// <summary>버튼의 기존 Text를 켜짐/꺼짐 상태 표시로 사용합니다.</summary>
+    private void UpdateDialogueAutoAccelerationLabel()
+    {
+        if (dialogueAutoAccelerationButton == null) return;
+        Text label = dialogueAutoAccelerationButton.GetComponentInChildren<Text>(true);
+        if (label != null) label.text = dialogueAutoAccelerationEnabled ? "켜짐" : "꺼짐";
+    }
+
+    /// <summary>조작 설정의 9개 슬롯을 기본 키 표시와 클릭 기반 키 캡처에 연결합니다.</summary>
+    private void ConfigureKeyBindingButtons()
+    {
+        keyBindingButtons.Clear();
+        string[] names =
+        {
+            "Key1", "Key2", "Key3",
+            "Key1 (1)", "Key2 (1)", "FastKey3",
+            "MenuKey1", "MenuKey2", "MenuKey3"
+        };
+
+        foreach (string name in names)
+        {
+            UButton button = Find("SettingsMenu/ControlSettingsWindow/" + name)?.GetComponent<UButton>();
+            if (button != null) keyBindingButtons.Add(button);
+        }
+
+        for (int i = 0; i < keyBindingButtons.Count; i++)
+        {
+            int bindingIndex = i;
+            keyBindingButtons[i].onClick.RemoveListener(() => BeginKeyBinding(bindingIndex));
+            keyBindingButtons[i].onClick.AddListener(() => BeginKeyBinding(bindingIndex));
+        }
+        RefreshKeyBindingLabels();
+    }
+
+    /// <summary>그래픽 설정의 16:9·4:3 버튼을 메인 카메라 표시 비율과 연결합니다.</summary>
+    private void ConfigureAspectRatioButtons()
+    {
+        aspect16By9Button ??= Find("SettingsMenu/GraphicSettingsWindow/Key1")?.GetComponent<UButton>();
+        aspect4By3Button ??= Find("SettingsMenu/GraphicSettingsWindow/Key2")?.GetComponent<UButton>();
+        if (aspect16By9Button != null)
+        {
+            aspect16By9Button.onClick.RemoveListener(ApplyAspect16By9);
+            aspect16By9Button.onClick.AddListener(ApplyAspect16By9);
+        }
+        if (aspect4By3Button != null)
+        {
+            aspect4By3Button.onClick.RemoveListener(ApplyAspect4By3);
+            aspect4By3Button.onClick.AddListener(ApplyAspect4By3);
+        }
+
+        // 현재 프로젝트의 기본 화면이 16:9이므로 시작 시에도 같은 비율을 적용합니다.
+        ApplyAspect16By9();
+    }
+
+    private void ApplyAspect16By9() => ApplyAspectRatio(16f / 9f);
+    private void ApplyAspect4By3() => ApplyAspectRatio(4f / 3f);
+
+    /// <summary>화면을 늘리지 않고 대상 비율에 맞춰 메인 카메라에 여백을 적용합니다.</summary>
+    private void ApplyAspectRatio(float targetAspect)
+    {
+        gameplayCamera ??= Camera.main;
+        if (gameplayCamera == null || Screen.height <= 0) return;
+
+        float screenAspect = (float)Screen.width / Screen.height;
+        Rect viewport;
+        if (screenAspect > targetAspect)
+        {
+            float width = targetAspect / screenAspect;
+            viewport = new Rect((1f - width) * 0.5f, 0f, width, 1f);
+        }
+        else
+        {
+            float height = screenAspect / targetAspect;
+            viewport = new Rect(0f, (1f - height) * 0.5f, 1f, height);
+        }
+        gameplayCamera.rect = viewport;
+    }
+
+    /// <summary>선택한 슬롯의 다음 키보드 입력을 기다립니다. 마우스 클릭은 슬롯을 비웁니다.</summary>
+    private void BeginKeyBinding(int bindingIndex)
+    {
+        if (bindingIndex < 0 || bindingIndex >= keyBindingButtons.Count) return;
+        selectedKeyBindingIndex = bindingIndex;
+        waitingForKeyBinding = true;
+        keyBindingStartedFrame = Time.frameCount;
+        SetKeyBindingLabel(bindingIndex, "입력 대기...");
+    }
+
+    private void UpdateKeyBindingCapture()
+    {
+        // 슬롯을 눌러 키 캡처를 시작한 클릭/확인 키는 다음 입력으로 처리하지 않습니다.
+        if (Time.frameCount <= keyBindingStartedFrame) return;
+
+        GameplayInput.ConfigurableAction action = (GameplayInput.ConfigurableAction)(selectedKeyBindingIndex / 3);
+        int slot = selectedKeyBindingIndex % 3;
+        if (GameplayInput.AnyMouseButtonPressedThisFrame)
+        {
+            GameplayInput.SetBinding(action, slot, null);
+            FinishKeyBindingCapture();
+            return;
+        }
+
+        if (GameplayInput.TryGetPressedKey(out UnityEngine.InputSystem.Key key))
+        {
+            // 다른 슬롯에 이미 있는 키는 현재 슬롯을 '없음'으로 만들고 기존 키는 유지합니다.
+            GameplayInput.SetBinding(action, slot, key);
+            FinishKeyBindingCapture();
+        }
+    }
+
+    /// <summary>키 입력 대기 상태를 끝내고, 중복 키 검사 결과를 포함한 모든 슬롯 표시를 새로 고칩니다.</summary>
+    private void FinishKeyBindingCapture()
+    {
+        waitingForKeyBinding = false;
+        RefreshKeyBindingLabels();
+        SelectKeyBinding(selectedKeyBindingIndex);
+    }
+
+    /// <summary>9개 버튼 인덱스를 동작 3종×각 3슬롯 구조로 변환해 표시 문자열을 갱신합니다.</summary>
+    private void RefreshKeyBindingLabels()
+    {
+        for (int i = 0; i < keyBindingButtons.Count; i++)
+        {
+            GameplayInput.ConfigurableAction action = (GameplayInput.ConfigurableAction)(i / 3);
+            SetKeyBindingLabel(i, GameplayInput.GetBindingLabel(action, i % 3));
+        }
+    }
+
+    private void SetKeyBindingLabel(int bindingIndex, string label)
+    {
+        if (bindingIndex < 0 || bindingIndex >= keyBindingButtons.Count) return;
+        Text text = keyBindingButtons[bindingIndex].GetComponentInChildren<Text>(true);
+        if (text != null) text.text = label;
+    }
+
+    /// <summary>조작 키 3×3 배치에서 포인터를 일반 메뉴처럼 행과 열로 이동합니다.</summary>
+    private void UpdateKeyBindingNavigation(bool moveUp, bool moveDown, bool confirm)
+    {
+        if (keyBindingButtons.Count < 9) return;
+        if (confirm)
+        {
+            BeginKeyBinding(selectedKeyBindingIndex);
+            return;
+        }
+
+        int row = selectedKeyBindingIndex / 3;
+        int column = selectedKeyBindingIndex % 3;
+        if (moveUp) row = (row + 2) % 3;
+        else if (moveDown) row = (row + 1) % 3;
+        else if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame)
+            column = (column + 2) % 3;
+        else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame)
+            column = (column + 1) % 3;
+        else return;
+
+        SelectKeyBinding(row * 3 + column);
+    }
+
+    private void SelectKeyBinding(int bindingIndex)
+    {
+        if (bindingIndex < 0 || bindingIndex >= keyBindingButtons.Count) return;
+        selectedKeyBindingIndex = bindingIndex;
+        settingsStage = SettingsStage.Right;
+        settingsMiddleIndex = bindingIndex / 3;
+        settingsRightIndex = bindingIndex % 3;
+        ShowSettingsPanels();
+        MoveSettingsPointerTo(keyBindingButtons[bindingIndex]);
+    }
+
+    /// <summary>왼쪽 카테고리 버튼과, 선택 시 미리 보일 가운데/오른쪽 패널을 같은 인덱스로 묶습니다.</summary>
+    private void AddSettingsCategory(string leftButtonName, string panelName)
+    {
+        UButton leftButton = Find("SettingsMenu/" + leftButtonName)?.GetComponent<UButton>();
+        GameObject panel = string.IsNullOrEmpty(panelName) ? null : Find("SettingsMenu/" + panelName);
+        if (leftButton == null) return;
+
+        int categoryIndex = settingsLeftButtons.Count;
+        // 마우스로 카테고리를 클릭해도 가운데 단계를 강제하지 않습니다.
+        // 오른쪽에 미리 보이는 값 버튼을 곧바로 누를 수 있습니다.
+        leftButton.onClick.AddListener(() => SelectSettingsCategory(categoryIndex));
+        settingsLeftButtons.Add(leftButton);
+        settingsMiddleTexts.Add(new List<RectTransform>());
+        settingsRightButtons.Add(new List<List<UButton>>());
+        settingsPanels.Add(panel);
+    }
+
+    /// <summary>가운데 설명 텍스트와 그 설명에 속한 오른쪽 값 버튼을 연결합니다.</summary>
+    private void AddSettingsItem(int categoryIndex, string middleTextName, params string[] rightButtonNames)
+    {
+        if (categoryIndex < 0 || categoryIndex >= settingsPanels.Count) return;
+        GameObject panel = settingsPanels[categoryIndex];
+        RectTransform middleText = panel == null ? null : panel.transform.Find(middleTextName)?.GetComponent<RectTransform>();
+        if (middleText == null) return;
+
+        int itemIndex = settingsMiddleTexts[categoryIndex].Count;
+        List<UButton> rightButtons = new();
+        foreach (string buttonName in rightButtonNames)
+        {
+            UButton rightButton = panel.transform.Find(buttonName)?.GetComponent<UButton>();
+            if (rightButton != null) rightButtons.Add(rightButton);
+        }
+        for (int i = 0; i < rightButtons.Count; i++)
+        {
+            int controlIndex = i;
+            rightButtons[i].onClick.AddListener(() => SelectSettingsControl(categoryIndex, itemIndex, controlIndex));
+        }
+
+        settingsMiddleTexts[categoryIndex].Add(middleText);
+        settingsRightButtons[categoryIndex].Add(rightButtons);
+    }
+
+    /// <summary>설정의 왼쪽 카테고리 → 가운데 항목 → 오른쪽 값이라는 3단계 포인터 이동을 처리합니다.</summary>
+    private void UpdateSettingsNavigation()
+    {
+        if (settingsLeftButtons.Count == 0 || Keyboard.current == null) return;
+
+        bool moveUp = Keyboard.current.upArrowKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame;
+        bool moveDown = Keyboard.current.downArrowKey.wasPressedThisFrame || Keyboard.current.sKey.wasPressedThisFrame;
+        bool confirm = GameplayInput.ConfirmPressed;
+
+        if (waitingForKeyBinding)
+        {
+            UpdateKeyBindingCapture();
+            return;
+        }
+
+        if (settingsStage == SettingsStage.Left)
+        {
+            if (moveUp) SelectSettingsCategory((settingsLeftIndex - 1 + settingsLeftButtons.Count) % settingsLeftButtons.Count);
+            else if (moveDown) SelectSettingsCategory((settingsLeftIndex + 1) % settingsLeftButtons.Count);
+            else if (confirm) EnterSettingsMiddle();
+            return;
+        }
+
+        List<RectTransform> middleTexts = settingsMiddleTexts[settingsLeftIndex];
+        if (settingsStage == SettingsStage.Middle)
+        {
+            if (middleTexts.Count == 0) return;
+            if (moveUp) SelectSettingsItem(settingsLeftIndex, (settingsMiddleIndex - 1 + middleTexts.Count) % middleTexts.Count, false);
+            else if (moveDown) SelectSettingsItem(settingsLeftIndex, (settingsMiddleIndex + 1) % middleTexts.Count, false);
+            else if (confirm) EnterSettingsRight();
+            return;
+        }
+
+        List<UButton> rightButtons = settingsRightButtons[settingsLeftIndex][settingsMiddleIndex];
+        if (IsDialogueSpeedSelected())
+        {
+            if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame)
+                SetDialogueSpeed(dialogueSpeedValue - 1);
+            else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame)
+                SetDialogueSpeed(dialogueSpeedValue + 1);
+            else if (confirm)
+                ReturnToSettingsMiddle();
+            return;
+        }
+
+        if (IsDialogueAutoAccelerationSelected() && confirm)
+        {
+            ToggleDialogueAutoAcceleration();
+            return;
+        }
+
+        if (IsScreenRatioSelected() && confirm)
+        {
+            if (settingsRightIndex == 0) ApplyAspect16By9();
+            else ApplyAspect4By3();
+            return;
+        }
+
+        if (IsControlKeyBindingSelected())
+        {
+            UpdateKeyBindingNavigation(moveUp, moveDown, confirm);
+            return;
+        }
+
+        // 오른쪽 값 버튼은 가로 배치이므로 좌/우 키만 사용합니다.
+        if (rightButtons.Count == 0) return;
+        if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame)
+            SelectSettingsControl(settingsLeftIndex, settingsMiddleIndex, (settingsRightIndex - 1 + rightButtons.Count) % rightButtons.Count);
+        else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame)
+            SelectSettingsControl(settingsLeftIndex, settingsMiddleIndex, (settingsRightIndex + 1) % rightButtons.Count);
+    }
+
+    /// <summary>카테고리를 바꾸면 가운데·오른쪽 선택을 첫 항목으로 초기화하고 해당 패널을 표시합니다.</summary>
+    private void SelectSettingsCategory(int categoryIndex)
+    {
+        if (settingsLeftButtons.Count == 0) return;
+        settingsLeftIndex = Mathf.Clamp(categoryIndex, 0, settingsLeftButtons.Count - 1);
+        settingsMiddleIndex = 0;
+        settingsRightIndex = 0;
+        settingsStage = SettingsStage.Left;
+        ShowSettingsPanels();
+        MoveSettingsPointerTo(settingsLeftButtons[settingsLeftIndex]);
+    }
+
+    /// <summary>왼쪽 카테고리에서 확인 키를 눌렀을 때 가운데 설명 텍스트 선택으로 진입합니다.</summary>
+    private void EnterSettingsMiddle()
+    {
+        if (settingsLeftButtons.Count == 0) return;
+        if (settingsMiddleTexts[settingsLeftIndex].Count == 0) return;
+
+        settingsStage = SettingsStage.Middle;
+        settingsMiddleIndex = Mathf.Clamp(settingsMiddleIndex, 0, settingsMiddleTexts[settingsLeftIndex].Count - 1);
+        ShowSettingsPanels();
+        MoveSettingsPointerToText(settingsMiddleTexts[settingsLeftIndex][settingsMiddleIndex]);
+    }
+
+    private void SelectSettingsItem(int categoryIndex, int itemIndex, bool moveToRight)
+    {
+        if (categoryIndex < 0 || categoryIndex >= settingsMiddleTexts.Count) return;
+        if (categoryIndex != settingsLeftIndex) SelectSettingsCategory(categoryIndex);
+        if (settingsMiddleTexts[categoryIndex].Count == 0) return;
+
+        settingsStage = SettingsStage.Middle;
+        settingsMiddleIndex = Mathf.Clamp(itemIndex, 0, settingsMiddleTexts[categoryIndex].Count - 1);
+        settingsRightIndex = 0;
+        ShowSettingsPanels();
+        if (moveToRight) EnterSettingsRight();
+        else MoveSettingsPointerToText(settingsMiddleTexts[categoryIndex][settingsMiddleIndex]);
+    }
+
+    /// <summary>가운데 항목의 종류에 따라 슬라이더·키 슬롯·일반 버튼 중 알맞은 오른쪽 조작으로 진입합니다.</summary>
+    private void EnterSettingsRight()
+    {
+        if (IsDialogueSpeedSelected() && dialogueSpeedSlider != null)
+        {
+            settingsStage = SettingsStage.Right;
+            ShowSettingsPanels();
+            MoveSettingsPointerToSlider();
+            return;
+        }
+
+        if (settingsLeftIndex == 2)
+        {
+            SelectKeyBinding(settingsMiddleIndex * 3);
+            return;
+        }
+
+        List<UButton> rightButtons = settingsRightButtons[settingsLeftIndex][settingsMiddleIndex];
+        if (rightButtons.Count == 0) return;
+
+        settingsStage = SettingsStage.Right;
+        settingsRightIndex = Mathf.Clamp(settingsRightIndex, 0, rightButtons.Count - 1);
+        ShowSettingsPanels();
+        MoveSettingsPointerTo(rightButtons[settingsRightIndex]);
+    }
+
+    private void SelectSettingsControl(int categoryIndex, int itemIndex, int controlIndex)
+    {
+        if (categoryIndex == 2)
+        {
+            SelectKeyBinding(itemIndex * 3 + controlIndex);
+            return;
+        }
+
+        if (categoryIndex != settingsLeftIndex || itemIndex != settingsMiddleIndex)
+            SelectSettingsItem(categoryIndex, itemIndex, false);
+        List<UButton> rightButtons = settingsRightButtons[categoryIndex][itemIndex];
+        if (rightButtons.Count == 0) return;
+
+        settingsStage = SettingsStage.Right;
+        settingsRightIndex = Mathf.Clamp(controlIndex, 0, rightButtons.Count - 1);
+        ShowSettingsPanels();
+        MoveSettingsPointerTo(rightButtons[settingsRightIndex]);
+    }
+
+    /// <summary>슬라이더나 오른쪽 값 조작에서 Esc를 눌렀을 때 가운데 항목으로 한 단계 돌아갑니다.</summary>
+    private void ReturnToSettingsMiddle()
+    {
+        settingsStage = SettingsStage.Middle;
+        ShowSettingsPanels();
+        MoveSettingsPointerToText(settingsMiddleTexts[settingsLeftIndex][settingsMiddleIndex]);
+    }
+
+    /// <summary>가운데 항목에서 Esc를 눌렀을 때 현재 카테고리를 유지한 채 왼쪽 열로 돌아갑니다.</summary>
+    private void ReturnToSettingsLeft()
+    {
+        settingsStage = SettingsStage.Left;
+        ShowSettingsPanels();
+        MoveSettingsPointerTo(settingsLeftButtons[settingsLeftIndex]);
+    }
+
+    /// <summary>선택된 카테고리의 패널만 표시합니다. 패널이 없는 카테고리는 모두 숨깁니다.</summary>
+    private void ShowSettingsPanels()
+    {
+        for (int i = 0; i < settingsPanels.Count; i++)
+            SetActive(settingsPanels[i], i == settingsLeftIndex && settingsPanels[i] != null);
+    }
+
+    private void MoveSettingsPointerTo(UButton target)
+    {
+        if (target == null || settingsPointer == null) return;
+        EventSystem.current?.SetSelectedGameObject(null);
+        RectTransform targetRect = target.GetComponent<RectTransform>();
+        MovePointerToTarget(settingsPointer, targetRect, GetPointerPadding(targetRect));
+    }
+
+    /// <summary>가운데 열은 설명 Text 자체를 선택하므로 포인터 위치만 옮기고 크기는 유지합니다.</summary>
+    private void MoveSettingsPointerToText(RectTransform target)
+    {
+        if (target == null || settingsPointer == null) return;
+        EventSystem.current?.SetSelectedGameObject(null);
+        // 가운데 항목은 텍스트의 피벗이 바뀌어도 중앙에 정확히 오도록 월드 사각형의 중심을 사용합니다.
+        MovePointerToTarget(settingsPointer, target, null);
+    }
+
+    private bool IsDialogueSpeedSelected() => settingsLeftIndex == 0 && settingsMiddleIndex == 0;
+    private bool IsDialogueAutoAccelerationSelected() => settingsLeftIndex == 0 && settingsMiddleIndex == 1;
+    private bool IsControlKeyBindingSelected() => settingsLeftIndex == 2;
+    private bool IsScreenRatioSelected() => settingsLeftIndex == 3 && settingsMiddleIndex == 0;
+
+    private void SetDialogueSpeed(int value)
+    {
+        dialogueSpeedValue = Mathf.Clamp(value, 1, 5);
+        if (dialogueSpeedSlider != null)
+            dialogueSpeedSlider.SetValueWithoutNotify(dialogueSpeedValue);
+        ApplyDialogueSpeed();
+    }
+
+    /// <summary>슬라이더 1~5를 DialogueCanvas의 초당 글자 수 10~30으로 변환합니다.</summary>
+    private void ApplyDialogueSpeed()
+    {
+        dialogueSystem ??= FindFirstObjectByType<DialogueSystem>(FindObjectsInactive.Include);
+        if (dialogueSystem != null)
+            dialogueSystem.CharactersPerSecond = 5f * dialogueSpeedValue + 5f;
+    }
+
+    private void MoveSettingsPointerToSlider()
+    {
+        if (dialogueSpeedSlider == null || settingsPointer == null) return;
+        EventSystem.current?.SetSelectedGameObject(null);
+        RectTransform sliderRect = dialogueSpeedSlider.GetComponent<RectTransform>();
+        MovePointerToTarget(settingsPointer, sliderRect, GetPointerPadding(sliderRect));
     }
 
     private void AddMenuButton(string name, UnityEngine.Events.UnityAction action)
@@ -386,20 +978,66 @@ public sealed class MenuNavigationController : MonoBehaviour
         }
     }
 
-    private static void ResizePointerToSelectedButton(RectTransform pointer, RectTransform selected)
+    /// <summary>
+    /// 서로 다른 부모/스케일 아래에 있는 버튼에도 포인터가 맞도록, 대상의 월드 사각형을
+    /// 포인터 부모의 로컬 크기로 변환해 위치와 크기를 함께 갱신합니다.
+    /// padding이 null이면(설정 가운데 텍스트) 위치만 갱신합니다.
+    /// </summary>
+    private static void MovePointerToTarget(RectTransform pointer, RectTransform target, Vector2? padding)
     {
-        if (pointer == null || selected == null) return;
+        if (pointer == null || target == null) return;
 
-        // 일반 항목에는 5px 테두리를 두지만, 뒤로가기/닫기 아이콘에는
-        // 포인터가 버튼 이미지 크기와 정확히 겹치도록 여백을 더하지 않습니다.
-        bool isBackButton = selected.name.StartsWith("GoBack") || selected.name == "CloseMenu";
-        pointer.sizeDelta = isBackButton ? selected.sizeDelta : selected.sizeDelta + new Vector2(10f, 10f);
+        Vector3[] corners = GetWorldRectCorners(target);
+        Vector3 targetCenter = (corners[0] + corners[2]) * 0.5f;
+
+        // RectTransform.position은 앵커 구성이 다른 UI에서 레이아웃 갱신 시 되돌아갈 수 있습니다.
+        // 포인터 부모의 로컬 좌표를 사용하면 메뉴를 옮긴 뒤에도 항상 같은 화면 위치를 가리킵니다.
+        if (pointer.parent != null)
+            pointer.localPosition = pointer.parent.InverseTransformPoint(targetCenter);
+        else
+            pointer.position = targetCenter;
+
+        if (!padding.HasValue || pointer.parent == null) return;
+
+        // 대상이 다른 패널 안에 있어도 캔버스 스케일을 고려한 실제 표시 크기를 계산합니다.
+        Vector3 localMin = pointer.parent.InverseTransformPoint(corners[0]);
+        Vector3 localMax = localMin;
+        for (int i = 1; i < corners.Length; i++)
+        {
+            Vector3 localCorner = pointer.parent.InverseTransformPoint(corners[i]);
+            localMin = Vector3.Min(localMin, localCorner);
+            localMax = Vector3.Max(localMax, localCorner);
+        }
+
+        Vector2 targetSize = new Vector2(localMax.x - localMin.x, localMax.y - localMin.y);
+        pointer.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, targetSize.x + padding.Value.x);
+        pointer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, targetSize.y + padding.Value.y);
+    }
+
+    /// <summary>뒤로가기/닫기 아이콘은 여백 없이, 나머지 선택 항목은 사방 5px 여백으로 표시합니다.</summary>
+    private static Vector2 GetPointerPadding(RectTransform target)
+    {
+        if (target == null) return Vector2.zero;
+        bool isBackButton = target.name.StartsWith("GoBack") || target.name == "CloseMenu";
+        return isBackButton ? Vector2.zero : new Vector2(10f, 10f);
+    }
+
+    /// <summary>비활성화된 패널에서도 최신 RectTransform 값을 읽도록 사각형 모서리를 직접 월드 좌표로 변환합니다.</summary>
+    private static Vector3[] GetWorldRectCorners(RectTransform target)
+    {
+        Rect rect = target.rect;
+        return new[]
+        {
+            target.TransformPoint(new Vector3(rect.xMin, rect.yMin, 0f)),
+            target.TransformPoint(new Vector3(rect.xMin, rect.yMax, 0f)),
+            target.TransformPoint(new Vector3(rect.xMax, rect.yMax, 0f)),
+            target.TransformPoint(new Vector3(rect.xMax, rect.yMin, 0f))
+        };
     }
 
     /// <summary>Enter, Space 또는 Z가 아직 눌린 상태인지 확인합니다.</summary>
-    private static bool IsSubmitHeld(Keyboard keyboard)
+    private static bool IsSubmitHeld()
     {
-        return keyboard.enterKey.isPressed || keyboard.numpadEnterKey.isPressed ||
-               keyboard.spaceKey.isPressed || keyboard.zKey.isPressed;
+        return GameplayInput.ConfirmHeld;
     }
 }

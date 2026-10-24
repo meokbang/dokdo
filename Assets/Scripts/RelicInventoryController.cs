@@ -141,10 +141,8 @@ public sealed class RelicInventoryController : MonoBehaviour
             {
                 if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame) ShowAdjacentDetail(-1);
                 else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame) ShowAdjacentDetail(1);
-                // 상세 창은 Z, Enter, 숫자패드 Enter, Space, Esc 모두 목록으로 돌아갑니다.
-                else if (Keyboard.current.escapeKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame ||
-                         Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame ||
-                         Keyboard.current.zKey.wasPressedThisFrame) CloseDetail();
+                // 상세 창은 확인 키 또는 메뉴/뒤로가기 키로 목록으로 돌아갑니다.
+                else if (GameplayInput.MenuPressed || GameplayInput.ConfirmPressed) CloseDetail();
             }
             return;
         }
@@ -174,16 +172,16 @@ public sealed class RelicInventoryController : MonoBehaviour
         wasInventoryVisible = true;
 
         if (Keyboard.current == null) return;
-        if (Keyboard.current.escapeKey.wasPressedThisFrame) return;
+        if (GameplayInput.MenuPressed) return;
 
         if (Keyboard.current.upArrowKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame) MovePointer(-1, 0);
         else if (Keyboard.current.downArrowKey.wasPressedThisFrame || Keyboard.current.sKey.wasPressedThisFrame) MovePointer(1, 0);
         else if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame) MovePointer(0, -1);
         else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame) MovePointer(0, 1);
-        else if (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame ||
-                 Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.zKey.wasPressedThisFrame) ActivateSelection();
+        else if (GameplayInput.ConfirmPressed) ActivateSelection();
     }
 
+    /// <summary>10칸(2행×5열) 유물 슬롯에서 상하좌우 이동과 화면 끝 페이지 순환을 처리합니다.</summary>
     private void MovePointer(int rowDirection, int columnDirection)
     {
         if (selection != Selection.Slot)
@@ -215,6 +213,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         ChangePage(columnDirection < 0 ? -1 : 1);
     }
 
+    /// <summary>슬롯 아래의 뒤로가기·이전 페이지·다음 페이지 컨트롤 사이를 이동합니다.</summary>
     private void MoveControlPointer(int rowDirection, int columnDirection)
     {
         if (selection == Selection.Back)
@@ -248,6 +247,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         else SelectControl(Selection.NextPage);
     }
 
+    /// <summary>방향에 따라 3개 페이지를 순환하고, 현재 포인터 종류를 유지해 다시 배치합니다.</summary>
     private void ChangePage(int direction)
     {
         // 첫/마지막 페이지에서도 끊기지 않고 3개 페이지를 순환합니다.
@@ -257,6 +257,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         else SelectControl(selection);
     }
 
+    /// <summary>현재 페이지의 슬롯 번호를 전체 유물 번호로 변환해 상세 창을 엽니다.</summary>
     private void OpenDetail(int slot)
     {
         if (slot < 0 || slot >= slotButtons.Count) return;
@@ -309,6 +310,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         }
     }
 
+    /// <summary>상세 창을 닫고, 마지막으로 보던 유물 슬롯에 포인터를 복원합니다.</summary>
     private void CloseDetail()
     {
         if (detailWindow != null) detailWindow.SetActive(false);
@@ -363,16 +365,63 @@ public sealed class RelicInventoryController : MonoBehaviour
     private void MovePointerTo(UButton target)
     {
         if (target == null || pointer == null) return;
-        pointer.position = target.transform.position;
         RectTransform targetRect = target.GetComponent<RectTransform>();
         if (targetRect == null) return;
 
         // 뒤로가기와 페이지 화살표 아이콘은 포인터가 버튼과 정확히 같은 크기로 표시됩니다.
         bool isIconButton = target.name.StartsWith("GoBack") ||
                             target == previousPageButton || target == nextPageButton;
-        pointer.sizeDelta = isIconButton ? targetRect.sizeDelta : targetRect.sizeDelta + new Vector2(10f, 10f);
+        MovePointerToTarget(targetRect, isIconButton ? Vector2.zero : new Vector2(10f, 10f));
     }
 
+    /// <summary>
+    /// 슬롯/페이지 버튼이 서로 다른 레이아웃 그룹이나 부모에 있어도 대상의 실제 월드 사각형을
+    /// 기준으로 포인터 중심과 크기를 맞춥니다.
+    /// </summary>
+    private void MovePointerToTarget(RectTransform target, Vector2 padding)
+    {
+        if (pointer == null || target == null) return;
+
+        Vector3[] corners = GetWorldRectCorners(target);
+        Vector3 targetCenter = (corners[0] + corners[2]) * 0.5f;
+        if (pointer.parent == null)
+        {
+            pointer.position = targetCenter;
+            return;
+        }
+
+        // 앵커가 있는 InvPointer는 월드 좌표를 직접 대입하면 위치가 유지될 수 있으므로,
+        // 부모 로컬 좌표로 변환해 실제 선택 칸의 중앙으로 이동시킵니다.
+        pointer.localPosition = pointer.parent.InverseTransformPoint(targetCenter);
+
+        Vector3 localMin = pointer.parent.InverseTransformPoint(corners[0]);
+        Vector3 localMax = localMin;
+        for (int i = 1; i < corners.Length; i++)
+        {
+            Vector3 localCorner = pointer.parent.InverseTransformPoint(corners[i]);
+            localMin = Vector3.Min(localMin, localCorner);
+            localMax = Vector3.Max(localMax, localCorner);
+        }
+
+        Vector2 targetSize = new Vector2(localMax.x - localMin.x, localMax.y - localMin.y);
+        pointer.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, targetSize.x + padding.x);
+        pointer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, targetSize.y + padding.y);
+    }
+
+    /// <summary>창이 숨겨진 상태에서도 최신 RectTransform 배치를 반영하도록 모서리를 직접 변환합니다.</summary>
+    private static Vector3[] GetWorldRectCorners(RectTransform target)
+    {
+        Rect rect = target.rect;
+        return new[]
+        {
+            target.TransformPoint(new Vector3(rect.xMin, rect.yMin, 0f)),
+            target.TransformPoint(new Vector3(rect.xMin, rect.yMax, 0f)),
+            target.TransformPoint(new Vector3(rect.xMax, rect.yMax, 0f)),
+            target.TransformPoint(new Vector3(rect.xMax, rect.yMin, 0f))
+        };
+    }
+
+    /// <summary>페이지 번호와 10개 슬롯 아이콘을 갱신하고, 미보유 아이템에는 반투명 표시를 적용합니다.</summary>
     private void RefreshPage()
     {
         if (pageNumber != null) pageNumber.text = (page + 1) + " / " + PageCount;
@@ -400,9 +449,11 @@ public sealed class RelicInventoryController : MonoBehaviour
         RuntimeOwnedRelics[relicIndex] = owned;
     }
 
+    /// <summary>유효한 번호인지 함께 검사해, 잘못된 인덱스는 항상 미보유로 처리합니다.</summary>
     public static bool IsOwned(int relicIndex) =>
         relicIndex >= 0 && relicIndex < RuntimeOwnedRelics.Length && RuntimeOwnedRelics[relicIndex];
 
+    /// <summary>상세 창 버튼처럼 키보드 포인터 목록에 포함되지 않는 UI 버튼에 클릭 동작만 연결합니다.</summary>
     private void AddButton(string path, UnityEngine.Events.UnityAction action)
     {
         UButton button = Find(path)?.GetComponent<UButton>();
