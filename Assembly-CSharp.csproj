@@ -50,6 +50,7 @@
     <Analyzer Include="C:\Users\LG\Documents\GitHub\dokdo\Library\PackageCache\com.unity.pipeline@ab05e9cd7f74\Runtime\Analyzers\IlInterpreterAnalyzer.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\Scripts\TrashCleanupQuestController.cs" />
     <Compile Include="Assets\Scripts\QuestRegistry.cs" />
     <Compile Include="Assets\Scripts\RatObstacle.cs" />
     <Compile Include="Assets\Scripts\PlayerSpriteAnimation.cs" />

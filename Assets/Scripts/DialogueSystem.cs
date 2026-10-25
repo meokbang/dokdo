@@ -5,6 +5,8 @@ using UnityEngine;
 [DefaultExecutionOrder(200)]
 public class DialogueSystem : MonoBehaviour
 {
+    /// <summary>대화가 정상적으로 끝난 대상입니다. 쓰레기처럼 대화 후 사라지는 오브젝트가 구독합니다.</summary>
+    public event System.Action<GameObject> DialogueCompleted;
     [Header("대사와 공유 진행도")]
     [SerializeField] DialogueDatabase database;
     [SerializeField] int progress;
@@ -17,6 +19,7 @@ public class DialogueSystem : MonoBehaviour
     // 선택지가 표시된 동안에는 대사 넘김 대신 이 배열을 통해 선택지 입력을 처리합니다.
     DialogueDatabase.Choice[] activeChoices;
     string interactionObjectName;
+    GameObject interactionTarget;
     [Header("선택한 대사를 말하는 이름")]
     [SerializeField] string playerSpeakerName = "플레이어";
     // 선택한 문장을 먼저 보여 준 뒤, 다음 확인 입력에서 실제 분기/진행도 변경을 적용합니다.
@@ -81,6 +84,7 @@ public class DialogueSystem : MonoBehaviour
             return false;
         }
         interactionObjectName = target.name;
+        interactionTarget = target;
         current = entry;
         player = speakerPlayer;
         lineIndex = 0;
@@ -228,6 +232,8 @@ public class DialogueSystem : MonoBehaviour
             QuestRegistry.StartQuest(current.startQuestId);
         if (!string.IsNullOrWhiteSpace(current.completeQuestId))
             QuestRegistry.CompleteQuest(current.completeQuestId);
+        if (!string.IsNullOrWhiteSpace(current.cleanupQuestId))
+            QuestRegistry.RecordCleanup(current.cleanupQuestId);
     }
 
     public void SelectChoice(int index)
@@ -282,6 +288,7 @@ public class DialogueSystem : MonoBehaviour
 
     public void Close(bool completed = false)
     {
+        GameObject completedTarget = completed && IsOpen ? interactionTarget : null;
         if (completed && IsOpen)
         {
             ApplyEntryProgress();
@@ -296,9 +303,12 @@ public class DialogueSystem : MonoBehaviour
         if (player != null) player.SetDialogueInputBlocked(false);
         player = null;
         current = null;
+        interactionTarget = null;
         IsOpen = false;
         if (panel != null) panel.SetActive(false);
         if (nextArrow != null) nextArrow.anchoredPosition = arrowBasePosition;
+        // UI를 닫은 뒤 알리므로, 구독자가 대상 오브젝트를 안전하게 제거할 수 있습니다.
+        if (completedTarget != null) DialogueCompleted?.Invoke(completedTarget);
     }
 
     void OnDisable() { Close(false); }

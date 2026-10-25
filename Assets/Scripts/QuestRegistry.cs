@@ -22,6 +22,8 @@ public sealed class QuestDefinition
     public readonly string LocationText;
     public readonly string Description;
     public readonly int RewardRelicIndex;
+    /// <summary>청소형 퀘스트에서 정리해야 하는 오브젝트 수입니다. 0이면 일반 퀘스트입니다.</summary>
+    public readonly int RequiredCleanupCount;
 
     public QuestDefinition(
         string id,
@@ -29,7 +31,8 @@ public sealed class QuestDefinition
         string rewardText,
         string locationText,
         string description,
-        int rewardRelicIndex = -1)
+        int rewardRelicIndex = -1,
+        int requiredCleanupCount = 0)
     {
         Id = id;
         Title = title;
@@ -37,6 +40,7 @@ public sealed class QuestDefinition
         LocationText = locationText;
         Description = description;
         RewardRelicIndex = rewardRelicIndex;
+        RequiredCleanupCount = Mathf.Max(0, requiredCleanupCount);
     }
 }
 
@@ -50,16 +54,19 @@ public static class QuestRegistry
     private static readonly List<QuestDefinition> QuestDefinitions = new()
     {
         new QuestDefinition(
-            id: "rocky_talk_again",
-            title: "Rocky의 부탁",
+            id: "rocky_cleanup",
+            title: "Rocky의 청소 부탁",
             rewardText: "보상: 화산암",
             locationText: "위치: Rocky",
-            description: "Rocky에게 다시 말을 걸자.",
-            rewardRelicIndex: 0)
+            description: "독도 주변에 버려진 쓰레기를 모두 청소하자.",
+            rewardRelicIndex: 0,
+            requiredCleanupCount: 4)
     };
 
     // 저장/불러오기 구현 전까지는 실행 중에만 상태를 보관합니다.
     private static readonly Dictionary<string, QuestState> States = new();
+    // 청소 퀘스트의 완료 수입니다. 저장 기능을 만들기 전까지는 실행 중에만 보관합니다.
+    private static readonly Dictionary<string, int> CleanupCounts = new();
 
     /// <summary>다른 시스템이 목록을 수정하지 못하도록 읽기 전용 퀘스트 목록만 공개합니다.</summary>
     public static IReadOnlyList<QuestDefinition> Definitions => QuestDefinitions;
@@ -69,6 +76,7 @@ public static class QuestRegistry
     {
         // 도메인 새로고침을 끈 상태에서도 새 Play 시작 시 모든 퀘스트를 미수락으로 초기화합니다.
         States.Clear();
+        CleanupCounts.Clear();
     }
 
     /// <summary>지정한 퀘스트의 상태를 반환합니다. 아직 기록이 없으면 NotStarted입니다.</summary>
@@ -83,6 +91,23 @@ public static class QuestRegistry
     public static QuestState GetState(string questId)
     {
         return FindById(questId) is QuestDefinition quest ? GetState(quest) : QuestState.NotStarted;
+    }
+
+    /// <summary>퀘스트 ID로 정의 데이터를 찾습니다. 월드 오브젝트가 목표 수를 확인할 때 사용합니다.</summary>
+    public static QuestDefinition GetDefinition(string questId) => FindById(questId);
+
+    /// <summary>현재까지 정리한 청소 대상 수를 반환합니다.</summary>
+    public static int GetCleanupCount(string questId)
+    {
+        return CleanupCounts.TryGetValue(questId, out int count) ? count : 0;
+    }
+
+    /// <summary>아직 정리하지 않은 청소 대상 수를 반환합니다.</summary>
+    public static int GetRemainingCleanupCount(string questId)
+    {
+        QuestDefinition quest = FindById(questId);
+        if (quest == null) return 0;
+        return Mathf.Max(0, quest.RequiredCleanupCount - GetCleanupCount(questId));
     }
 
     /// <summary>현재 진행 중인 퀘스트 수를 반환합니다. 메뉴 페이지 수 계산에 사용합니다.</summary>
@@ -118,6 +143,20 @@ public static class QuestRegistry
         QuestDefinition quest = FindById(questId);
         if (quest == null || GetState(quest) != QuestState.NotStarted) return false;
         States[quest.Id] = QuestState.Active;
+        CleanupCounts[quest.Id] = 0;
+        return true;
+    }
+
+    /// <summary>쓰레기 하나를 정리했을 때 진행도를 하나 올립니다. 목표 수를 넘겨 기록하지 않습니다.</summary>
+    public static bool RecordCleanup(string questId)
+    {
+        QuestDefinition quest = FindById(questId);
+        if (quest == null || GetState(quest) != QuestState.Active || quest.RequiredCleanupCount <= 0)
+            return false;
+
+        int current = GetCleanupCount(questId);
+        if (current >= quest.RequiredCleanupCount) return false;
+        CleanupCounts[questId] = current + 1;
         return true;
     }
 
@@ -126,6 +165,9 @@ public static class QuestRegistry
     {
         QuestDefinition quest = FindById(questId);
         if (quest == null || GetState(quest) != QuestState.Active) return false;
+
+        // 청소 퀘스트는 모든 쓰레기를 정리하기 전에는 Rocky에게 돌아가도 완료되지 않습니다.
+        if (GetRemainingCleanupCount(questId) > 0) return false;
 
         // 퀘스트 데이터에 연결된 유물 번호가 있을 때만 보상을 지급합니다.
         if (quest.RewardRelicIndex >= 0)

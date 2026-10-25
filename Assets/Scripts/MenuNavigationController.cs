@@ -115,6 +115,11 @@ public sealed class MenuNavigationController : MonoBehaviour
         GameObject player = GameObject.Find("Player");
         playerMove = player == null ? null : player.GetComponent<Move>();
 
+        // 청소 퀘스트 월드 오브젝트는 메뉴와 무관하지만, 이 Canvas는 항상 씬에 있으므로
+        // 별도 씬 배치 없이도 게임 실행 시 관리자를 한 번 생성할 수 있습니다.
+        if (GetComponent<TrashCleanupQuestController>() == null)
+            gameObject.AddComponent<TrashCleanupQuestController>();
+
         // 메인 메뉴의 이동 경로를 연결합니다.
         AddMenuButton("SaveMenuButton", OpenSave);
         AddMenuButton("LoadMenuButton", OpenLoad);
@@ -255,8 +260,8 @@ public sealed class MenuNavigationController : MonoBehaviour
     {
         SetWindow(Window.Quest);
         RefreshQuestPage();
-        // 활성 퀘스트가 있으면 카드부터, 없으면 실제로 누를 수 있는 뒤로가기부터 선택합니다.
-        SelectQuest(HasActiveQuest ? QuestSelection.Card : QuestSelection.Back);
+        // 퀘스트가 없으면 안내 문구만 보이므로 포인터를 표시하지 않습니다.
+        if (HasActiveQuest) SelectQuest(QuestSelection.Card);
     }
     private void OpenSettings()
     {
@@ -475,11 +480,19 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void RefreshQuestPage()
     {
         bool hasQuest = HasActiveQuest;
-        // 퀘스트가 없을 때는 카드 대신 안내문을, 있을 때는 카드와 상세 텍스트를 표시합니다.
+        // 퀘스트가 없을 때는 안내 문구만 보이도록 모든 상세 정보와 조작 버튼을 숨깁니다.
         SetActive(noQuestMessage == null ? null : noQuestMessage.gameObject, !hasQuest);
         SetActive(questCard == null ? null : questCard.gameObject, hasQuest);
-        SetActive(questPointer == null ? null : questPointer.gameObject, hasQuest || currentWindow == Window.Quest);
-        if (questPageNumber != null) questPageNumber.text = hasQuest ? (questPage + 1) + " / " + ActiveQuestCount : "0 / 0";
+        SetActive(questPointer == null ? null : questPointer.gameObject, hasQuest);
+        SetActive(questPreviousPageButton == null ? null : questPreviousPageButton.gameObject, hasQuest);
+        SetActive(questNextPageButton == null ? null : questNextPageButton.gameObject, hasQuest);
+        SetActive(questBackButton == null ? null : questBackButton.gameObject, hasQuest);
+        SetActive(questPageNumber == null ? null : questPageNumber.gameObject, hasQuest);
+        SetActive(questName == null ? null : questName.gameObject, hasQuest);
+        SetActive(questPrize == null ? null : questPrize.gameObject, hasQuest);
+        SetActive(questLocation == null ? null : questLocation.gameObject, hasQuest);
+        SetActive(questDescription == null ? null : questDescription.gameObject, hasQuest);
+        if (questPageNumber != null) questPageNumber.text = hasQuest ? (questPage + 1) + " / " + ActiveQuestCount : "";
         if (!hasQuest) return;
 
         QuestDefinition quest = QuestRegistry.GetActiveQuest(questPage);
@@ -489,7 +502,12 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (questName != null) questName.text = quest.Title;
         if (questPrize != null) questPrize.text = quest.RewardText;
         if (questLocation != null) questLocation.text = quest.LocationText;
-        if (questDescription != null) questDescription.text = quest.Description;
+        if (questDescription != null)
+        {
+            questDescription.text = quest.Description;
+            if (quest.RequiredCleanupCount > 0)
+                questDescription.text += "\n남은 쓰레기: " + QuestRegistry.GetRemainingCleanupCount(quest.Id);
+        }
     }
 
     /// <summary>퀘스트 카드와 세 하단 버튼 중 하나를 선택하고 포인터 크기를 대상에 맞춥니다.</summary>
@@ -515,6 +533,8 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void UpdateQuestNavigation()
     {
         if (Keyboard.current == null) return;
+        // 퀘스트가 없을 때는 안내문만 표시합니다. Esc는 Update의 공통 뒤로가기 처리에서 동작합니다.
+        if (!HasActiveQuest) return;
         bool left = Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame;
         bool right = Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame;
         bool up = Keyboard.current.upArrowKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame;
