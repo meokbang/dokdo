@@ -52,6 +52,16 @@ public sealed class MenuNavigationController : MonoBehaviour
     private Camera gameplayCamera;
     private Move playerMove;
 
+    [Header("메뉴 열기 / 닫기 이동")]
+    [Min(0f)] [SerializeField] private float menuSlideDuration = 0.25f;
+    private RectTransform slideMenu;
+    private Vector2 slideMenuPosition;
+    private readonly List<RectTransform> lowerSlideParts = new();
+    private readonly List<Vector2> lowerSlidePositions = new();
+    private CanvasGroup slideGroup;
+    private float menuVisibility;
+    private bool menuClosing;
+    private float slideDistance;
     private Window currentWindow;
     private SaveLoadMode saveLoadMode;
     private int selectedIndex;
@@ -122,11 +132,14 @@ public sealed class MenuNavigationController : MonoBehaviour
         AddBackButton("SettingsMenu/GoBacktoInv(Esc)");
         InitializeSettingsNavigation();
 
+        InitializeMenuSlide();
         CloseAll();
     }
 
     private void Update()
     {
+        UpdateMenuSlide();
+        if (OpeningSequence.IsRunning) return;
         if (NotebookController.IsBlocking || DialogueHistoryView.IsBlocking) return;
         // 불러오는 동안 Esc나 방향키로 메뉴를 조작하지 못하게 합니다.
         if (GameSessionManager.Instance != null &&
@@ -190,6 +203,7 @@ public sealed class MenuNavigationController : MonoBehaviour
             return;
         }
 
+        if (currentWindow == Window.Menu && menuVisibility < 1f) return;
         if (currentWindow == Window.None || currentWindow == Window.Relic || currentWindow == Window.Quest) return;
 
         // 메인 메뉴는 보이는 3×2 배치대로 움직입니다.
@@ -250,7 +264,79 @@ public sealed class MenuNavigationController : MonoBehaviour
         else OpenMenu();
     }
 
+    private void InitializeMenuSlide()
+    {
+        if (menu == null) return;
+        slideMenu = menu.GetComponent<RectTransform>();
+        if (slideMenu == null) return;
+        slideMenuPosition = slideMenu.anchoredPosition;
+        slideGroup = menu.GetComponent<CanvasGroup>();
+        if (slideGroup == null) slideGroup = menu.AddComponent<CanvasGroup>();
+        foreach (string name in new[] { "ToolSlot", "CloseMenu" })
+        {
+            var part = menu.transform.Find(name) as RectTransform;
+            if (part == null) continue;
+            lowerSlideParts.Add(part);
+            lowerSlidePositions.Add(part.anchoredPosition);
+        }
+        var canvas = GetComponent<Canvas>();
+        var canvasRect = canvas != null ? canvas.transform as RectTransform : null;
+        slideDistance = Mathf.Max(600f, (canvasRect != null ? canvasRect.rect.height : 450f) + slideMenu.rect.height + 50f);
+        ApplyMenuSlide();
+    }
+
+    private void SetSlideInput(bool enabled)
+    {
+        if (slideGroup == null) return;
+        slideGroup.interactable = enabled;
+        slideGroup.blocksRaycasts = enabled;
+    }
+
+    private void ApplyMenuSlide()
+    {
+        if (slideMenu == null) return;
+        float eased = menuVisibility * menuVisibility * (3f - 2f * menuVisibility);
+        Vector2 topOffset = Vector2.up * (slideDistance * (1f - eased));
+        slideMenu.anchoredPosition = slideMenuPosition + topOffset;
+        // 하단 요소는 상단 메뉴의 자식이므로 부모의 위쪽 이동량도 상쇄합니다.
+        for (int i = 0; i < lowerSlideParts.Count; i++)
+            if (lowerSlideParts[i] != null)
+                lowerSlideParts[i].anchoredPosition = lowerSlidePositions[i] - topOffset * 2f;
+    }
+
+    private void UpdateMenuSlide()
+    {
+        if (slideMenu == null) return;
+        float target = currentWindow == Window.Menu && !menuClosing ? 1f : 0f;
+        menuVisibility = menuSlideDuration <= 0f ? target :
+            Mathf.MoveTowards(menuVisibility, target, Time.unscaledDeltaTime / menuSlideDuration);
+        ApplyMenuSlide();
+        if (menuClosing && menuVisibility <= 0f)
+        {
+            menuClosing = false;
+            CloseAllImmediate();
+        }
+        else if (target > 0f && menuVisibility >= 1f) SetSlideInput(true);
+    }
+
     private void CloseAll()
+    {
+        if (slideMenu != null && menu != null && menu.activeSelf &&
+            (currentWindow == Window.Menu || menuClosing) && menuVisibility > 0f && menuSlideDuration > 0f)
+        {
+            // 닫기 이동이 끝날 때까지 이동 잠금과 반투명 배경을 유지합니다.
+            menuClosing = true;
+            currentWindow = Window.None;
+            SetSlideInput(false);
+            EventSystem.current?.SetSelectedGameObject(null);
+            return;
+        }
+        menuClosing = false;
+        menuVisibility = 0f;
+        ApplyMenuSlide();
+        CloseAllImmediate();
+    }
+    private void CloseAllImmediate()
     {
         // 모든 창과 반투명 배경을 함께 숨깁니다.
         SetActive(menu, false);
@@ -286,6 +372,17 @@ public sealed class MenuNavigationController : MonoBehaviour
         SetActive(settingsWindow, target == Window.Settings);
         SetActive(dimmer, target != Window.None);
         currentWindow = target;
+        menuClosing = false;
+        if (target == Window.Menu)
+        {
+            ApplyMenuSlide();
+            SetSlideInput(menuVisibility >= 1f);
+        }
+        else
+        {
+            menuVisibility = 0f;
+            ApplyMenuSlide();
+        }
     }
 
     private void SelectRelative(int direction)
@@ -1016,6 +1113,7 @@ private void SaveCurrentGame(int slot)
     SaveData data = new SaveData
     {
         scenePath = playerScene.path,
+        playerName = PlayerIdentity.Name,
         playerPosition = playerMove.transform.position,
         playTimeSeconds = timeManager.PlayTimeSeconds
     };

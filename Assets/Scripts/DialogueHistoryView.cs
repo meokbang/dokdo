@@ -43,7 +43,7 @@ public class DialogueHistoryView : MonoBehaviour
 
     public static Entry Begin(string speaker, bool isPlayer)
     {
-        var entry = new Entry { speaker = speaker ?? "", text = "", isPlayer = isPlayer };
+        var entry = new Entry { speaker = PlayerIdentity.ResolveSpeaker(speaker), text = "", isPlayer = isPlayer };
         entries.Add(entry);
         return entry;
     }

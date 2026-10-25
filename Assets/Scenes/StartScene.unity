@@ -1624,6 +1624,81 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuSelectionPointer
   pointer: {fileID: 1114458626}
   gap: 40
+--- !u!1 &1035210757
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1035210759}
+  - component: {fileID: 1035210758}
+  m_Layer: 0
+  m_Name: OpeningSequence
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1035210758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1035210757}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a50b89c76067ba5429f92cdc7cefe54a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpeningSequence
+  dialoguePrefab: {fileID: 3750881029366144794, guid: b6df813a2c0e9bd44af95239427e22e6, type: 3}
+  schoolScene: Assets/Scenes/StartingSchoolScene.unity
+  mainScene: Assets/Scenes/MainGameScene.unity
+  fadeSeconds: 1
+  nightHoldSeconds: 1
+  schoolLines:
+  - speaker: "\uC120\uC0DD\uB2D8"
+    text: "\uB0B4\uC77C\uC740 \uB3C5\uB3C4 \uCABD\uC9C0\uC2DC\uD5D8\uC744 \uD558\uB294
+      \uB0A0\uC774\uC5D0\uC694"
+  - speaker: "\uC120\uC0DD\uB2D8"
+    text: "\uB2E4\uB4E4 \uACF5\uBD80\uD574\uC11C \uC624\uB3C4\uB85D \uD574\uC694"
+  - speaker: "\uD50C\uB808\uC774\uC5B4"
+    text: "(\uBC8C\uC368 \uB0B4\uC77C\uC774 \uCABD\uC9C0\uC2DC\uD5D8 \uB0A0\uC774\uB77C\uB2C8)"
+  - speaker: "\uD50C\uB808\uC774\uC5B4"
+    text: "(\uC544\uC9C1 \uACF5\uBD80\uB97C \uC2DC\uC791\uD558\uC9C0\uB3C4 \uC54A\uC558\uB294\uB370)"
+  - speaker: "\uD50C\uB808\uC774\uC5B4"
+    text: "(\uC624\uB298\uC740 \uD559\uAD50\uC5D0 \uB0A8\uC544\uC11C \uACF5\uBD80\uB97C
+      \uD574\uC57C\uACA0\uC5B4)"
+  - speaker: "\uC120\uC0DD\uB2D8"
+    text: "\uC624\uB298 \uC218\uC5C5\uC740 \uB05D \uB2E4\uC74C\uB0A0 \uBD10\uC694"
+  islandLines:
+  - speaker: "\uD50C\uB808\uC774\uC5B4"
+    text: "\uC73C..... \uC5EC\uAE34 \uC5B4\uB514\uC9C0?"
+  - speaker: "\uD50C\uB808\uC774\uC5B4"
+    text: "\uC5EC\uAE34 \uC12C? \uC5ED\uC0AC\uC2DC\uAC04\uC5D0 \uBC30\uC6B4 \uB3C5\uB3C4\uC640
+      \uBE44\uC2B7\uD558\uAC8C \uC0DD\uACBC\uB294\uB370?"
+  - speaker: "\uD50C\uB808\uC774\uC5B4"
+    text: "\uC77C\uB2E8 \uC0AC\uB78C\uC744 \uCC3E\uC544\uC57C\uACA0\uC5B4"
+  - speaker: 
+    text: "ESC\uB97C \uB20C\uB7EC \uC800\uC7A5 \uBC0F \uBD88\uB7EC\uC624\uAE30\uB97C
+      \uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+--- !u!4 &1035210759
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1035210757}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1039250913
 GameObject:
   m_ObjectHideFlags: 0
@@ -2656,3 +2731,4 @@ SceneRoots:
   - {fileID: 487739296}
   - {fileID: 1272152071}
   - {fileID: 762474446}
+  - {fileID: 1035210759}

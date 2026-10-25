@@ -84,7 +84,7 @@ public class StartMenuController : MonoBehaviour
         {
             return;
         }
-        SceneManager.LoadSceneAsync("Assets/Scenes/a.unity");
+        OpeningSequence.BeginNewGame();
     } 
 
     // 시작 화면에서 선택한 슬롯의 저장 데이터를 불러옵니다.

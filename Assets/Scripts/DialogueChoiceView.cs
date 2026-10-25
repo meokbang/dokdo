@@ -66,7 +66,7 @@ public class DialogueChoiceView : MonoBehaviour
             labels[i].fontSizeMax = centered ? 24f : Mathf.Min(fontSize, height * 0.42f);
             labels[i].fontSizeMin = Mathf.Min(centered ? 18f : 10f, labels[i].fontSizeMax);
             labels[i].fontSize = labels[i].fontSizeMax;
-            labels[i].text = (i < 9 ? (i + 1) + ". " : "") + (choices[i]?.text ?? "");
+            labels[i].text = (i < 9 ? (i + 1) + ". " : "") + PlayerIdentity.ResolveText(choices[i]?.text);
             labels[i].color = textColor;
             labels[i].overflowMode = centered ? TextOverflowModes.Overflow : TextOverflowModes.Ellipsis;
         }

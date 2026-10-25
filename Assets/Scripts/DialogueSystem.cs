@@ -138,7 +138,7 @@ public class DialogueSystem : MonoBehaviour
 
     void SetSpeaker(string name)
     {
-        speakerText.text = name ?? "";
+        speakerText.text = PlayerIdentity.ResolveSpeaker(name);
         bool named = !string.IsNullOrWhiteSpace(name);
         if (speakerPlate != null) speakerPlate.SetActive(named);
         else speakerText.gameObject.SetActive(named);
@@ -150,7 +150,7 @@ public class DialogueSystem : MonoBehaviour
         activeChoices = null;
         if (choiceView != null) choiceView.Hide();
         SetSpeaker(string.IsNullOrEmpty(current.speakerName) ? interactionObjectName : current.speakerName);
-        bodyText.text = current.lines[lineIndex] ?? "";
+        bodyText.text = PlayerIdentity.ResolveText(current.lines[lineIndex]);
         historyEntry = DialogueHistoryView.Begin(speakerText.text, eventPlayerLine);
         bodyText.pageToDisplay = 1;
         BeginPage();
@@ -302,7 +302,7 @@ public class DialogueSystem : MonoBehaviour
         pendingNext = next;
         openedFrame = Time.frameCount;
         SetSpeaker(playerSpeakerName);
-        bodyText.text = choice.text ?? "";
+        bodyText.text = PlayerIdentity.ResolveText(choice.text);
         historyEntry = DialogueHistoryView.Begin(playerSpeakerName, true);
         bodyText.pageToDisplay = 1;
         BeginPage();
