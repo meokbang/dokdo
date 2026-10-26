@@ -6,6 +6,8 @@ using UnityEngine;
 [DefaultExecutionOrder(200)]
 public class DialogueSystem : MonoBehaviour
 {
+    /// <summary>대화가 정상적으로 끝난 대상입니다. 쓰레기처럼 대화 후 사라지는 오브젝트가 구독합니다.</summary>
+    public event System.Action<GameObject> DialogueCompleted;
     [Header("대사와 공유 진행도")]
     [SerializeField] DialogueDatabase database;
     [SerializeField] int progress;
@@ -19,6 +21,7 @@ public class DialogueSystem : MonoBehaviour
     // 선택지가 표시된 동안에는 대사 넘김 대신 이 배열을 통해 선택지 입력을 처리합니다.
     DialogueDatabase.Choice[] activeChoices;
     string interactionObjectName;
+    GameObject interactionTarget;
     [Header("선택한 대사를 말하는 이름")]
     [SerializeField] string playerSpeakerName = "플레이어";
     // 선택한 문장을 먼저 보여 준 뒤, 다음 확인 입력에서 실제 분기/진행도 변경을 적용합니다.
@@ -90,8 +93,11 @@ public class DialogueSystem : MonoBehaviour
 
     public bool TryStart(GameObject target, Move speakerPlayer)
     {
-        if (IsOpen || target == null || speakerPlayer == null || database == null) return false;
-        var entry = database.Find(target.name, progress);
+        if (IsOpen || target == null || speakerPlayer == null) return false;
+
+        // 모든 실제 대사는 DialogueDatabase 에셋에서 선택합니다.
+        // 퀘스트 상태 조건도 DialogueDatabase.Entry의 Required Quest Id에서 함께 판정합니다.
+        DialogueDatabase.Entry entry = database == null ? null : database.Find(target.name, progress);
         if (entry == null || entry.lines == null || entry.lines.Length == 0) return false;
         if (panel == null || speakerText == null || bodyText == null)
         {
@@ -103,6 +109,7 @@ public class DialogueSystem : MonoBehaviour
         completionCallback = null;
         eventPlayerLine = false;
         interactionObjectName = target.name;
+        interactionTarget = target;
         current = entry;
         player = speakerPlayer;
         lineIndex = 0;
@@ -279,6 +286,20 @@ public class DialogueSystem : MonoBehaviour
             RelicInventoryController.SetOwned(current.rewardRelicIndex, true);
     }
 
+    /// <summary>대화 항목에 설정한 퀘스트 ID에 따라 수락 또는 완료 처리를 요청합니다.</summary>
+    void ApplyEntryQuestChanges()
+    {
+        if (current == null) return;
+
+        // 두 필드는 비워둘 수 있으므로, 값이 있을 때만 QuestRegistry를 호출합니다.
+        if (!string.IsNullOrWhiteSpace(current.startQuestId))
+            QuestRegistry.StartQuest(current.startQuestId);
+        if (!string.IsNullOrWhiteSpace(current.completeQuestId))
+            QuestRegistry.CompleteQuest(current.completeQuestId);
+        if (!string.IsNullOrWhiteSpace(current.cleanupQuestId))
+            QuestRegistry.RecordCleanup(current.cleanupQuestId);
+    }
+
     public void SelectChoice(int index)
     {
         if (NotebookController.IsBlocking || DialogueHistoryView.IsBlocking || !IsOpen || pendingChoice != null || activeChoices == null || index < 0 || index >= activeChoices.Length) return;
@@ -337,10 +358,13 @@ public class DialogueSystem : MonoBehaviour
         historyEntry = null;
         var callback = completed && IsOpen ? completionCallback : null;
         completionCallback = null;
+        GameObject completedTarget = completed && IsOpen ? interactionTarget : null;
         if (completed && IsOpen)
         {
             ApplyEntryProgress();
             ApplyCompletionReward();
+            // 보상과 별도로, DialogueDatabase에 지정된 퀘스트 ID의 수락/완료를 적용합니다.
+            ApplyEntryQuestChanges();
         }
         activeChoices = null;
         pendingChoice = null;
@@ -349,10 +373,13 @@ public class DialogueSystem : MonoBehaviour
         if (player != null) player.SetDialogueInputBlocked(false);
         player = null;
         current = null;
+        interactionTarget = null;
         IsOpen = false;
         if (panel != null) panel.SetActive(false);
         if (nextArrow != null) nextArrow.anchoredPosition = arrowBasePosition;
         callback?.Invoke();
+        // UI를 닫은 뒤 알리므로, 구독자가 대상 오브젝트를 안전하게 제거할 수 있습니다.
+        if (completedTarget != null) DialogueCompleted?.Invoke(completedTarget);
     }
 
     void OnDisable() { Close(false); }

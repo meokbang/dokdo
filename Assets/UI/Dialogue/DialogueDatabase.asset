@@ -73,11 +73,84 @@ MonoBehaviour:
     dialogueId: 
     branchOnly: 0
     requiredProgress: -1
+    requiredQuestId: rocky_cleanup
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
     speakerName: Rocky
     lines:
-    - "\uADF8\uC800 \uB3CC\uC774\uB2E4. (\uB2F9\uC2E0\uC740 \uD654\uC0B0\uC554\uC744
-      \uC5BB\uC5C8\uB2E4! \uBB50\uD558\uB294\uC9C0\uB294 \uC544\uC9C1 \uC548\uC815\uD574\uC9D0)"
+    - "독도 주변에 쓰레기가 흩어져 있어. 모두 청소해 줄래?"
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
-    rewardRelicIndex: 0
+    rewardRelicIndex: -1
+    startQuestId: rocky_cleanup
+    completeQuestId: 
+    cleanupQuestId:
+  - objectName: Rocky
+    dialogueId: 
+    branchOnly: 0
+    requiredProgress: -1
+    requiredQuestId: rocky_cleanup
+    requiredQuestState: 1
+    requiredCleanupRemaining: 0
+    speakerName: Rocky
+    lines:
+    - "깨끗하게 청소했구나! 약속한 화산암을 줄게."
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: rocky_cleanup
+    cleanupQuestId:
+  - objectName: Rocky
+    dialogueId: 
+    branchOnly: 0
+    requiredProgress: -1
+    requiredQuestId: rocky_cleanup
+    requiredQuestState: 1
+    requiredCleanupRemaining: -1
+    speakerName: Rocky
+    lines:
+    - "아직 남은 쓰레기가 있어. 모두 청소한 뒤 다시 와 줘!"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId:
+    completeQuestId:
+    cleanupQuestId:
+  - objectName: Rocky
+    dialogueId:
+    branchOnly: 0
+    requiredProgress: -1
+    requiredQuestId: rocky_cleanup
+    requiredQuestState: 2
+    requiredCleanupRemaining: -1
+    speakerName: Rocky
+    lines:
+    - "퀘스트는 이미 끝났어. 깨끗한 독도를 지켜 줘서 고마워!"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId:
+    completeQuestId:
+    cleanupQuestId:
+  - objectName: Trash
+    dialogueId:
+    branchOnly: 0
+    requiredProgress: -1
+    requiredQuestId: rocky_cleanup
+    requiredQuestState: 1
+    requiredCleanupRemaining: -1
+    speakerName: 플레이어
+    lines:
+    - "쓰레기를 청소했다!"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: rocky_cleanup

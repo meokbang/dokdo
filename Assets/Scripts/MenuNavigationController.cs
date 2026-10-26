@@ -21,6 +21,8 @@ public sealed class MenuNavigationController : MonoBehaviour
     private enum SaveLoadMode { Save, Load }
     // 설정 화면 안에서 포인터가 머무는 열입니다.
     private enum SettingsStage { Left, Middle, Right }
+    // 퀘스트 창에서 포인터가 가리키는 카드 또는 하단 조작 버튼입니다.
+    private enum QuestSelection { Card, PreviousPage, NextPage, Back }
 
     // 키보드로 선택할 수 있는 각 창의 버튼 목록입니다.
     private readonly List<UButton> menuButtons = new();
@@ -44,6 +46,8 @@ public sealed class MenuNavigationController : MonoBehaviour
     private RectTransform menuPointer;
     private RectTransform savePointer;
     private RectTransform settingsPointer;
+    private RectTransform questPointer;
+    private RectTransform questCard;
     private Slider dialogueSpeedSlider;
     private DialogueSystem dialogueSystem;
     private UButton dialogueAutoAccelerationButton;
@@ -51,6 +55,16 @@ public sealed class MenuNavigationController : MonoBehaviour
     private UButton aspect4By3Button;
     private Camera gameplayCamera;
     private Move playerMove;
+    private UButton questBackButton;
+    private UButton questPreviousPageButton;
+    private UButton questNextPageButton;
+    private Text noQuestMessage;
+    private Text questPageNumber;
+    private Text questName;
+    private Text questPrize;
+    private Text questLocation;
+    private Text questDescription;
+    private GameObject showLocationButton;
 
     [Header("메뉴 열기 / 닫기 이동")]
     [Min(0f)] [SerializeField] private float menuSlideDuration = 0.25f;
@@ -81,6 +95,8 @@ public sealed class MenuNavigationController : MonoBehaviour
     // 하위 창에서 Menu로 돌아오게 한 Enter/Space가 같은 프레임의 Menu 입력으로
     // 다시 처리되는 것을 막기 위한 입력 소거 플래그입니다.
     private bool ignoreSubmitUntilReleased;
+    private QuestSelection questSelection;
+    private int questPage;
 
     /// <summary>현재 선택된 대화 속도(1~5)입니다. 대화 시스템에서 필요할 때 읽을 수 있습니다.</summary>
     public int DialogueSpeed => dialogueSpeedValue;
@@ -98,6 +114,8 @@ public sealed class MenuNavigationController : MonoBehaviour
         menuPointer = Find("Menu/MenuPointer")?.GetComponent<RectTransform>();
         savePointer = Find("SaveLoadWindow/SavePointer")?.GetComponent<RectTransform>();
         settingsPointer = Find("SettingsMenu/SettingsPointer")?.GetComponent<RectTransform>();
+        questPointer = Find("QuestWindow/QuestPointer")?.GetComponent<RectTransform>();
+        questCard = Find("QuestWindow/QuestFront")?.GetComponent<RectTransform>();
         dialogueSpeedSlider = Find("SettingsMenu/GeneralSettingsWindow/DialogueSpeedSlider")?.GetComponent<Slider>();
         dialogueAutoAccelerationButton = Find("SettingsMenu/GeneralSettingsWindow/OnOffbutton1")?.GetComponent<UButton>();
         aspect16By9Button = Find("SettingsMenu/GraphicSettingsWindow/Key1")?.GetComponent<UButton>();
@@ -108,6 +126,11 @@ public sealed class MenuNavigationController : MonoBehaviour
         // 이동 컴포넌트를 끄지 않고 이동과 상호작용을 함께 잠급니다.
         GameObject player = GameObject.Find("Player");
         playerMove = player == null ? null : player.GetComponent<Move>();
+
+        // 청소 퀘스트 월드 오브젝트는 메뉴와 무관하지만, 이 Canvas는 항상 씬에 있으므로
+        // 별도 씬 배치 없이도 게임 실행 시 관리자를 한 번 생성할 수 있습니다.
+        if (GetComponent<TrashCleanupQuestController>() == null)
+            gameObject.AddComponent<TrashCleanupQuestController>();
 
         // 메인 메뉴의 이동 경로를 연결합니다.
         AddMenuButton("SaveMenuButton", OpenSave);
@@ -130,6 +153,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         // 저장/불러오기 창의 이전 상태를 따라갈 수 있으므로 여기서는 연결하지 않습니다.
         AddBackButton("QuestWindow/GoBackfromQuests(Esc)");
         AddBackButton("SettingsMenu/GoBacktoInv(Esc)");
+        InitializeQuestNavigation();
         InitializeSettingsNavigation();
 
         InitializeMenuSlide();
@@ -204,7 +228,13 @@ public sealed class MenuNavigationController : MonoBehaviour
         }
 
         if (currentWindow == Window.Menu && menuVisibility < 1f) return;
-        if (currentWindow == Window.None || currentWindow == Window.Relic || currentWindow == Window.Quest) return;
+        if (currentWindow == Window.Quest)
+        {
+            UpdateQuestNavigation();
+            return;
+        }
+
+        if (currentWindow == Window.None || currentWindow == Window.Relic) return;
 
         // 메인 메뉴는 보이는 3×2 배치대로 움직입니다.
         // 저장/불러오기는 세로 목록이므로 위/왼쪽, 아래/오른쪽을 이전/다음으로 사용합니다.
@@ -249,7 +279,13 @@ public sealed class MenuNavigationController : MonoBehaviour
     }
 
     private void OpenRelic() => SetWindow(Window.Relic);
-    private void OpenQuest() => SetWindow(Window.Quest);
+    private void OpenQuest()
+    {
+        SetWindow(Window.Quest);
+        RefreshQuestPage();
+        // 퀘스트가 없으면 안내 문구만 보이므로 포인터를 표시하지 않습니다.
+        if (HasActiveQuest) SelectQuest(QuestSelection.Card);
+    }
     private void OpenSettings()
     {
         SetWindow(Window.Settings);
@@ -499,6 +535,152 @@ public sealed class MenuNavigationController : MonoBehaviour
     {
         // 재컴파일 뒤에는 런타임 목록이 비어 있을 수 있으므로 설정 메뉴 참조도 다시 구성합니다.
         if (settingsLeftButtons.Count == 0) InitializeSettingsNavigation();
+    }
+
+    /// <summary>기존 QuestWindow의 카드·페이지 화살표·뒤로가기 버튼을 키보드 포인터 조작에 연결합니다.</summary>
+    private void InitializeQuestNavigation()
+    {
+        questBackButton = Find("QuestWindow/GoBackfromQuests(Esc)")?.GetComponent<UButton>();
+        questPreviousPageButton = Find("QuestWindow/PageLeft(LeftArrow)")?.GetComponent<UButton>();
+        questNextPageButton = Find("QuestWindow/PageRight(RightArrow)")?.GetComponent<UButton>();
+        noQuestMessage = Find("QuestWindow/NoQuestMessage")?.GetComponent<Text>();
+        questPageNumber = Find("QuestWindow/PageNumber")?.GetComponent<Text>();
+        questName = Find("QuestWindow/QuestName")?.GetComponent<Text>();
+        questPrize = Find("QuestWindow/QuestPrize")?.GetComponent<Text>();
+        questLocation = Find("QuestWindow/QuestLocation")?.GetComponent<Text>();
+        questDescription = Find("QuestWindow/QuestDesc")?.GetComponent<Text>();
+        showLocationButton = Find("QuestWindow/ShowLocation");
+
+        // 위치 표시는 아직 구현하지 않으므로, 오해를 막기 위해 버튼만 감춥니다.
+        SetActive(showLocationButton, false);
+
+        if (questPreviousPageButton != null)
+        {
+            questPreviousPageButton.onClick.AddListener(() =>
+            {
+                SelectQuest(QuestSelection.PreviousPage);
+                ChangeQuestPage(-1);
+            });
+        }
+        if (questNextPageButton != null)
+        {
+            questNextPageButton.onClick.AddListener(() =>
+            {
+                SelectQuest(QuestSelection.NextPage);
+                ChangeQuestPage(1);
+            });
+        }
+
+        RefreshQuestPage();
+    }
+
+    /// <summary>현재 진행 중인 퀘스트 수는 QuestRegistry의 목록을 기준으로 계산합니다.</summary>
+    private int ActiveQuestCount => QuestRegistry.ActiveQuestCount;
+    private bool HasActiveQuest => ActiveQuestCount > 0;
+
+    /// <summary>퀘스트 카드의 좌/우 방향키 또는 하단 화살표 클릭으로 페이지를 순환합니다.</summary>
+    private void ChangeQuestPage(int direction)
+    {
+        int count = ActiveQuestCount;
+        if (count == 0) return;
+        // 음수 방향에서도 0 미만이 되지 않도록 더한 뒤 나머지 연산으로 순환합니다.
+        questPage = (questPage + direction + count) % count;
+        RefreshQuestPage();
+    }
+
+    /// <summary>활성 퀘스트 유무에 맞춰 기존 QuestWindow 텍스트와 카드 표시를 갱신합니다.</summary>
+    private void RefreshQuestPage()
+    {
+        bool hasQuest = HasActiveQuest;
+        // 퀘스트가 없을 때는 안내 문구만 보이도록 모든 상세 정보와 조작 버튼을 숨깁니다.
+        SetActive(noQuestMessage == null ? null : noQuestMessage.gameObject, !hasQuest);
+        SetActive(questCard == null ? null : questCard.gameObject, hasQuest);
+        SetActive(questPointer == null ? null : questPointer.gameObject, hasQuest);
+        SetActive(questPreviousPageButton == null ? null : questPreviousPageButton.gameObject, hasQuest);
+        SetActive(questNextPageButton == null ? null : questNextPageButton.gameObject, hasQuest);
+        SetActive(questBackButton == null ? null : questBackButton.gameObject, hasQuest);
+        SetActive(questPageNumber == null ? null : questPageNumber.gameObject, hasQuest);
+        SetActive(questName == null ? null : questName.gameObject, hasQuest);
+        SetActive(questPrize == null ? null : questPrize.gameObject, hasQuest);
+        SetActive(questLocation == null ? null : questLocation.gameObject, hasQuest);
+        SetActive(questDescription == null ? null : questDescription.gameObject, hasQuest);
+        if (questPageNumber != null) questPageNumber.text = hasQuest ? (questPage + 1) + " / " + ActiveQuestCount : "";
+        if (!hasQuest) return;
+
+        QuestDefinition quest = QuestRegistry.GetActiveQuest(questPage);
+        if (quest == null) return;
+
+        // 위치 찾기 기능은 아직 없지만, QuestRegistry에 적어 둔 목적지 텍스트는 표시합니다.
+        if (questName != null) questName.text = quest.Title;
+        if (questPrize != null) questPrize.text = quest.RewardText;
+        if (questLocation != null) questLocation.text = quest.LocationText;
+        if (questDescription != null)
+        {
+            questDescription.text = quest.Description;
+            if (quest.RequiredCleanupCount > 0)
+                questDescription.text += "\n남은 쓰레기: " + QuestRegistry.GetRemainingCleanupCount(quest.Id);
+        }
+    }
+
+    /// <summary>퀘스트 카드와 세 하단 버튼 중 하나를 선택하고 포인터 크기를 대상에 맞춥니다.</summary>
+    private void SelectQuest(QuestSelection target)
+    {
+        questSelection = target;
+        EventSystem.current?.SetSelectedGameObject(null);
+        RectTransform targetRect = target switch
+        {
+            QuestSelection.Card => questCard,
+            QuestSelection.PreviousPage => questPreviousPageButton == null ? null : questPreviousPageButton.GetComponent<RectTransform>(),
+            QuestSelection.NextPage => questNextPageButton == null ? null : questNextPageButton.GetComponent<RectTransform>(),
+            QuestSelection.Back => questBackButton == null ? null : questBackButton.GetComponent<RectTransform>(),
+            _ => null
+        };
+        if (targetRect == null || questPointer == null) return;
+
+        // 카드와 아이콘 버튼은 대상과 같은 크기로 포인터를 표시합니다.
+        MovePointerToTarget(questPointer, targetRect, Vector2.zero);
+    }
+
+    /// <summary>퀘스트 카드에서는 좌/우로 페이지를 넘기고, 하단 버튼에서는 인접한 버튼 또는 카드로 이동합니다.</summary>
+    private void UpdateQuestNavigation()
+    {
+        if (Keyboard.current == null) return;
+        // 퀘스트가 없을 때는 안내문만 표시합니다. Esc는 Update의 공통 뒤로가기 처리에서 동작합니다.
+        if (!HasActiveQuest) return;
+        bool left = Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame;
+        bool right = Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame;
+        bool up = Keyboard.current.upArrowKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame;
+        bool down = Keyboard.current.downArrowKey.wasPressedThisFrame || Keyboard.current.sKey.wasPressedThisFrame;
+
+        if (questSelection == QuestSelection.Card)
+        {
+            // 카드에 포인터가 있을 때는 좌우 키를 페이지 넘김으로 사용합니다.
+            if (left) ChangeQuestPage(-1);
+            else if (right) ChangeQuestPage(1);
+            else if (down) SelectQuest(QuestSelection.PreviousPage);
+            return;
+        }
+
+        // 하단 버튼에서 위를 누르면 퀘스트 카드로, 퀘스트가 없으면 뒤로가기로 되돌립니다.
+        if (up) { SelectQuest(HasActiveQuest ? QuestSelection.Card : QuestSelection.Back); return; }
+        if (questSelection == QuestSelection.Back)
+        {
+            if (right) SelectQuest(QuestSelection.PreviousPage);
+            else if (GameplayInput.ConfirmPressed) GoBack();
+            return;
+        }
+        if (questSelection == QuestSelection.PreviousPage)
+        {
+            if (left) SelectQuest(QuestSelection.Back);
+            else if (right) SelectQuest(QuestSelection.NextPage);
+            else if (GameplayInput.ConfirmPressed) ChangeQuestPage(-1);
+            return;
+        }
+        if (questSelection == QuestSelection.NextPage)
+        {
+            if (left) SelectQuest(QuestSelection.PreviousPage);
+            else if (GameplayInput.ConfirmPressed) ChangeQuestPage(1);
+        }
     }
 
     private void InitializeSettingsNavigation()
