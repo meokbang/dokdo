@@ -18,6 +18,7 @@ public class RatPuzzleManager : MonoBehaviour
     readonly List<RockState> rocks = new List<RockState>();
     readonly List<RatState> rats = new List<RatState>();
     readonly List<SpriteRenderer> ground = new List<SpriteRenderer>();
+    readonly List<UnityEngine.Tilemaps.Tilemap> groundTilemaps = new List<UnityEngine.Tilemaps.Tilemap>();
     float nextDetectionTime;
     bool initialized;
 
@@ -28,10 +29,28 @@ public class RatPuzzleManager : MonoBehaviour
         return null;
     }
 
-    void Start() { CaptureInitialState(); }
+    // 쥐만 다른 씬으로 복사해도 같은 씬의 퍼즐 관리자를 연결합니다.
+    public static RatPuzzleManager GetOrCreateFor(GameObject target)
+    {
+        var manager = FindFor(target);
+        if (manager != null) return manager;
+        var owner = new GameObject("RatPuzzle");
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(owner, target.scene);
+        manager = owner.AddComponent<RatPuzzleManager>();
+        foreach (var item in FindObjectsByType<Move>(FindObjectsSortMode.None))
+            if (item.gameObject.scene == target.scene)
+            {
+                manager.player = item;
+                manager.playerRespawnPosition = item.transform.position;
+                break;
+            }
+        manager.CaptureInitialState();
+        return manager;
+    }
+    void Start() { if (!initialized) CaptureInitialState(); }
     public void CaptureInitialState()
     {
-        rocks.Clear(); rats.Clear(); ground.Clear();
+        rocks.Clear(); rats.Clear(); ground.Clear(); groundTilemaps.Clear();
         if (player == null)
             foreach (var item in FindObjectsByType<Move>(FindObjectsSortMode.None))
                 if (item.gameObject.scene == gameObject.scene) { player = item; break; }
@@ -48,6 +67,8 @@ public class RatPuzzleManager : MonoBehaviour
             if (sprite.gameObject.scene == gameObject.scene && sprite.sprite != null &&
                 sprite.sprite.name.StartsWith("TX Tileset Grass_"))
                 ground.Add(sprite);
+        foreach (var tilemap in FindObjectsByType<UnityEngine.Tilemaps.Tilemap>(FindObjectsSortMode.None))
+            if (tilemap.gameObject.scene == gameObject.scene) groundTilemaps.Add(tilemap);
         initialized = true;
     }
 
@@ -61,6 +82,15 @@ public class RatPuzzleManager : MonoBehaviour
             Bounds bounds = tile.bounds;
             if (bounds.Contains(new Vector3(position.x, position.y, bounds.center.z))) { onGrass = true; break; }
         }
+        if (!onGrass)
+            foreach (var tilemap in groundTilemaps)
+            {
+                if (tilemap == null || !tilemap.gameObject.activeInHierarchy) continue;
+                var cell = tilemap.WorldToCell(new Vector3(position.x, position.y, tilemap.transform.position.z));
+                var sprite = tilemap.GetSprite(cell);
+                if (sprite != null && sprite.name.StartsWith("TX Tileset Grass_"))
+                { onGrass = true; break; }
+            }
         if (!onGrass) return false;
         foreach (var state in rats)
             if (state.rat != null && state.rat != rat && state.rat.IsAlive && state.rat.IsBusy &&

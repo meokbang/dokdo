@@ -36,7 +36,7 @@ public class RatController : MonoBehaviour
         ReservedPosition = transform.position;
         RefreshAppearance();
     }
-    void Start() { if (manager == null) manager = RatPuzzleManager.FindFor(gameObject); }
+    void Start() { if (manager == null) manager = RatPuzzleManager.GetOrCreateFor(gameObject); }
     void OnValidate() { RefreshAppearance(); }
 
     public void SetFacing(Vector2 direction)
@@ -88,7 +88,7 @@ public class RatController : MonoBehaviour
     public void FleeFromPush(Vector2 pushDirection)
     {
         if (!IsAlive || IsBusy) return;
-        if (manager == null) manager = RatPuzzleManager.FindFor(gameObject);
+        if (manager == null) manager = RatPuzzleManager.GetOrCreateFor(gameObject);
         if (manager == null) return;
         Vector2 forward = pushDirection.normalized;
         Vector2 right = new Vector2(forward.y, -forward.x);
@@ -192,7 +192,7 @@ public class RatController : MonoBehaviour
     public void Interact(Move player)
     {
         if (!IsAlive || IsBusy || player == null) return;
-        if (manager == null) manager = RatPuzzleManager.FindFor(gameObject);
+        if (manager == null) manager = RatPuzzleManager.GetOrCreateFor(gameObject);
         if (manager == null) return;
         IsBusy = true;
         interactionLockOwned = true;

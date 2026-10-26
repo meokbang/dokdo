@@ -59,6 +59,7 @@ public sealed class OpeningSequence : MonoBehaviour
     {
         if (dialoguePrefab == null || !Application.CanStreamedLevelBeLoaded(schoolScene) || !Application.CanStreamedLevelBeLoaded(mainScene))
         { Debug.LogError("시작 연출의 대화창 또는 빌드 씬 연결을 확인해주세요."); yield break; }
+        GameSessionManager.Instance?.BeginNewGameSession();
         IsRunning = true;
         PlayTimeManager.Instance?.SetPaused("OpeningSequence", true);
         BuildOverlay();
@@ -84,7 +85,12 @@ public sealed class OpeningSequence : MonoBehaviour
         yield return null;
         dialogue = EnsureDialogue();
         yield return Fade(1, 0);
-        yield return Speak(dialogue, islandLines);
+        var session = GameSessionManager.Instance;
+        if (session == null || session.ShouldPlayMainGameIntroduction)
+        {
+            yield return Speak(dialogue, islandLines);
+            session?.CompleteMainGameIntroduction();
+        }
         DialogueHistoryView.ClearConversation();
         IsRunning = false;
         PlayTimeManager.Instance?.SetPaused("OpeningSequence", false);

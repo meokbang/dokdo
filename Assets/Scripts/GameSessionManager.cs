@@ -8,6 +8,24 @@ public class GameSessionManager : MonoBehaviour
 
     // 로딩 중 중복 입력을 막는 데 사용합니다.
     public bool IsLoading { get; private set; }
+    // 저장 파일을 불러온 세션에서는 섬의 시작 대사를 재생하지 않습니다.
+    public bool IsLoadedFromSave { get; private set; }
+    public bool MainGameIntroductionPlayed { get; private set; }
+    public bool ShouldPlayMainGameIntroduction => !IsLoadedFromSave && !MainGameIntroductionPlayed;
+
+    public void BeginNewGameSession()
+    {
+        IsLoadedFromSave = false;
+        MainGameIntroductionPlayed = false;
+    }
+
+    public void CompleteMainGameIntroduction() => MainGameIntroductionPlayed = true;
+
+    private void MarkLoadedSession()
+    {
+        IsLoadedFromSave = true;
+        MainGameIntroductionPlayed = true;
+    }
 
     // 실제 플레이 씬 경로입니다.
     private const string GameplayScenePath = "Assets/Scenes/a.unity";
@@ -147,6 +165,7 @@ public class GameSessionManager : MonoBehaviour
             yield break;
         }
 
+        MarkLoadedSession();
         yield return operation;
 
         // 위치·시간 복원은 OnSceneLoaded에서 이어서 진행합니다.
@@ -209,6 +228,7 @@ public class GameSessionManager : MonoBehaviour
             // 저장 당시 누적 시간을 복원합니다.
             timeManager.RestoreTime(data.playTimeSeconds);
             PlayerIdentity.SetName(data.playerName);
+            MarkLoadedSession();
         }
         else
         {
