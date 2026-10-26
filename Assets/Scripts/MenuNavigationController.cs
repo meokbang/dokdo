@@ -18,7 +18,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     // SaveLoadWindow는 공유하지만, 저장과 불러오기 중 어떤 경로인지 기록합니다.
     private enum SaveLoadMode { Save, Load }
     // 설정 화면 안에서 포인터가 머무는 열입니다.
-    private enum SettingsStage { Left, Middle, Right }
+    private enum SettingsStage { Left, Middle, Right, Back }
     // 퀘스트 창에서 포인터가 가리키는 카드 또는 하단 조작 버튼입니다.
     private enum QuestSelection { Card, PreviousPage, NextPage, Back }
 
@@ -49,6 +49,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private Slider dialogueSpeedSlider;
     private DialogueSystem dialogueSystem;
     private UButton dialogueAutoAccelerationButton;
+    private UButton settingsBackButton;
     private UButton aspect16By9Button;
     private UButton aspect4By3Button;
     private Camera gameplayCamera;
@@ -111,6 +112,12 @@ public sealed class MenuNavigationController : MonoBehaviour
         dialogueSystem = FindFirstObjectByType<DialogueSystem>(FindObjectsInactive.Include);
         gameplayCamera = Camera.main;
 
+        // 기존 포인터 Image만 테두리 스프라이트로 교체하므로 메뉴 버튼 초기화에 영향을 주지 않습니다.
+        MenuPointerVisual.Apply(menuPointer);
+        MenuPointerVisual.Apply(savePointer);
+        MenuPointerVisual.Apply(settingsPointer);
+        MenuPointerVisual.Apply(questPointer);
+
         // 이동 컴포넌트를 끄지 않고 이동과 상호작용을 함께 잠급니다.
         GameObject player = GameObject.Find("Player");
         playerMove = player == null ? null : player.GetComponent<Move>();
@@ -140,6 +147,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         // 범용 GoBack에 연결하면 창 표시 상태와 currentWindow 상태가 어긋났을 때
         // 저장/불러오기 창의 이전 상태를 따라갈 수 있으므로 여기서는 연결하지 않습니다.
         AddBackButton("QuestWindow/GoBackfromQuests(Esc)");
+        settingsBackButton = Find("SettingsMenu/GoBacktoInv(Esc)")?.GetComponent<UButton>();
         AddBackButton("SettingsMenu/GoBacktoInv(Esc)");
         InitializeQuestNavigation();
         InitializeSettingsNavigation();
@@ -260,8 +268,8 @@ public sealed class MenuNavigationController : MonoBehaviour
     {
         SetWindow(Window.Quest);
         RefreshQuestPage();
-        // 퀘스트가 없으면 안내 문구만 보이므로 포인터를 표시하지 않습니다.
-        if (HasActiveQuest) SelectQuest(QuestSelection.Card);
+        // 퀘스트가 없으면 하단의 뒤로가기 버튼부터 선택합니다.
+        SelectQuest(HasActiveQuest ? QuestSelection.Card : QuestSelection.Back);
     }
     private void OpenSettings()
     {
@@ -480,19 +488,19 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void RefreshQuestPage()
     {
         bool hasQuest = HasActiveQuest;
-        // 퀘스트가 없을 때는 안내 문구만 보이도록 모든 상세 정보와 조작 버튼을 숨깁니다.
+        // 퀘스트가 없을 때는 안내 문구와 하단 조작부만 보이고, 상세 정보는 숨깁니다.
         SetActive(noQuestMessage == null ? null : noQuestMessage.gameObject, !hasQuest);
         SetActive(questCard == null ? null : questCard.gameObject, hasQuest);
-        SetActive(questPointer == null ? null : questPointer.gameObject, hasQuest);
-        SetActive(questPreviousPageButton == null ? null : questPreviousPageButton.gameObject, hasQuest);
-        SetActive(questNextPageButton == null ? null : questNextPageButton.gameObject, hasQuest);
-        SetActive(questBackButton == null ? null : questBackButton.gameObject, hasQuest);
-        SetActive(questPageNumber == null ? null : questPageNumber.gameObject, hasQuest);
+        SetActive(questPointer == null ? null : questPointer.gameObject, currentWindow == Window.Quest);
+        SetActive(questPreviousPageButton == null ? null : questPreviousPageButton.gameObject, true);
+        SetActive(questNextPageButton == null ? null : questNextPageButton.gameObject, true);
+        SetActive(questBackButton == null ? null : questBackButton.gameObject, true);
+        SetActive(questPageNumber == null ? null : questPageNumber.gameObject, true);
         SetActive(questName == null ? null : questName.gameObject, hasQuest);
         SetActive(questPrize == null ? null : questPrize.gameObject, hasQuest);
         SetActive(questLocation == null ? null : questLocation.gameObject, hasQuest);
         SetActive(questDescription == null ? null : questDescription.gameObject, hasQuest);
-        if (questPageNumber != null) questPageNumber.text = hasQuest ? (questPage + 1) + " / " + ActiveQuestCount : "";
+        if (questPageNumber != null) questPageNumber.text = hasQuest ? (questPage + 1) + " / " + ActiveQuestCount : "0 / 0";
         if (!hasQuest) return;
 
         QuestDefinition quest = QuestRegistry.GetActiveQuest(questPage);
@@ -533,8 +541,6 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void UpdateQuestNavigation()
     {
         if (Keyboard.current == null) return;
-        // 퀘스트가 없을 때는 안내문만 표시합니다. Esc는 Update의 공통 뒤로가기 처리에서 동작합니다.
-        if (!HasActiveQuest) return;
         bool left = Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame;
         bool right = Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame;
         bool up = Keyboard.current.upArrowKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame;
@@ -881,9 +887,26 @@ public sealed class MenuNavigationController : MonoBehaviour
 
         if (settingsStage == SettingsStage.Left)
         {
-            if (moveUp) SelectSettingsCategory((settingsLeftIndex - 1 + settingsLeftButtons.Count) % settingsLeftButtons.Count);
-            else if (moveDown) SelectSettingsCategory((settingsLeftIndex + 1) % settingsLeftButtons.Count);
+            if (moveUp)
+            {
+                if (settingsLeftIndex == 0) SelectSettingsBackButton();
+                else SelectSettingsCategory(settingsLeftIndex - 1);
+            }
+            else if (moveDown)
+            {
+                if (settingsLeftIndex == settingsLeftButtons.Count - 1) SelectSettingsBackButton();
+                else SelectSettingsCategory(settingsLeftIndex + 1);
+            }
             else if (confirm) EnterSettingsMiddle();
+            return;
+        }
+
+        // 왼쪽 카테고리 목록의 끝에서 이동한 뒤로가기 버튼은 확인 키로 Menu로 돌아갑니다.
+        if (settingsStage == SettingsStage.Back)
+        {
+            if (moveUp) SelectSettingsCategory(settingsLeftButtons.Count - 1);
+            else if (moveDown) SelectSettingsCategory(0);
+            else if (confirm) GoBack();
             return;
         }
 
@@ -1033,6 +1056,14 @@ public sealed class MenuNavigationController : MonoBehaviour
         settingsStage = SettingsStage.Left;
         ShowSettingsPanels();
         MoveSettingsPointerTo(settingsLeftButtons[settingsLeftIndex]);
+    }
+
+    /// <summary>설정 왼쪽 목록의 위·아래 끝에서 선택할 수 있는 뒤로가기 버튼으로 포인터를 옮깁니다.</summary>
+    private void SelectSettingsBackButton()
+    {
+        if (settingsBackButton == null) return;
+        settingsStage = SettingsStage.Back;
+        MoveSettingsPointerTo(settingsBackButton);
     }
 
     /// <summary>선택된 카테고리의 패널만 표시합니다. 패널이 없는 카테고리는 모두 숨깁니다.</summary>

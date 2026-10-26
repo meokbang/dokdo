@@ -103,6 +103,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         inventoryWindow = Find("RelicInventoryWindow");
         detailWindow = Find("RelicInventoryWindowDetail");
         pointer = Find("RelicInventoryWindow/InvPointer")?.GetComponent<RectTransform>();
+        MenuPointerVisual.Apply(pointer);
         pageNumber = Find("RelicInventoryWindow/PageNumber")?.GetComponent<Text>();
         detailName = Find("RelicInventoryWindowDetail/ItemName")?.GetComponent<Text>();
         detailDescription = Find("RelicInventoryWindowDetail/ItemDesc")?.GetComponent<Text>();
