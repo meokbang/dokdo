@@ -163,7 +163,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void Update()
     {
         UpdateMenuSlide();
-        if (OpeningSequence.IsRunning) return;
+        if (OpeningSequence.IsRunning || ChiefDialogue.IsTransitioning) return;
         if (NotebookController.IsBlocking || DialogueHistoryView.IsBlocking) return;
         // 불러오는 동안 Esc나 방향키로 메뉴를 조작하지 못하게 합니다.
         if (GameSessionManager.Instance != null &&
@@ -1296,6 +1296,8 @@ private void SaveCurrentGame(int slot)
     {
         scenePath = playerScene.path,
         playerName = PlayerIdentity.Name,
+        hasCarpentryGloves = PlayerTools.HasCarpentryGloves,
+        chiefDialogueStage = (int)ChiefDialogue.Progress,
         playerPosition = playerMove.transform.position,
         playTimeSeconds = timeManager.PlayTimeSeconds
     };

@@ -17,6 +17,8 @@ public class GameSessionManager : MonoBehaviour
     {
         IsLoadedFromSave = false;
         MainGameIntroductionPlayed = false;
+        PlayerTools.Restore(false);
+        ChiefDialogue.RestoreProgress(0);
     }
 
     public void CompleteMainGameIntroduction() => MainGameIntroductionPlayed = true;
@@ -228,6 +230,8 @@ public class GameSessionManager : MonoBehaviour
             // 저장 당시 누적 시간을 복원합니다.
             timeManager.RestoreTime(data.playTimeSeconds);
             PlayerIdentity.SetName(data.playerName);
+            PlayerTools.Restore(data.hasCarpentryGloves);
+            ChiefDialogue.RestoreProgress(data.chiefDialogueStage);
             MarkLoadedSession();
         }
         else

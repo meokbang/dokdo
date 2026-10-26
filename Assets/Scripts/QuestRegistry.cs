@@ -53,6 +53,7 @@ public static class QuestRegistry
     // 퀘스트 데이터 목록입니다. 앞으로 새 퀘스트를 추가할 때 이 목록에 QuestDefinition 한 줄만 추가합니다.
     private static readonly List<QuestDefinition> QuestDefinitions = new()
     {
+        new QuestDefinition("chief_cleanup", "청소 도와주기", "", "위치: 전차바위", "마을 사람들을 도와 전차바위 주변 길을 청소하자"),
         new QuestDefinition(
             id: "rocky_cleanup",
             title: "Rocky의 청소 부탁",
@@ -69,6 +70,8 @@ public static class QuestRegistry
     private static readonly Dictionary<string, int> CleanupCounts = new();
 
     /// <summary>다른 시스템이 목록을 수정하지 못하도록 읽기 전용 퀘스트 목록만 공개합니다.</summary>
+    public static void ResetQuest(string id) { States.Remove(id); CleanupCounts.Remove(id); }
+
     public static IReadOnlyList<QuestDefinition> Definitions => QuestDefinitions;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

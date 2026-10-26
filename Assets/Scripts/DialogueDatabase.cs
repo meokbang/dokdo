@@ -37,6 +37,9 @@ public class DialogueDatabase : ScriptableObject
         public QuestState requiredQuestState = QuestState.NotStarted;
         [Min(-1)] [Tooltip("남은 청소 대상 수가 이 값일 때만 표시합니다. -1이면 수를 검사하지 않습니다.")]
         public int requiredCleanupRemaining = -1;
+        public bool narration;
+        [Tooltip("이 항목의 대사가 끝나면 자동으로 이어질 Dialogue Id입니다.")]
+        public string nextDialogueIdOnFinish;
         public string speakerName;
         [TextArea(2, 6)] public string[] lines;
         public ChoicePoint[] choicePoints = new ChoicePoint[0];

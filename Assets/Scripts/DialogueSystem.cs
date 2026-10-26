@@ -22,6 +22,8 @@ public class DialogueSystem : MonoBehaviour
     DialogueDatabase.Choice[] activeChoices;
     string interactionObjectName;
     GameObject interactionTarget;
+    DialogueDatabase activeDatabase;
+    public string LastCompletedDialogueId { get; private set; }
     [Header("선택한 대사를 말하는 이름")]
     [SerializeField] string playerSpeakerName = "플레이어";
     // 선택한 문장을 먼저 보여 준 뒤, 다음 확인 입력에서 실제 분기/진행도 변경을 적용합니다.
@@ -54,6 +56,7 @@ public class DialogueSystem : MonoBehaviour
     DialogueDatabase.Entry current;
     Move player;
     int lineIndex;
+    bool showingGlovesTutorial;
     int openedFrame;
     int lastAdvancedFrame = -1;
     Vector2 arrowBasePosition;
@@ -91,13 +94,15 @@ public class DialogueSystem : MonoBehaviour
         if (panel != null) panel.SetActive(false);
     }
 
-    public bool TryStart(GameObject target, Move speakerPlayer)
+    public bool TryStart(GameObject target, Move speakerPlayer, DialogueDatabase overrideDatabase = null, string entryId = null)
     {
         if (IsOpen || target == null || speakerPlayer == null) return false;
 
         // 모든 실제 대사는 DialogueDatabase 에셋에서 선택합니다.
         // 퀘스트 상태 조건도 DialogueDatabase.Entry의 Required Quest Id에서 함께 판정합니다.
-        DialogueDatabase.Entry entry = database == null ? null : database.Find(target.name, progress);
+        activeDatabase = overrideDatabase != null ? overrideDatabase : database;
+        DialogueDatabase.Entry entry = activeDatabase == null ? null :
+            string.IsNullOrWhiteSpace(entryId) ? activeDatabase.Find(target.name, progress) : activeDatabase.FindById(entryId);
         if (entry == null || entry.lines == null || entry.lines.Length == 0) return false;
         if (panel == null || speakerText == null || bodyText == null)
         {
@@ -156,7 +161,7 @@ public class DialogueSystem : MonoBehaviour
     {
         activeChoices = null;
         if (choiceView != null) choiceView.Hide();
-        SetSpeaker(string.IsNullOrEmpty(current.speakerName) ? interactionObjectName : current.speakerName);
+        SetSpeaker(current.narration ? "" : string.IsNullOrEmpty(current.speakerName) ? interactionObjectName : current.speakerName);
         bodyText.text = PlayerIdentity.ResolveText(current.lines[lineIndex]);
         historyEntry = DialogueHistoryView.Begin(speakerText.text, eventPlayerLine);
         bodyText.pageToDisplay = 1;
@@ -250,7 +255,35 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>현재 엔트리의 다음 줄로 이동하고, 마지막 줄이면 완료 보상과 함께 대화를 닫습니다.</summary>
     void NextLine()
     {
+        // 획득 나레이션을 읽고 다음으로 넘겼을 때만 보상과 안내를 적용합니다.
+        if (!showingGlovesTutorial && string.IsNullOrWhiteSpace(speakerText.text) &&
+            (current.lines[lineIndex] ?? "").Trim() == "목공장갑을 획득했다!")
+        {
+            PlayerTools.AcquireCarpentryGloves();
+            showingGlovesTutorial = true;
+            var keys = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < 3; i++)
+                if (GameplayInput.GetBinding(GameplayInput.ConfigurableAction.Confirm, i).HasValue)
+                    keys.Add(GameplayInput.GetBindingLabel(GameplayInput.ConfigurableAction.Confirm, i));
+            string keyLabel = keys.Count > 0 ? string.Join(" / ", keys) : "상호작용 키(설정에서 지정)";
+            SetSpeaker("");
+            bodyText.text = "이제 " + keyLabel + "를 눌러서 돌을 밀 수 있다!";
+            historyEntry = DialogueHistoryView.Begin("", false);
+            BeginPage();
+            return;
+        }
+        showingGlovesTutorial = false;
         lineIndex++;
+        if (lineIndex >= current.lines.Length && !string.IsNullOrWhiteSpace(current.nextDialogueIdOnFinish))
+        {
+            var source = activeDatabase != null ? activeDatabase : database;
+            var next = source != null ? source.FindById(current.nextDialogueIdOnFinish) : null;
+            if (next != null && next.lines != null && next.lines.Length > 0)
+            {
+                ApplyEntryProgress(); ApplyCompletionReward(); ApplyEntryQuestChanges();
+                current = next; lineIndex = 0; openedFrame = Time.frameCount; ShowLine(); return;
+            }
+        }
         if (lineIndex >= current.lines.Length) Close(true);
         else ShowLine();
     }
@@ -308,7 +341,7 @@ public class DialogueSystem : MonoBehaviour
         DialogueDatabase.Entry next = null;
         if (!string.IsNullOrWhiteSpace(choice.nextDialogueId))
         {
-            next = database.FindById(choice.nextDialogueId);
+            next = (activeDatabase != null ? activeDatabase : database).FindById(choice.nextDialogueId);
             if (next == null || next.lines == null || next.lines.Length == 0)
             {
                 Debug.LogWarning("선택지의 다음 대화 ID 또는 대사를 확인하세요: " + choice.nextDialogueId, database);
@@ -359,6 +392,7 @@ public class DialogueSystem : MonoBehaviour
         var callback = completed && IsOpen ? completionCallback : null;
         completionCallback = null;
         GameObject completedTarget = completed && IsOpen ? interactionTarget : null;
+        LastCompletedDialogueId = completed && IsOpen && current != null ? current.dialogueId : null;
         if (completed && IsOpen)
         {
             ApplyEntryProgress();
@@ -366,6 +400,7 @@ public class DialogueSystem : MonoBehaviour
             // 보상과 별도로, DialogueDatabase에 지정된 퀘스트 ID의 수락/완료를 적용합니다.
             ApplyEntryQuestChanges();
         }
+        showingGlovesTutorial = false;
         activeChoices = null;
         pendingChoice = null;
         pendingNext = null;

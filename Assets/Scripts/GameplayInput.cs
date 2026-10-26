@@ -108,6 +108,24 @@ public static class GameplayInput
     }
 
     // 방향키는 한 번 누를 때 한 항목 이동. 숫자키는 1~9번 즉시 선택.
+    public static bool ChoiceNavigationHeld
+    {
+        get
+        {
+            bool held = false;
+#if ENABLE_INPUT_SYSTEM
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null)
+                held = keyboard.upArrowKey.isPressed || keyboard.downArrowKey.isPressed ||
+                    keyboard.leftArrowKey.isPressed || keyboard.rightArrowKey.isPressed;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            held |= Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow) ||
+                Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.RightArrow);
+#endif
+            return held;
+        }
+    }
     public static int ChoiceNavigation
     {
         get

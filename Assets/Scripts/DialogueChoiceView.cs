@@ -20,6 +20,8 @@ public class DialogueChoiceView : MonoBehaviour
     readonly List<TextMeshProUGUI> labels = new List<TextMeshProUGUI>();
     Action<int> onChoose;
     int count, selected, shownFrame;
+    bool navigationAwaitingRelease;
+    int lastNavigationFrame = -1;
     Vector2 lastPointer;
     Camera eventCamera;
     public bool IsVisible => root != null && root.gameObject.activeSelf;
@@ -42,6 +44,7 @@ public class DialogueChoiceView : MonoBehaviour
         onChoose = choose;
         selected = 0;
         shownFrame = Time.frameCount;
+        navigationAwaitingRelease = GameplayInput.ChoiceNavigationHeld;
         lastPointer = GameplayInput.PointerPosition;
         var canvas = panel.GetComponentInParent<Canvas>();
         eventCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
@@ -118,8 +121,15 @@ public class DialogueChoiceView : MonoBehaviour
             if (RectTransformUtility.RectangleContainsScreenPoint(backgrounds[i].rectTransform, pointer, eventCamera)) { hovered = i; break; }
         if (allowClick && pointer != lastPointer && hovered >= 0) { selected = hovered; Refresh(); }
         lastPointer = pointer;
+        if (!GameplayInput.ChoiceNavigationHeld) navigationAwaitingRelease = false;
         int step = GameplayInput.ChoiceNavigation;
-        if (step != 0) { selected = (selected + step + count) % count; Refresh(); }
+        if (step != 0 && !navigationAwaitingRelease && lastNavigationFrame != Time.frameCount)
+        {
+            navigationAwaitingRelease = true;
+            lastNavigationFrame = Time.frameCount;
+            selected = Mathf.Clamp(selected + step, 0, count - 1);
+            Refresh();
+        }
         int number = GameplayInput.ChoiceNumberPressed;
         if (number >= 0 && number < count) { selected = number; Refresh(); onChoose?.Invoke(selected); return; }
         if (allowClick && GameplayInput.ClickPressed && hovered >= 0)

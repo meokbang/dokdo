@@ -149,10 +149,14 @@ public class PlayerInteraction : MonoBehaviour
         GameObject target = FindBestTarget(pushDirection);
         if (target == null) { lastInteractionStatus = "앞쪽에 대상이 없습니다. 방향과 거리를 확인하세요."; return; }
         lastInteractionStatus = "대상: " + target.name;
+        var chief = target.GetComponent<ChiefDialogue>();
+        if (chief != null) { chief.TryTalk(movement); return; }
         var rat = target.GetComponent<RatController>();
         if (rat != null) { rat.Interact(movement); return; }
         if (target.CompareTag(PushableRockTag))
         {
+            if (!PlayerTools.HasCarpentryGloves)
+            { lastInteractionStatus = "목공장갑이 필요합니다."; return; }
             var rock = target.GetComponent<PushableRock>();
             if (rock != null && rock.TryPush(pushDirection))
             {

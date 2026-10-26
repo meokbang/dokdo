@@ -1,0 +1,421 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 928f2586fb207c94f985c75c3dc2b069, type: 3}
+  m_Name: ChiefDialogueDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueDatabase
+  entries:
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_first
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uB10C \uB204\uAD6C\uB2C8?"
+    choicePoints:
+    - afterLine: 1
+      choices:
+      - text: "\uC804 \uBBF8\uB798\uC5D0\uC11C \uC654\uC5B4\uC694"
+        nextDialogueId: chief_reply_future
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uC804 \uD3C9\uBC94\uD55C \uD559\uC0DD\uC77C \uBFD0\uC774\uC5D0\uC694."
+        nextDialogueId: chief_reply_student
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uC81C\uAC00 \uC65C \uC54C\uB824\uC918\uC57C \uD558\uC8E0?!"
+        nextDialogueId: chief_reply_rude
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_reply_future
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uBA38\uB9AC\uAC00 \uC544\uD504\uB2C8? \uBCD1\uC6D0\uC5D0 \uAC00\uC57C\uACA0\uAD6C\uB098"
+    - "\uB10C \uC5B4\uB5BB\uAC8C \uC5EC\uAE30\uC5D0 \uC654\uB2C8? \uC124\uB9C8 \uB2E4\uB978
+      \uB098\uB77C\uC758 \uC5B4\uBD80\uB2C8?"
+    choicePoints:
+    - afterLine: 2
+      choices:
+      - text: "\uC804 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uAC00 \uC544\uB2C8\uC5D0\uC694."
+        nextDialogueId: chief_not_fisher
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uB098\uB294 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uB2E4."
+        nextDialogueId: chief_fisher
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_reply_student
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uADF8\uB807\uAD6C\uB098"
+    - "\uB10C \uC5B4\uB5BB\uAC8C \uC5EC\uAE30\uC5D0 \uC654\uB2C8? \uC124\uB9C8 \uB2E4\uB978
+      \uB098\uB77C\uC758 \uC5B4\uBD80\uB2C8?"
+    choicePoints:
+    - afterLine: 2
+      choices:
+      - text: "\uC804 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uAC00 \uC544\uB2C8\uC5D0\uC694."
+        nextDialogueId: chief_not_fisher
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uB098\uB294 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uB2E4."
+        nextDialogueId: chief_fisher
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_reply_rude
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uC815\uB9D0 \uC2F8\uAC00\uC9C0\uAC00 \uC5C6\uB294 \uCE5C\uAD6C\uAD6C\uB098"
+    - "\uB10C \uC5B4\uB5BB\uAC8C \uC5EC\uAE30\uC5D0 \uC654\uB2C8? \uC124\uB9C8 \uB2E4\uB978
+      \uB098\uB77C\uC758 \uC5B4\uBD80\uB2C8?"
+    choicePoints:
+    - afterLine: 2
+      choices:
+      - text: "\uC804 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uAC00 \uC544\uB2C8\uC5D0\uC694."
+        nextDialogueId: chief_not_fisher
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uB098\uB294 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uB2E4."
+        nextDialogueId: chief_fisher
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_not_fisher
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uADF8\uB807\uAC8C \uB9D0\uD574\uB3C4 \uBC30\uAC00 \uC5C6\uB294 \uAC78\uB85C
+      \uBD10\uC120 \uB098\uC05C \uC5B4\uBD80\uC758 \uBC30\uB97C \uAC19\uC774 \uD0C0\uACE0
+      \uC628 \uAC78\uB85C\uBC16\uC5D0 \uC0DD\uAC01\uC744 \uBABB \uD558\uACA0\uAD6C\uB098"
+    - "\uB9CC\uC57D \uB124\uAC00 \uC6B0\uC0B0\uB3C4\uB97C \uB098\uAC00\uACE0 \uC2F6\uB2E4\uBA74
+      \uC6B0\uB9B4 \uB3C4\uC640\uB77C"
+    - "\uCD5C\uADFC \uB4E4\uC5B4 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uB4E4\uC774
+      \uC6B0\uC0B0\uB3C4\uC5D0\uC11C \uB0A8\uD68D\uD574 \uAC00\uACE0 \uC788\uB294\uB370
+      \uADF8 \uC5B4\uBD80\uB4E4\uC774 \uC4F0\uB808\uAE30\uB97C \uBC84\uB9AC\uACE0
+      \uAC14\uB354\uAD6C\uB098"
+    - "\uC6B0\uB9B4 \uB3C4\uC640\uC11C \uC804\uCC28\uBC14\uC704 \uC8FC\uC704\uB97C
+      \uAC19\uC774 \uCE58\uC6CC\uC900\uB2E4\uBA74 \uB3C4\uC6C0\uC744 \uC904 \uC218
+      \uC788\uB2E8\uB2E4"
+    choicePoints:
+    - afterLine: 4
+      choices:
+      - text: "\uB124"
+        nextDialogueId: chief_accept
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uC2EB\uC5B4\uC694"
+        nextDialogueId: chief_reject
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_fisher
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uB098\uC774\uB3C4 \uC5B4\uB9B0\uB370 \uB098\uBE60 \uBCF4\uC774\uC9C0\uB294
+      \uC54A\uB294\uAD6C\uB098"
+    - "\uB9CC\uC57D \uB124\uAC00 \uC6B0\uC0B0\uB3C4\uB97C \uB098\uAC00\uACE0 \uC2F6\uB2E4\uBA74
+      \uC6B0\uB9B4 \uB3C4\uC640\uB77C"
+    - "\uCD5C\uADFC \uB4E4\uC5B4 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uB4E4\uC774
+      \uC6B0\uC0B0\uB3C4\uC5D0\uC11C \uB0A8\uD68D\uD574 \uAC00\uACE0 \uC788\uB294\uB370
+      \uADF8 \uC5B4\uBD80\uB4E4\uC774 \uC4F0\uB808\uAE30\uB97C \uBC84\uB9AC\uACE0
+      \uAC14\uB354\uAD6C\uB098"
+    - "\uC6B0\uB9B4 \uB3C4\uC640\uC11C \uC804\uCC28\uBC14\uC704 \uC8FC\uC704\uB97C
+      \uAC19\uC774 \uCE58\uC6CC\uC900\uB2E4\uBA74 \uB3C4\uC6C0\uC744 \uC904 \uC218
+      \uC788\uB2E8\uB2E4"
+    choicePoints:
+    - afterLine: 4
+      choices:
+      - text: "\uB124"
+        nextDialogueId: chief_accept
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uC2EB\uC5B4\uC694"
+        nextDialogueId: chief_reject
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_reconsider
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uC0DD\uAC01\uC774 \uBC14\uB00C\uC5C8\uB2C8?"
+    choicePoints:
+    - afterLine: 1
+      choices:
+      - text: "\uB124"
+        nextDialogueId: chief_accept
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uC2EB\uC5B4\uC694"
+        nextDialogueId: chief_reject
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_accept
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uC88B\uC544. \uADF8\uB7FC \uCD9C\uBC1C \uC804\uC5D0 \uB9C8\uC744 \uC0AC\uB78C\uB4E4\uACFC
+      \uCDA9\uBD84\uD788 \uC774\uC57C\uAE30\uB97C \uD574\uBCF8 \uD6C4\uC5D0 \uC624\uB834.
+      \uC55E\uC73C\uB85C \uC790\uC8FC \uB9CC\uB0A0 \uD14C\uB2C8"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: chief_cleanup
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_reject
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uC544\uC27D\uAD6C\uB098. \uB098\uC911\uC5D0 \uC0DD\uAC01\uC774 \uBC14\uB00C\uBA74
+      \uB2E4\uC2DC \uC624\uB834"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_ready
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uB2E4\uC2DC \uB3CC\uC544\uC654\uAD6C\uB098. \uC774\uC57C\uAE30\uB294 \uCDA9\uBD84\uD788
+      \uD588\uB2C8? \uC5B8\uC820\uAC00 \uB108\uC5D0\uAC8C \uB3C4\uC6C0\uC774 \uB420
+      \uAC70\uB780\uB2E4"
+    choicePoints:
+    - afterLine: 1
+      choices:
+      - text: "\uB124"
+        nextDialogueId: chief_depart
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uC870\uAE08\uB9CC \uB354 \uC774\uC57C\uAE30\uD558\uB2E4 \uC62C\uAC8C\uC694"
+        nextDialogueId: 
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_depart
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uC88B\uC544. \uADF8\uB7EC\uBA74 \uBA3C\uC800 \uCD9C\uBC1C\uD574 \uC788\uC744
+      \uD14C\uB2C8 \uB108\uB3C4 \uCC9C\uCC9C\uD788 \uB530\uB77C\uC624\uB834"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_give_gloves
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: chief_gloves_narration
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uB3CC\uC774 \uAE38\uC744 \uB9C9\uACE0 \uC788\uAD6C\uB098"
+    - "\uB0B4\uAC00 \uC7A5\uAC11\uC744 \uC904 \uD14C\uB2C8 \uB3CC\uC744 \uBC00\uACE0
+      \uB4E4\uC5B4\uAC00\uC11C \uC4F0\uB808\uAE30\uB97C \uCE58\uC6CC\uC8FC\uB834"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_gloves_narration
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 1
+    nextDialogueIdOnFinish: chief_after_gloves
+    speakerName: 
+    lines:
+    - "\uBAA9\uACF5\uC7A5\uAC11\uC744 \uD68D\uB4DD\uD588\uB2E4!"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_after_gloves
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uBB34\uAC70\uC6B4 \uB3CC\uACFC \uD070 \uB3CC\uC740 \uBC00 \uC218 \uC5C6\uC73C\uB2C8
+      \uC54C\uC544\uB450\uACE0"
+    - "\uC694\uC998 \uC950\uAC00 \uB9CE\uC774 \uACF5\uACA9\uC801\uC774\uB2C8 \uC870\uC2EC\uD558\uB834"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_encourage
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uB2A6\uC5B4\uB3C4 \uAD1C\uCC2E\uC73C\uB2C8 \uCC9C\uCC9C\uD788 \uD558\uB834"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 

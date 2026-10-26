@@ -65,6 +65,7 @@
     <Compile Include="Assets\Scripts\TrashCleanupQuestController.cs" />
     <Compile Include="Assets\Scripts\QuestRegistry.cs" />
     <Compile Include="Assets\Scripts\RatObstacle.cs" />
+    <Compile Include="Assets\Scripts\ChiefDialogue.cs" />
     <Compile Include="Assets\Scripts\PlayerSpriteAnimation.cs" />
     <Compile Include="Assets\Scripts\StartMenuController.cs" />
     <Compile Include="Assets\Scripts\RatSoulEffect.cs" />
@@ -92,6 +93,7 @@
     <Compile Include="Assets\Scripts\DialogueHistoryView.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionPointer.cs" />
     <Compile Include="Assets\Scripts\SceneTransition.cs" />
+    <Compile Include="Assets\Scripts\PlayerTools.cs" />
     <Compile Include="Assets\Scripts\bottomUIappear.cs" />
     <Compile Include="Assets\Scripts\PlayerIdentity.cs" />
     <Compile Include="Assets\Scripts\Coin.cs" />
@@ -105,6 +107,7 @@
     <Compile Include="Assets\Scripts\BoundaryGrass.cs" />
     <Compile Include="Assets\Scripts\Move.cs" />
     <Compile Include="Assets\Scripts\DialogueSystem.cs" />
+    <Compile Include="Assets\Scripts\CarpentryGlovesIcon.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />
