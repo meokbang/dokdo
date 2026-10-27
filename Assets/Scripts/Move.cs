@@ -86,7 +86,7 @@ public class Move : MonoBehaviour
     bool ratInteractionBlocked;
     bool dialogueInputBlocked;
     bool menuInputBlocked;
-    public bool InputBlocked => PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || OpeningSequence.IsRunning || NotebookController.BlocksPlayer || externalInputBlocked || pushMovementBlocked || ratInteractionBlocked || dialogueInputBlocked || menuInputBlocked;
+    public bool InputBlocked => ChiefDialogue.IsTransitioning || OpeningSequence.IsRunning || NotebookController.BlocksPlayer || externalInputBlocked || pushMovementBlocked || ratInteractionBlocked || dialogueInputBlocked || menuInputBlocked;
 
     // 메뉴 잠금은 대화/돌 밀기의 잠금과 별개로 해제한다.
     public void SetMenuInputBlocked(bool blocked)

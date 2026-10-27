@@ -77,8 +77,7 @@ public class PushableRock : MonoBehaviour
     static bool HasBlockTag(Collider2D collider)
     {
         // Block 벽과 경계선 잔디는 플레이어 통과 여부와 관계없이 돌을 막는다.
-        if (collider.GetComponentInParent<BoundaryGrass>() != null ||
-            collider.GetComponentInParent<TrashPickup>() != null) return true;
+        if (collider.GetComponentInParent<BoundaryGrass>() != null) return true;
         // 벽의 자식에 콜라이더가 있어도 부모의 Block 태그를 확인한다.
         for (Transform owner = collider.transform; owner != null; owner = owner.parent)
             if (owner.CompareTag("Block")) return true;
