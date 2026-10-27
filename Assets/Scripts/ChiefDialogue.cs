@@ -55,7 +55,7 @@ public sealed class ChiefDialogue : MonoBehaviour
             Progress == Stage.Accepted ? "chief_ready" :
             Progress == Stage.Departed ? "chief_give_gloves" :
             QuestRegistry.GetState(QuestId) == QuestState.Active && QuestRegistry.GetRemainingCleanupCount(QuestId) == 0
-                ? "chief_cleanup_complete" : "chief_encourage";
+                ? "chief_cleanup_found_paper" : "chief_encourage";
         return dialogue.TryStart(gameObject, player, dialogueDatabase, id);
     }
     void Finished(GameObject target)

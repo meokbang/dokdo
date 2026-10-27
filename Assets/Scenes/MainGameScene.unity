@@ -840,7 +840,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &109326909
 Rigidbody2D:
   serializedVersion: 5
@@ -1262,7 +1262,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &161281477
 Rigidbody2D:
   serializedVersion: 5
@@ -1519,7 +1519,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &199454964
 Rigidbody2D:
   serializedVersion: 5
@@ -1706,7 +1706,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &207013613
 Rigidbody2D:
   serializedVersion: 5
@@ -4653,7 +4653,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &355578037
 Rigidbody2D:
   serializedVersion: 5
@@ -4840,7 +4840,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &376487654
 Rigidbody2D:
   serializedVersion: 5
@@ -5027,7 +5027,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &388573257
 Rigidbody2D:
   serializedVersion: 5
@@ -5669,7 +5669,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &481981998
 Rigidbody2D:
   serializedVersion: 5
@@ -6171,7 +6171,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &535876062
 Rigidbody2D:
   serializedVersion: 5
@@ -20537,7 +20537,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &965515335
 Rigidbody2D:
   serializedVersion: 5
@@ -21133,7 +21133,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &1065645731
 Rigidbody2D:
   serializedVersion: 5
@@ -27175,7 +27175,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &1151812747
 Rigidbody2D:
   serializedVersion: 5
@@ -28392,7 +28392,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &1462343602
 Rigidbody2D:
   serializedVersion: 5
@@ -29175,7 +29175,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &1536679863
 Rigidbody2D:
   serializedVersion: 5
@@ -31500,7 +31500,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &1666157575
 Rigidbody2D:
   serializedVersion: 5
@@ -31931,7 +31931,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &1706238219
 Rigidbody2D:
   serializedVersion: 5
@@ -32435,7 +32435,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &1844603449
 Rigidbody2D:
   serializedVersion: 5
@@ -33030,7 +33030,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &1977541405
 Rigidbody2D:
   serializedVersion: 5
@@ -33370,7 +33370,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &1992852153
 Rigidbody2D:
   serializedVersion: 5
@@ -33718,7 +33718,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &2090123691
 Rigidbody2D:
   serializedVersion: 5
@@ -33905,7 +33905,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   limitMinimumX: 1
-  minimumX: 0.5
+  minimumX: -0.5
 --- !u!50 &2127575902
 Rigidbody2D:
   serializedVersion: 5

@@ -32,7 +32,8 @@ public sealed class OpeningSequence : MonoBehaviour
         new Line("플레이어", "으..... 여긴 어디지?"),
         new Line("플레이어", "여긴 섬? 역사시간에 배운 독도와 비슷하게 생겼는데?"),
         new Line("플레이어", "일단 사람을 찾아야겠어"),
-        new Line("", "ESC를 눌러 저장 및 불러오기를 할 수 있습니다.")
+        new Line("", "ESC를 눌러 저장 및 불러오기를 할 수 있습니다."),
+        new Line("", "z를 눌러 상호작용할 수 있습니다")
     };
     public static bool IsRunning { get; private set; }
     Image black;
