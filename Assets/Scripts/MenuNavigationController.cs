@@ -20,7 +20,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     // SaveLoadWindow는 공유하지만, 저장과 불러오기 중 어떤 경로인지 기록합니다.
     private enum SaveLoadMode { Save, Load }
     // 설정 화면 안에서 포인터가 머무는 열입니다.
-    private enum SettingsStage { Left, Middle, Right }
+    private enum SettingsStage { Left, Middle, Right, Back }
     // 퀘스트 창에서 포인터가 가리키는 카드 또는 하단 조작 버튼입니다.
     private enum QuestSelection { Card, PreviousPage, NextPage, Back }
 
@@ -56,6 +56,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private Camera gameplayCamera;
     private Move playerMove;
     private UButton questBackButton;
+    private UButton settingsBackButton;
     private UButton questPreviousPageButton;
     private UButton questNextPageButton;
     private Text noQuestMessage;
@@ -111,10 +112,10 @@ public sealed class MenuNavigationController : MonoBehaviour
         relicDetailWindow = Find("RelicInventoryWindowDetail");
         questWindow = Find("QuestWindow");
         settingsWindow = Find("SettingsMenu");
-        menuPointer = Find("Menu/MenuPointer")?.GetComponent<RectTransform>();
-        savePointer = Find("SaveLoadWindow/SavePointer")?.GetComponent<RectTransform>();
-        settingsPointer = Find("SettingsMenu/SettingsPointer")?.GetComponent<RectTransform>();
-        questPointer = Find("QuestWindow/QuestPointer")?.GetComponent<RectTransform>();
+        menuPointer = FindMenuPointer("Menu/MenuPointer", menu);
+        savePointer = FindMenuPointer("SaveLoadWindow/SavePointer", saveLoadWindow);
+        settingsPointer = FindMenuPointer("SettingsMenu/SettingsPointer", settingsWindow);
+        questPointer = FindMenuPointer("QuestWindow/QuestPointer", questWindow);
         questCard = Find("QuestWindow/QuestFront")?.GetComponent<RectTransform>();
         dialogueSpeedSlider = Find("SettingsMenu/GeneralSettingsWindow/DialogueSpeedSlider")?.GetComponent<Slider>();
         dialogueAutoAccelerationButton = Find("SettingsMenu/GeneralSettingsWindow/OnOffbutton1")?.GetComponent<UButton>();
@@ -283,8 +284,8 @@ public sealed class MenuNavigationController : MonoBehaviour
     {
         SetWindow(Window.Quest);
         RefreshQuestPage();
-        // 퀘스트가 없으면 안내 문구만 보이므로 포인터를 표시하지 않습니다.
-        if (HasActiveQuest) SelectQuest(QuestSelection.Card);
+        // 빈 퀘스트 창에서도 뒤로가기와 페이지 버튼을 선택할 수 있습니다.
+        SelectQuest(HasActiveQuest ? QuestSelection.Card : QuestSelection.Back);
     }
     private void OpenSettings()
     {
@@ -381,6 +382,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         SetActive(relicDetailWindow, false);
         SetActive(questWindow, false);
         SetActive(settingsWindow, false);
+        SetPointerVisibility(Window.None);
         SetActive(dimmer, false);
         SetPlayerMovementLocked(false);
         currentWindow = Window.None;
@@ -406,6 +408,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         SetActive(relicDetailWindow, false);
         SetActive(questWindow, target == Window.Quest);
         SetActive(settingsWindow, target == Window.Settings);
+        SetPointerVisibility(target);
         SetActive(dimmer, target != Window.None);
         currentWindow = target;
         menuClosing = false;
@@ -592,19 +595,20 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void RefreshQuestPage()
     {
         bool hasQuest = HasActiveQuest;
-        // 퀘스트가 없을 때는 안내 문구만 보이도록 모든 상세 정보와 조작 버튼을 숨깁니다.
+        // 빈 목록에서는 카드 상세만 숨기고 하단 조작부는 유지합니다.
         SetActive(noQuestMessage == null ? null : noQuestMessage.gameObject, !hasQuest);
         SetActive(questCard == null ? null : questCard.gameObject, hasQuest);
-        SetActive(questPointer == null ? null : questPointer.gameObject, hasQuest);
-        SetActive(questPreviousPageButton == null ? null : questPreviousPageButton.gameObject, hasQuest);
-        SetActive(questNextPageButton == null ? null : questNextPageButton.gameObject, hasQuest);
-        SetActive(questBackButton == null ? null : questBackButton.gameObject, hasQuest);
-        SetActive(questPageNumber == null ? null : questPageNumber.gameObject, hasQuest);
+        SetActive(questPointer == null ? null : questPointer.gameObject, true);
+        SetActive(questPreviousPageButton == null ? null : questPreviousPageButton.gameObject, true);
+        SetActive(questNextPageButton == null ? null : questNextPageButton.gameObject, true);
+        SetActive(questBackButton == null ? null : questBackButton.gameObject, true);
+        SetActive(questPageNumber == null ? null : questPageNumber.gameObject, true);
         SetActive(questName == null ? null : questName.gameObject, hasQuest);
         SetActive(questPrize == null ? null : questPrize.gameObject, hasQuest);
         SetActive(questLocation == null ? null : questLocation.gameObject, hasQuest);
         SetActive(questDescription == null ? null : questDescription.gameObject, hasQuest);
-        if (questPageNumber != null) questPageNumber.text = hasQuest ? (questPage + 1) + " / " + ActiveQuestCount : "";
+        questPage = hasQuest ? Mathf.Clamp(questPage, 0, ActiveQuestCount - 1) : 0;
+        if (questPageNumber != null) questPageNumber.text = hasQuest ? (questPage + 1) + " / " + ActiveQuestCount : "0 / 0";
         if (!hasQuest) return;
 
         QuestDefinition quest = QuestRegistry.GetActiveQuest(questPage);
@@ -625,6 +629,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     /// <summary>퀘스트 카드와 세 하단 버튼 중 하나를 선택하고 포인터 크기를 대상에 맞춥니다.</summary>
     private void SelectQuest(QuestSelection target)
     {
+        if (target == QuestSelection.Card && !HasActiveQuest) target = QuestSelection.Back;
         questSelection = target;
         EventSystem.current?.SetSelectedGameObject(null);
         RectTransform targetRect = target switch
@@ -645,8 +650,6 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void UpdateQuestNavigation()
     {
         if (Keyboard.current == null) return;
-        // 퀘스트가 없을 때는 안내문만 표시합니다. Esc는 Update의 공통 뒤로가기 처리에서 동작합니다.
-        if (!HasActiveQuest) return;
         bool left = Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame;
         bool right = Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame;
         bool up = Keyboard.current.upArrowKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame;
@@ -689,6 +692,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         settingsMiddleTexts.Clear();
         settingsRightButtons.Clear();
         settingsPanels.Clear();
+        settingsBackButton = Find("SettingsMenu/GoBacktoInv(Esc)")?.GetComponent<UButton>();
 
         // 기존 화면 패널을 그대로 사용합니다. 왼쪽 카테고리를 선택하는 즉시
         // 해당 패널(가운데 설명과 오른쪽 값 버튼)을 미리 표시합니다.
@@ -993,9 +997,25 @@ public sealed class MenuNavigationController : MonoBehaviour
 
         if (settingsStage == SettingsStage.Left)
         {
-            if (moveUp) SelectSettingsCategory((settingsLeftIndex - 1 + settingsLeftButtons.Count) % settingsLeftButtons.Count);
-            else if (moveDown) SelectSettingsCategory((settingsLeftIndex + 1) % settingsLeftButtons.Count);
+            if (moveUp)
+            {
+                if (settingsLeftIndex == 0) SelectSettingsBack();
+                else SelectSettingsCategory(settingsLeftIndex - 1);
+            }
+            else if (moveDown)
+            {
+                if (settingsLeftIndex == settingsLeftButtons.Count - 1) SelectSettingsBack();
+                else SelectSettingsCategory(settingsLeftIndex + 1);
+            }
             else if (confirm) EnterSettingsMiddle();
+            return;
+        }
+
+        if (settingsStage == SettingsStage.Back)
+        {
+            if (moveUp) SelectSettingsCategory(settingsLeftButtons.Count - 1);
+            else if (moveDown) SelectSettingsCategory(0);
+            else if (confirm) ReturnToMenu();
             return;
         }
 
@@ -1049,6 +1069,13 @@ public sealed class MenuNavigationController : MonoBehaviour
     }
 
     /// <summary>카테고리를 바꾸면 가운데·오른쪽 선택을 첫 항목으로 초기화하고 해당 패널을 표시합니다.</summary>
+    private void SelectSettingsBack()
+    {
+        if (settingsBackButton == null) return;
+        settingsStage = SettingsStage.Back;
+        MoveSettingsPointerTo(settingsBackButton);
+    }
+
     private void SelectSettingsCategory(int categoryIndex)
     {
         if (settingsLeftButtons.Count == 0) return;
@@ -1361,6 +1388,11 @@ private void SaveCurrentGame(int slot)
     private static void MovePointerToTarget(RectTransform pointer, RectTransform target, Vector2? padding)
     {
         if (pointer == null || target == null) return;
+        pointer.gameObject.SetActive(true);
+        pointer.SetAsLastSibling();
+        pointer.localScale = Vector3.one;
+        pointer.pivot = new Vector2(.5f, .5f);
+        MenuPointerVisual.Apply(pointer);
 
         Vector3[] corners = GetWorldRectCorners(target);
         Vector3 targetCenter = (corners[0] + corners[2]) * 0.5f;
@@ -1395,6 +1427,30 @@ private void SaveCurrentGame(int slot)
         if (target == null) return Vector2.zero;
         bool isBackButton = target.name.StartsWith("GoBack") || target.name == "CloseMenu";
         return isBackButton ? Vector2.zero : new Vector2(10f, 10f);
+    }
+
+    /// <summary>포인터의 부모가 바뀌거나 누락돼도 참조와 외곽선을 복원합니다.</summary>
+    private RectTransform FindMenuPointer(string path, GameObject window)
+    {
+        string pointerName = path.Substring(path.LastIndexOf('/') + 1);
+        var found = Find(path) ?? Find(pointerName);
+        if (found == null && window != null)
+        {
+            found = new GameObject(pointerName, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            found.transform.SetParent(window.transform, false);
+        }
+        var rect = found == null ? null : found.GetComponent<RectTransform>();
+        MenuPointerVisual.Apply(rect);
+        return rect;
+    }
+
+    /// <summary>Canvas 직속 포인터도 현재 열린 창과 함께 표시하거나 숨깁니다.</summary>
+    private void SetPointerVisibility(Window target)
+    {
+        SetActive(menuPointer == null ? null : menuPointer.gameObject, target == Window.Menu);
+        SetActive(savePointer == null ? null : savePointer.gameObject, target == Window.SaveLoad);
+        SetActive(settingsPointer == null ? null : settingsPointer.gameObject, target == Window.Settings);
+        SetActive(questPointer == null ? null : questPointer.gameObject, target == Window.Quest);
     }
 
     /// <summary>비활성화된 패널에서도 최신 RectTransform 값을 읽도록 사각형 모서리를 직접 월드 좌표로 변환합니다.</summary>
