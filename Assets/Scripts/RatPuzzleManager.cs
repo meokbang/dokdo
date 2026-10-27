@@ -110,7 +110,8 @@ public class RatPuzzleManager : MonoBehaviour
     {
         if (hit == null || hit.gameObject.scene != rat.gameObject.scene ||
             hit.transform == rat.transform || hit.transform.IsChildOf(rat.transform)) return false;
-        if (hit.GetComponentInParent<RatObstacle>() != null ||
+        if (hit.GetComponentInParent<TrashPickup>() != null ||
+            hit.GetComponentInParent<RatObstacle>() != null ||
             hit.GetComponentInParent<BoundaryGrass>() != null ||
             hit.GetComponentInParent<PushableRock>() != null) return true;
         var otherRat = hit.GetComponentInParent<RatController>();
@@ -153,7 +154,7 @@ public class RatPuzzleManager : MonoBehaviour
 
     void LateUpdate()
     {
-        if (ChiefDialogue.IsTransitioning || !initialized || player == null || Time.unscaledTime < nextDetectionTime) return;
+        if (PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || !initialized || player == null || Time.unscaledTime < nextDetectionTime) return;
         foreach (var state in rats)
             if (state.rat != null && state.rat.IsAlive && state.rat.gameObject.activeInHierarchy &&
                 state.rat.CanSeePlayer(player))

@@ -149,6 +149,10 @@ public class PlayerInteraction : MonoBehaviour
         GameObject target = FindBestTarget(pushDirection);
         if (target == null) { lastInteractionStatus = "앞쪽에 대상이 없습니다. 방향과 거리를 확인하세요."; return; }
         lastInteractionStatus = "대상: " + target.name;
+        var paper = target.GetComponent<PaperNote>();
+        if (paper != null) { paper.TryRead(movement); return; }
+        var trash = target.GetComponent<TrashPickup>();
+        if (trash != null) { trash.Collect(); lastInteractionStatus = "쓰레기 수집: " + TrashCollection.Count + " / 10"; return; }
         var chief = target.GetComponent<ChiefDialogue>();
         if (chief != null) { chief.TryTalk(movement); return; }
         var rat = target.GetComponent<RatController>();

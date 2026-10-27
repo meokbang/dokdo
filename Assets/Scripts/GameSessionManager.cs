@@ -19,6 +19,7 @@ public class GameSessionManager : MonoBehaviour
         MainGameIntroductionPlayed = false;
         PlayerTools.Restore(false);
         ChiefDialogue.RestoreProgress(0);
+        TrashCollection.Restore(0, null);
     }
 
     public void CompleteMainGameIntroduction() => MainGameIntroductionPlayed = true;
@@ -232,6 +233,7 @@ public class GameSessionManager : MonoBehaviour
             PlayerIdentity.SetName(data.playerName);
             PlayerTools.Restore(data.hasCarpentryGloves);
             ChiefDialogue.RestoreProgress(data.chiefDialogueStage);
+            TrashCollection.Restore(data.collectedTrashCount, data.collectedTrashIds);
             MarkLoadedSession();
         }
         else
