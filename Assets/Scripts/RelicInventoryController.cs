@@ -102,7 +102,9 @@ public sealed class RelicInventoryController : MonoBehaviour
     {
         inventoryWindow = Find("RelicInventoryWindow");
         detailWindow = Find("RelicInventoryWindowDetail");
-        pointer = Find("RelicInventoryWindow/InvPointer")?.GetComponent<RectTransform>();
+        // 최근 UI 배치에서는 포인터가 창 안이 아니라 Canvas 직속일 수 있습니다.
+        pointer = (Find("RelicInventoryWindow/InvPointer") ?? Find("InvPointer"))?.GetComponent<RectTransform>();
+        ApplyPointerOutline(pointer);
         pageNumber = Find("RelicInventoryWindow/PageNumber")?.GetComponent<Text>();
         detailName = Find("RelicInventoryWindowDetail/ItemName")?.GetComponent<Text>();
         detailDescription = Find("RelicInventoryWindowDetail/ItemDesc")?.GetComponent<Text>();
@@ -372,6 +374,15 @@ public sealed class RelicInventoryController : MonoBehaviour
         bool isIconButton = target.name.StartsWith("GoBack") ||
                             target == previousPageButton || target == nextPageButton;
         MovePointerToTarget(targetRect, isIconButton ? Vector2.zero : new Vector2(10f, 10f));
+    }
+
+    /// <summary>유물 인벤토리 포인터도 메뉴 공통의 투명 노란색 외곽선으로 표시합니다.</summary>
+    private static void ApplyPointerOutline(RectTransform target)
+    {
+        if (target == null || target.GetComponent<Image>() == null) return;
+        MenuPointerVisual visual = target.GetComponent<MenuPointerVisual>();
+        if (visual == null) visual = target.gameObject.AddComponent<MenuPointerVisual>();
+        visual.Apply();
     }
 
     /// <summary>
