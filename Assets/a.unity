@@ -3386,6 +3386,7 @@ GameObject:
   - component: {fileID: 278791929}
   - component: {fileID: 278791928}
   - component: {fileID: 278791927}
+  - component: {fileID: 278791930}
   m_Layer: 5
   m_Name: Save3
   m_TagString: Untagged
@@ -3497,6 +3498,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 278791925}
   m_CullTransparentMesh: 1
+--- !u!114 &278791930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278791925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8cb9d5e7cb3c984baf36fff2b165930, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveSlotDisplay
+  slot: 3
+  slotNameTMP: {fileID: 0}
+  slotInfoTMP: {fileID: 0}
+  slotNameText: {fileID: 681981445}
+  slotInfoText: {fileID: 313970967}
 --- !u!1 &278880790
 GameObject:
   m_ObjectHideFlags: 0
@@ -3691,6 +3709,7 @@ GameObject:
   - component: {fileID: 291901686}
   - component: {fileID: 291901685}
   - component: {fileID: 291901684}
+  - component: {fileID: 291901687}
   m_Layer: 5
   m_Name: Save2
   m_TagString: Untagged
@@ -3802,6 +3821,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 291901682}
   m_CullTransparentMesh: 1
+--- !u!114 &291901687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 291901682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8cb9d5e7cb3c984baf36fff2b165930, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveSlotDisplay
+  slot: 2
+  slotNameTMP: {fileID: 0}
+  slotInfoTMP: {fileID: 0}
+  slotNameText: {fileID: 1898908046}
+  slotInfoText: {fileID: 1746939047}
 --- !u!1 &297971673
 GameObject:
   m_ObjectHideFlags: 0
@@ -23405,6 +23441,7 @@ GameObject:
   - component: {fileID: 1339491031}
   - component: {fileID: 1339491030}
   - component: {fileID: 1339491029}
+  - component: {fileID: 1339491032}
   m_Layer: 5
   m_Name: Save1
   m_TagString: Untagged
@@ -23516,6 +23553,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1339491027}
   m_CullTransparentMesh: 1
+--- !u!114 &1339491032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1339491027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8cb9d5e7cb3c984baf36fff2b165930, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveSlotDisplay
+  slot: 1
+  slotNameTMP: {fileID: 0}
+  slotInfoTMP: {fileID: 0}
+  slotNameText: {fileID: 1847033445}
+  slotInfoText: {fileID: 1744664699}
 --- !u!1 &1342698328
 GameObject:
   m_ObjectHideFlags: 0

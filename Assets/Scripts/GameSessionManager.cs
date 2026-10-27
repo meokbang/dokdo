@@ -12,9 +12,47 @@ public class GameSessionManager : MonoBehaviour
     // 실제 플레이 씬 경로입니다.
     private const string GameplayScenePath = "Assets/a.unity";
 
+    private const string TitleScenePath = "Assets/StartScene.unity";
+
     // 씬을 이동하는 동안 보관할 저장 데이터입니다.
     private SaveData pendingData;
 
+    // 새 게임을 생성할 슬롯입니다.
+    // 0은 슬롯 생성 요청이 없다는 의미입니다.
+    private int pendingNewGameSlot;
+
+    // 빈 슬롯에 새 게임을 시작하도록 요청합니다.
+public void StartNewGameInSlot(int slot)
+{
+    if (IsLoading)
+        return;
+
+    if (PlayTimeManager.Instance == null)
+    {
+        Debug.LogError("PlayTimeManager가 없습니다.");
+        return;
+    }
+
+    if (!Application.CanStreamedLevelBeLoaded(GameplayScenePath))
+    {
+        Debug.LogError("플레이 씬이 빌드 목록에 없습니다.");
+        return;
+    }
+
+    // 요청 직전에 다시 확인합니다.
+    // 정상 파일뿐 아니라 손상된 파일도 덮어쓰지 않습니다.
+    SaveFileManager.LoadResult result =
+        SaveFileManager.Load(slot, out SaveData existingData);
+
+    if (result != SaveFileManager.LoadResult.Empty)
+    {
+        Debug.LogWarning("빈 슬롯에만 새 게임을 만들 수 있습니다.");
+        return;
+    }
+
+    // null은 불러올 기존 데이터가 없다는 의미입니다.
+    StartCoroutine(LoadRoutine(null, slot));
+}
     private void Awake()
     {
         // 관리자는 하나만 유지합니다.
@@ -91,48 +129,53 @@ public class GameSessionManager : MonoBehaviour
         StartCoroutine(LoadRoutine(data));
     }
 
-    private IEnumerator LoadRoutine(SaveData data)
+ private IEnumerator LoadRoutine(SaveData data, int newGameSlot = 0)
+{
+    IsLoading = true;
+
+    pendingData = data;
+    pendingNewGameSlot = newGameSlot;
+
+    Move oldPlayer = FindPlayer(SceneManager.GetActiveScene());
+    oldPlayer?.SetInputBlocked(true);
+
+    PlayTimeManager.Instance.SetGameplayActive(false);
+
+    // 기존 데이터가 있으면 저장된 씬으로,
+    // 새 게임이면 기본 플레이 씬으로 이동합니다.
+    string scenePath = data != null
+        ? data.scenePath
+        : GameplayScenePath;
+
+    AsyncOperation operation = null;
+
+    try
     {
-        IsLoading = true;
-        pendingData = data;
-
-        // 현재 씬의 플레이어를 멈춥니다.
-        Move oldPlayer = FindPlayer(SceneManager.GetActiveScene());
-        oldPlayer?.SetInputBlocked(true);
-
-        // 로딩 중에는 플레이 시간을 세지 않습니다.
-        PlayTimeManager.Instance.SetGameplayActive(false);
-
-        AsyncOperation operation = null;
-
-        // 씬 로딩 요청 자체가 실패하는 경우를 처리합니다.
-        try
-        {
-            operation = SceneManager.LoadSceneAsync(data.scenePath);
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogError($"씬 로딩 실패: {exception.Message}");
-        }
-
-        if (operation == null)
-        {
-            pendingData = null;
-            IsLoading = false;
-
-            oldPlayer?.SetInputBlocked(false);
-
-            // 기존 메뉴의 Menu 중단 상태는 그대로 유지합니다.
-            PlayTimeManager.Instance.SetGameplayActive(
-                SceneManager.GetActiveScene().path == GameplayScenePath);
-
-            yield break;
-        }
-
-        yield return operation;
-
-        // 위치·시간 복원은 OnSceneLoaded에서 이어서 진행합니다.
+        operation = SceneManager.LoadSceneAsync(scenePath);
     }
+    catch (System.Exception exception)
+    {
+        Debug.LogError($"씬 로딩 실패: {exception.Message}");
+    }
+
+    if (operation == null)
+    {
+        pendingData = null;
+        pendingNewGameSlot = 0;
+        IsLoading = false;
+
+        oldPlayer?.SetInputBlocked(false);
+
+        PlayTimeManager.Instance.SetGameplayActive(
+            SceneManager.GetActiveScene().path == GameplayScenePath);
+
+        yield break;
+    }
+
+    yield return operation;
+
+    // 이후 처리는 OnSceneLoaded에서 이어갑니다.
+}
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
@@ -149,12 +192,20 @@ public class GameSessionManager : MonoBehaviour
         player?.SetInputBlocked(true);
 
         SaveData data = pendingData;
-        pendingData = null;
+        int newGameSlot = pendingNewGameSlot;
 
-        StartCoroutine(PrepareGameplay(scene, data));
+        // 다음 씬 진입에 이전 요청이 남지 않도록 비웁니다.
+        pendingData = null;
+        pendingNewGameSlot = 0;
+
+        StartCoroutine(PrepareGameplay(scene, data, newGameSlot));
     }
 
-    private IEnumerator PrepareGameplay(Scene scene, SaveData data)
+    // 변경
+    private IEnumerator PrepareGameplay(
+    Scene scene,
+    SaveData data,
+    int newGameSlot = 0)
     {
         // 일반적인 씬 오브젝트의 Start 초기화가 끝날 때까지 기다립니다.
         yield return null;
@@ -188,11 +239,51 @@ public class GameSessionManager : MonoBehaviour
             // 저장 당시 누적 시간을 복원합니다.
             timeManager.RestoreTime(data.playTimeSeconds);
         }
-        else
+else
+{
+    // 새 게임은 플레이 시간을 0초로 초기화합니다.
+    timeManager.BeginNewGame();
+
+    // 시작 화면에서 빈 슬롯을 선택한 경우에만 초기 저장 파일을 만듭니다.
+    // a 씬을 직접 실행한 경우에는 파일을 자동 생성하지 않습니다.
+    if (newGameSlot != 0)
+    {
+        // 씬을 로딩하는 사이 파일이 생겼다면 덮어쓰지 않습니다.
+        SaveFileManager.LoadResult result =
+            SaveFileManager.Load(newGameSlot, out SaveData existingData);
+
+        if (result != SaveFileManager.LoadResult.Empty)
         {
-            // 현재 새 게임 버튼의 단순 씬 이동이나 직접 실행에 대응합니다.
-            timeManager.BeginNewGame();
+            Debug.LogError(
+                "새 게임 생성 중단: 해당 슬롯이 더 이상 비어 있지 않습니다.");
+
+            // 생성 실패 상태에서 플레이를 시작하지 않습니다.
+            // 테스트 중이라면 Play 모드를 종료하고 원인을 확인하세요.
+            yield break;
         }
+
+        // 씬에 배치된 플레이어의 초기 위치를 저장합니다.
+        SaveData initialData = new SaveData
+        {
+            scenePath = scene.path,
+            playerPosition = player.transform.position,
+            playTimeSeconds = 0
+        };
+
+        bool success =
+            SaveFileManager.Save(newGameSlot, initialData);
+
+        if (!success)
+        {
+            Debug.LogError(
+                "새 게임 초기 저장 실패. 플레이를 시작하지 않습니다.");
+
+            yield break;
+        }
+
+        Debug.Log($"슬롯 {newGameSlot} 새 게임 생성 완료");
+    }
+}
 
         Physics2D.SyncTransforms();
 
@@ -229,4 +320,62 @@ public class GameSessionManager : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
         Instance = null;
     }
+
+    // 게임 내 메뉴에서 호출하는 타이틀 복귀 함수입니다.
+public void ReturnToTitle()
+{
+    if (IsLoading)
+        return;
+
+    if (!Application.CanStreamedLevelBeLoaded(TitleScenePath))
+    {
+        Debug.LogError("StartScene이 빌드 목록에 없습니다.");
+        return;
+    }
+
+    StartCoroutine(ReturnToTitleRoutine());
+}
+
+private IEnumerator ReturnToTitleRoutine()
+{
+    IsLoading = true;
+
+    Move player = FindPlayer(SceneManager.GetActiveScene());
+    player?.SetInputBlocked(true);
+
+    // 로딩과 타이틀 화면에서는 플레이 시간을 세지 않습니다.
+    PlayTimeManager.Instance?.SetGameplayActive(false);
+
+    // 이전 새 게임·불러오기 요청을 정리합니다.
+    pendingData = null;
+    pendingNewGameSlot = 0;
+
+    AsyncOperation operation = null;
+
+    try
+    {
+        operation = SceneManager.LoadSceneAsync(TitleScenePath);
+    }
+    catch (System.Exception exception)
+    {
+        Debug.LogError($"타이틀 이동 실패: {exception.Message}");
+    }
+
+    if (operation == null)
+    {
+        IsLoading = false;
+        player?.SetInputBlocked(false);
+
+        // 이동 실패 시 기존 게임으로 돌아갑니다.
+        // 메뉴의 시간 중단 상태는 그대로 유지합니다.
+        PlayTimeManager.Instance?.SetGameplayActive(
+            SceneManager.GetActiveScene().path == GameplayScenePath);
+
+        yield break;
+    }
+
+    yield return operation;
+
+    Debug.Log("타이틀로 돌아왔습니다.");
+}
 }
