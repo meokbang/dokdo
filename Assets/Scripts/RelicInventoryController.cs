@@ -102,7 +102,8 @@ public sealed class RelicInventoryController : MonoBehaviour
     {
         inventoryWindow = Find("RelicInventoryWindow");
         detailWindow = Find("RelicInventoryWindowDetail");
-        pointer = Find("RelicInventoryWindow/InvPointer")?.GetComponent<RectTransform>();
+        pointer = (Find("RelicInventoryWindow/InvPointer") ?? Find("InvPointer"))?.GetComponent<RectTransform>();
+        MenuPointerVisual.Apply(pointer);
         pageNumber = Find("RelicInventoryWindow/PageNumber")?.GetComponent<Text>();
         detailName = Find("RelicInventoryWindowDetail/ItemName")?.GetComponent<Text>();
         detailDescription = Find("RelicInventoryWindowDetail/ItemDesc")?.GetComponent<Text>();
@@ -381,6 +382,9 @@ public sealed class RelicInventoryController : MonoBehaviour
     private void MovePointerToTarget(RectTransform target, Vector2 padding)
     {
         if (pointer == null || target == null) return;
+        pointer.gameObject.SetActive(true);
+        pointer.SetAsLastSibling();
+        MenuPointerVisual.Apply(pointer);
 
         Vector3[] corners = GetWorldRectCorners(target);
         Vector3 targetCenter = (corners[0] + corners[2]) * 0.5f;
