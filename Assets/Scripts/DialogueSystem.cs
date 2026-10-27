@@ -17,6 +17,8 @@ public class DialogueSystem : MonoBehaviour
     [SerializeField] GameObject speakerPlate;
     [SerializeField] TextMeshProUGUI bodyText;
     [SerializeField] RectTransform nextArrow;
+    public Sprite ContinueArrowSprite => nextArrow != null
+        ? nextArrow.GetComponent<UnityEngine.UI.Image>()?.sprite : null;
     [SerializeField] DialogueChoiceView choiceView;
     // 선택지가 표시된 동안에는 대사 넘김 대신 이 배열을 통해 선택지 입력을 처리합니다.
     DialogueDatabase.Choice[] activeChoices;

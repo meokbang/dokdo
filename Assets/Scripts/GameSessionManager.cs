@@ -232,8 +232,8 @@ public class GameSessionManager : MonoBehaviour
             timeManager.RestoreTime(data.playTimeSeconds);
             PlayerIdentity.SetName(data.playerName);
             PlayerTools.Restore(data.hasCarpentryGloves);
-            ChiefDialogue.RestoreProgress(data.chiefDialogueStage);
             TrashCollection.Restore(data.collectedTrashCount, data.collectedTrashIds);
+            ChiefDialogue.RestoreProgress(data.chiefDialogueStage);
             MarkLoadedSession();
         }
         else

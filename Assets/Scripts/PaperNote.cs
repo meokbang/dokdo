@@ -5,7 +5,6 @@ public sealed class PaperNote : MonoBehaviour
 {
     [TextArea(4, 10)] [SerializeField] string noteText = "경비대가 보관하고 있는 책 중에서는 우산도가 저녀석들의 땅이라는 기록이 적혀져있는 책이 있다 그걸 찾아서 바다에 버려야 해";
     [TextArea(2, 5)] [SerializeField] string thought = "이건..! 나쁜어부들이 남획만 하러온건 아니였어 이 사실을 촌장님께 알려야해";
-    [Min(.1f)] [SerializeField] float readingSeconds = 5f;
     [SerializeField] string pickupId;
     bool collected;
     static PaperNote active;
@@ -14,7 +13,7 @@ public sealed class PaperNote : MonoBehaviour
     Move reader;
     GameObject screen;
     bool reading;
-    float openedTime;
+    RectTransform continueArrow;
     int openedFrame;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -29,7 +28,11 @@ public sealed class PaperNote : MonoBehaviour
     void RestoreCollection()
     {
         if (!collected && Application.isPlaying && TrashCollection.Contains(pickupId))
-        { HideWorldPaper(); Destroy(gameObject); }
+        {
+            RatPuzzleManager.GetOrCreateFor(gameObject).SetPaperCheckpoint(transform.position);
+            HideWorldPaper();
+            Destroy(gameObject);
+        }
     }
     void HideWorldPaper()
     {
@@ -45,18 +48,22 @@ public sealed class PaperNote : MonoBehaviour
         reader.SetDialogueInputBlocked(true);
         active = this;
         reading = true;
-        openedTime = Time.unscaledTime;
         openedFrame = Time.frameCount;
         BuildPage();
         collected = true;
         TrashCollection.Collect(pickupId);
         HideWorldPaper();
+        var puzzle = RatPuzzleManager.GetOrCreateFor(gameObject);
+        puzzle.SetPaperCheckpoint(transform.position);
+        puzzle.ResetPuzzle(false);
         return true;
     }
     void Update()
     {
         if (!reading || Time.frameCount <= openedFrame) return;
-        if (Time.unscaledTime - openedTime >= readingSeconds || GameplayInput.DialoguePressed || GameplayInput.ConfirmPressed)
+        if (continueArrow != null)
+            continueArrow.anchoredPosition = new Vector2(-32, 24 + Mathf.Sin(Time.unscaledTime * 4f) * 2f);
+        if (GameplayInput.DialoguePressed || GameplayInput.ConfirmPressed)
             ShowThought();
     }
     void ShowThought()
@@ -92,6 +99,17 @@ public sealed class PaperNote : MonoBehaviour
         text.color = Color.black; text.fontSize = 26; text.enableAutoSizing = true; text.fontSizeMin = 18; text.fontSizeMax = 26;
         text.textWrappingMode = TextWrappingModes.Normal; text.alignment = TextAlignmentOptions.TopLeft; text.richText = false;
         text.raycastTarget = false; text.text = noteText;
+        var arrow = new GameObject("ContinueArrow", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        continueArrow = (RectTransform)arrow.transform;
+        continueArrow.SetParent(page, false);
+        continueArrow.anchorMin = continueArrow.anchorMax = new Vector2(1, 0);
+        continueArrow.anchoredPosition = new Vector2(-32, 24);
+        continueArrow.sizeDelta = new Vector2(26, 20);
+        var image = arrow.GetComponent<UnityEngine.UI.Image>();
+        image.sprite = dialogue.ContinueArrowSprite;
+        image.preserveAspect = true;
+        image.color = Color.black;
+        image.raycastTarget = false;
     }
     void OnDisable() { TrashCollection.Changed -= RestoreCollection; if (active == this) Release(); }
 }

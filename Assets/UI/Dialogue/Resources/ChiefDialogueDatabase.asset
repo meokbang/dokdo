@@ -419,3 +419,25 @@ MonoBehaviour:
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_cleanup_complete
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
+    lines:
+    - "\uBC8C\uC368 \uC8FC\uBCC0\uC744 \uCCAD\uC18C\uD574 \uC8FC\uC5C8\uAD6C\uB098"
+    - "\uC774\uC81C \uB108\uAC00 \uC6B0\uC0B0\uB3C4\uC5D0\uC11C \uB098\uAC08 \uC218
+      \uC788\uAC8C \uB3C4\uC640\uC8FC\uB9C8"
+    - "\uBA3C\uC800 \uB9C8\uC744\uB85C \uAC00\uC11C \uAE30\uB2E4\uB9AC\uB9C8"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    startQuestId: 
+    completeQuestId: chief_cleanup
+    cleanupQuestId: 

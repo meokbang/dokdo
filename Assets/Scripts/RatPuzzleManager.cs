@@ -21,6 +21,19 @@ public class RatPuzzleManager : MonoBehaviour
     readonly List<UnityEngine.Tilemaps.Tilemap> groundTilemaps = new List<UnityEngine.Tilemaps.Tilemap>();
     float nextDetectionTime;
     bool initialized;
+    bool hasPaperCheckpoint;
+    Vector2 paperCheckpoint;
+
+    public Vector2 CurrentRespawnPosition => hasPaperCheckpoint &&
+        QuestRegistry.GetState(ChiefDialogue.QuestId) != QuestState.Completed
+            ? paperCheckpoint
+            : playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
+
+    public void SetPaperCheckpoint(Vector2 position)
+    {
+        paperCheckpoint = position;
+        hasPaperCheckpoint = true;
+    }
 
     public static RatPuzzleManager FindFor(GameObject target)
     {
@@ -161,7 +174,7 @@ public class RatPuzzleManager : MonoBehaviour
             { ResetPuzzle(); break; }
     }
 
-    public void ResetPuzzle()
+    public void ResetPuzzle(bool resetPlayer = true)
     {
         if (!initialized) CaptureInitialState();
         foreach (var state in rocks)
@@ -170,12 +183,14 @@ public class RatPuzzleManager : MonoBehaviour
             if (state.rat != null) state.rat.Restore(state.position, state.facing, state.active);
         if (player != null)
         {
-            var dialogue = DialogueSystem.FindFor(player.gameObject);
-            if (dialogue != null && dialogue.IsOpen) dialogue.Close(false);
-            Vector2 destination = playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
             var interaction = player.GetComponent<PlayerInteraction>();
             if (interaction != null) interaction.ResetPushInteraction();
-            player.ResetAfterTeleport(destination);
+            if (resetPlayer)
+            {
+                var dialogue = DialogueSystem.FindFor(player.gameObject);
+                if (dialogue != null && dialogue.IsOpen) dialogue.Close(false);
+                player.ResetAfterTeleport(CurrentRespawnPosition);
+            }
         }
         Physics2D.SyncTransforms();
         nextDetectionTime = Time.unscaledTime + detectionCooldown;

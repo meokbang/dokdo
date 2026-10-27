@@ -12,6 +12,9 @@ public class PushableRock : MonoBehaviour
     [Tooltip("장애물과의 작은 여유 간격")]
     [Min(0f)] public float collisionSkin = 0.01f;
     public LayerMask obstacleLayers = ~0;
+    [Header("왼쪽 이동 한계")]
+    public bool limitMinimumX;
+    public float minimumX = 0.5f;
     public bool IsPushing { get; private set; }
     Rigidbody2D body;
     Vector2 direction;
@@ -48,6 +51,17 @@ public class PushableRock : MonoBehaviour
         Vector2 pushDirection = Mathf.Abs(facingDirection.x) >= Mathf.Abs(facingDirection.y)
             ? new Vector2(Mathf.Sign(facingDirection.x), 0f)
             : new Vector2(0f, Mathf.Sign(facingDirection.y));
+        Vector2 target = body.position + pushDirection * pushDistance;
+        float movementDistance = pushDistance;
+        if (limitMinimumX && pushDirection.x < 0f)
+        {
+            // X=한계값인 칸은 허용하고, 물리 이동의 작은 좌표 오차는 경계에 맞춥니다.
+            float tolerance = Mathf.Max(Physics2D.defaultContactOffset, 0.005f);
+            if (target.x < minimumX - tolerance) return false;
+            target.x = Mathf.Max(target.x, minimumX);
+            movementDistance = Vector2.Distance(body.position, target);
+            if (movementDistance <= 0.0001f) return false;
+        }
         // 전체 이동 경로에 Block 벽이 있으면 밀기를 시작하지 않는다.
         // 돌의 콜라이더 크기까지 고려하므로 목적지에서 벽과 겹치는 경우도 차단한다.
         Physics2D.SyncTransforms();
@@ -55,7 +69,7 @@ public class PushableRock : MonoBehaviour
         filter.SetLayerMask(~0);
         filter.useTriggers = true;
         hits.Clear();
-        body.Cast(pushDirection, filter, hits, pushDistance + Mathf.Max(0f, collisionSkin));
+        body.Cast(pushDirection, filter, hits, movementDistance + Mathf.Max(0f, collisionSkin));
         foreach (var hit in hits)
         {
             if (hit.collider == null || hit.collider.attachedRigidbody == body) continue;
@@ -64,12 +78,12 @@ public class PushableRock : MonoBehaviour
             if (Vector2.Dot(hit.normal, pushDirection) >= -0.001f) continue;
             // 도착 칸의 벽 경계에 닿는 것은 허용. Cast의 접촉 오차를 보정한다.
             float contactTolerance = Mathf.Max(Physics2D.defaultContactOffset, 0.005f);
-            if (hit.distance < pushDistance - contactTolerance) return false;
+            if (hit.distance < movementDistance - contactTolerance) return false;
         }
         direction = pushDirection;
-        remaining = pushDistance;
+        remaining = movementDistance;
         pushStart = body.position;
-        pushGoal = pushStart + direction * pushDistance;
+        pushGoal = target;
         IsPushing = true;
         return true;
     }
@@ -154,7 +168,7 @@ public class PushableRock : MonoBehaviour
         }
         bool reachedGoal = allowed >= step && remaining <= step + 0.0001f;
         // 누적 위치 대신 시작점과 이동 거리로 계산해 수직 축의 좌표를 고정한다.
-        float travelled = pushDistance - remaining + allowed;
+        float travelled = Vector2.Distance(pushStart, pushGoal) - remaining + allowed;
         body.MovePosition(reachedGoal ? pushGoal : pushStart + direction * travelled);
         remaining -= allowed;
         if (allowed < step || remaining <= 0.0001f)

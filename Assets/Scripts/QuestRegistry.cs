@@ -53,7 +53,7 @@ public static class QuestRegistry
     // 퀘스트 데이터 목록입니다. 앞으로 새 퀘스트를 추가할 때 이 목록에 QuestDefinition 한 줄만 추가합니다.
     private static readonly List<QuestDefinition> QuestDefinitions = new()
     {
-        new QuestDefinition("chief_cleanup", "청소 도와주기", "", "위치: 전차바위", "마을 사람들을 도와 전차바위 주변 길을 청소하자"),
+        new QuestDefinition("chief_cleanup", "청소 도와주기", "", "위치: 전차바위", "마을 사람들을 도와 전차바위 주변 길을 뚫자", requiredCleanupCount: TrashCollection.Maximum),
         new QuestDefinition(
             id: "rocky_cleanup",
             title: "Rocky의 청소 부탁",
@@ -102,6 +102,7 @@ public static class QuestRegistry
     /// <summary>현재까지 정리한 청소 대상 수를 반환합니다.</summary>
     public static int GetCleanupCount(string questId)
     {
+        if (questId == ChiefDialogue.QuestId) return TrashCollection.Count;
         return CleanupCounts.TryGetValue(questId, out int count) ? count : 0;
     }
 

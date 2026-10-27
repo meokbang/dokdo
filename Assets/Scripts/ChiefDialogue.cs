@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 public sealed class ChiefDialogue : MonoBehaviour
 {
-    public enum Stage { FirstMeeting, Declined, Accepted, Departed, GlovesGiven }
+    public enum Stage { FirstMeeting, Declined, Accepted, Departed, GlovesGiven, CleanupCompleted }
     public const string QuestId = "chief_cleanup";
     public static Stage Progress { get; private set; }
     public static bool IsTransitioning { get; private set; }
@@ -41,7 +41,7 @@ public sealed class ChiefDialogue : MonoBehaviour
     }
     public bool TryTalk(Move player)
     {
-        if (IsTransitioning || player == null || dialogueDatabase == null) return false;
+        if (IsTransitioning || Progress == Stage.CleanupCompleted || player == null || dialogueDatabase == null) return false;
         var next = DialogueSystem.FindFor(gameObject);
         if (next == null || next.IsOpen) return false;
         if (dialogue != next)
@@ -53,7 +53,9 @@ public sealed class ChiefDialogue : MonoBehaviour
         string id = Progress == Stage.FirstMeeting ? "chief_first" :
             Progress == Stage.Declined ? "chief_reconsider" :
             Progress == Stage.Accepted ? "chief_ready" :
-            Progress == Stage.Departed ? "chief_give_gloves" : "chief_encourage";
+            Progress == Stage.Departed ? "chief_give_gloves" :
+            QuestRegistry.GetState(QuestId) == QuestState.Active && QuestRegistry.GetRemainingCleanupCount(QuestId) == 0
+                ? "chief_cleanup_complete" : "chief_encourage";
         return dialogue.TryStart(gameObject, player, dialogueDatabase, id);
     }
     void Finished(GameObject target)
@@ -65,23 +67,28 @@ public sealed class ChiefDialogue : MonoBehaviour
             case "chief_accept": Progress = Stage.Accepted; break;
             case "chief_depart": StartCoroutine(Depart()); break;
             case "chief_after_gloves": Progress = Stage.GlovesGiven; break;
+            case "chief_cleanup_complete":
+                if (QuestRegistry.GetState(QuestId) == QuestState.Completed)
+                    StartCoroutine(Depart(Stage.CleanupCompleted));
+                break;
         }
     }
     public static void RestoreProgress(int stage)
     {
-        Progress = (Stage)Mathf.Clamp(stage, 0, (int)Stage.GlovesGiven);
+        Progress = (Stage)Mathf.Clamp(stage, 0, (int)Stage.CleanupCompleted);
         QuestRegistry.ResetQuest(QuestId);
         if (Progress >= Stage.Accepted) QuestRegistry.StartQuest(QuestId);
+        if (Progress == Stage.CleanupCompleted) QuestRegistry.CompleteQuest(QuestId);
         foreach (var chief in Object.FindObjectsByType<ChiefDialogue>(FindObjectsInactive.Include, FindObjectsSortMode.None)) chief.ApplyPosition();
     }
     void ApplyPosition()
     {
         var position = initialPosition;
-        if (Progress >= Stage.Departed) { position.x = departurePosition.x; position.y = departurePosition.y; }
+        if (Progress >= Stage.Departed && Progress != Stage.CleanupCompleted) { position.x = departurePosition.x; position.y = departurePosition.y; }
         transform.position = position;
         Physics2D.SyncTransforms();
     }
-    IEnumerator Depart()
+    IEnumerator Depart(Stage destination = Stage.Departed)
     {
         IsTransitioning = true;
         var go = new GameObject("ChiefDepartureFade", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster));
@@ -95,7 +102,7 @@ public sealed class ChiefDialogue : MonoBehaviour
         try
         {
             yield return Fade(0, 1);
-            Progress = Stage.Departed;
+            Progress = destination;
             ApplyPosition();
             yield return null;
             yield return Fade(1, 0);

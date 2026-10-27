@@ -34,10 +34,12 @@ public sealed class TrashPickup : MonoBehaviour
 #if UNITY_EDITOR
     void OnValidate()
     {
-        if (Application.isPlaying || !gameObject.scene.path.EndsWith(".unity")) return;
+        if (Application.isPlaying || !gameObject.scene.IsValid() ||
+            string.IsNullOrEmpty(gameObject.scene.path) ||
+            !gameObject.scene.path.EndsWith(".unity", System.StringComparison.OrdinalIgnoreCase)) return;
         bool duplicate = false;
         foreach (var other in FindObjectsByType<TrashPickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (other != this && other.pickupId == pickupId && !string.IsNullOrEmpty(pickupId)) { duplicate = true; break; }
+            if (other != null && other != this && other.pickupId == pickupId && !string.IsNullOrEmpty(pickupId)) { duplicate = true; break; }
         if (string.IsNullOrEmpty(pickupId) || duplicate) pickupId = System.Guid.NewGuid().ToString("N");
     }
 #endif

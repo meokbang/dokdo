@@ -618,7 +618,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         {
             questDescription.text = quest.Description;
             if (quest.RequiredCleanupCount > 0)
-                questDescription.text += "\n남은 쓰레기: " + QuestRegistry.GetRemainingCleanupCount(quest.Id);
+                questDescription.text += "\n쓰레기 수집: " + QuestRegistry.GetCleanupCount(quest.Id) + " / " + quest.RequiredCleanupCount;
         }
     }
 
