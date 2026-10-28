@@ -20,6 +20,7 @@ public class GameSessionManager : MonoBehaviour
         PlayerTools.Restore(false);
         ChiefDialogue.RestoreProgress(0);
         ChiefDialogue.RestoreVillageArrivalNarration(false);
+        QuestRegistry.ResetQuest("protect_samguksagi");
         TrashCollection.Restore(0, null);
     }
 
@@ -43,6 +44,7 @@ public class GameSessionManager : MonoBehaviour
             hasCarpentryGloves = PlayerTools.HasCarpentryGloves,
             chiefDialogueStage = (int)ChiefDialogue.Progress,
             villageArrivalNarrationShown = ChiefDialogue.VillageArrivalNarrationShown,
+            protectSamguksagiQuestStarted = QuestRegistry.GetState("protect_samguksagi") != QuestState.NotStarted,
             collectedTrashCount = TrashCollection.Count,
             collectedTrashIds = TrashCollection.CollectedIds,
             playTimeSeconds = PlayTimeManager.Instance != null ? PlayTimeManager.Instance.PlayTimeSeconds : 0
@@ -302,6 +304,8 @@ public class GameSessionManager : MonoBehaviour
             TrashCollection.Restore(data.collectedTrashCount, data.collectedTrashIds);
             ChiefDialogue.RestoreProgress(data.chiefDialogueStage);
             ChiefDialogue.RestoreVillageArrivalNarration(data.villageArrivalNarrationShown);
+            QuestRegistry.ResetQuest("protect_samguksagi");
+            if (data.protectSamguksagiQuestStarted) QuestRegistry.StartQuest("protect_samguksagi");
             MarkLoadedSession();
         }
         else

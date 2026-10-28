@@ -43,6 +43,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -74,6 +75,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -105,6 +107,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -136,6 +139,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -176,6 +180,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -215,6 +220,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -244,6 +250,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -265,6 +272,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: chief_cleanup
     completeQuestId: 
     cleanupQuestId: 
@@ -285,6 +293,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -316,6 +325,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -336,6 +346,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -357,6 +368,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -376,6 +388,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -393,10 +406,13 @@ MonoBehaviour:
     - "\uBB34\uAC70\uC6B4 \uB3CC\uACFC \uD070 \uB3CC\uC740 \uBC00 \uC218 \uC5C6\uC73C\uB2C8
       \uC54C\uC544\uB450\uACE0"
     - "\uC694\uC998 \uC950\uAC00 \uB9CE\uC774 \uACF5\uACA9\uC801\uC774\uB2C8 \uC870\uC2EC\uD558\uB834"
+    - "\uC950\uB294 \uB208\uC774 \uC548 \uC88B\uC544\uC11C \uC55E\uBC16\uC5D0 \uBABB
+      \uBCF4\uB2C8 \uADF8\uAC78 \uC774\uC6A9\uD574\uBCF4\uB834"
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -416,6 +432,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -436,6 +453,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: chief_cleanup
     cleanupQuestId: 
@@ -457,6 +475,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -476,6 +495,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
@@ -497,6 +517,78 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
     startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_samguksagi_request
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uAE40\uC11D\uB3CC"
+    lines:
+    - "\uC77C\uB2E8 \uC5B4\uC11C \u300C\uC0BC\uAD6D\uC0AC\uAE30\u300D\uB97C \uCC3D\uACE0\uC5D0\uC11C
+      \uAC00\uC838\uC624\uB834"
+    choicePoints:
+    - afterLine: 1
+      choices:
+      - text: "\uB135"
+        nextDialogueId: chief_samguksagi_yes
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uC2EB\uC5B4\uC694"
+        nextDialogueId: chief_samguksagi_no
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_samguksagi_yes
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uAE40\uC11D\uB3CC"
+    lines:
+    - "\uBE68\uB9AC \uAC00\uC838\uC624\uB834"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: protect_samguksagi
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_samguksagi_no
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uAE40\uC11D\uB3CC"
+    lines:
+    - "\uC7A5\uB09C\uCE58\uC9C0 \uB9D0\uACE0 \uBE68\uB9AC \uB2E4\uB140\uC624\uB834"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: protect_samguksagi
     completeQuestId: 
     cleanupQuestId: 
