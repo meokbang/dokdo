@@ -87,6 +87,7 @@
     <Compile Include="Assets\Scripts\DialogueChoiceView.cs" />
     <Compile Include="Assets\Scripts\MapTransitionManager.cs" />
     <Compile Include="Assets\Scripts\GameSessionManager.cs" />
+    <Compile Include="Assets\Scripts\MenuSelectionScale.cs" />
     <Compile Include="Assets\Scripts\OpeningSequence.cs" />
     <Compile Include="Assets\Scripts\DiscussionScenario.cs" />
     <Compile Include="Assets\Scripts\PlayTimeManager.cs" />
@@ -123,6 +124,7 @@
     <None Include="Assets\TextMesh Pro\Shaders\TMP_Bitmap.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro_Mobile.cginc" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF SSD.shader" />
+    <None Include="Assets\UI\Fonts\GowunDodum\OFL.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Surface-Mobile.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\SDFFunctions.hlsl" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Surface.shader" />

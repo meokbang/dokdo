@@ -6,13 +6,16 @@ using UnityEngine.UI;
 using UButton = UnityEngine.UI.Button;
 
 /// <summary>
-/// 유물 인벤토리의 10칸 목록, 3개 페이지, 상세 창과 보유 여부를 관리합니다.
+/// 유물 인벤토리의 8열×2행 목록, 상세 창과 보유 여부를 관리합니다.
 /// 보유 여부는 현재 실행 중에만 유지하며, 저장/불러오기 기능이 구현되기 전에는 자동으로 불러오지 않습니다.
 /// </summary>
 public sealed class RelicInventoryController : MonoBehaviour
 {
-    private const int SlotsPerPage = 10;
-    private const int PageCount = 3;
+    private const int Columns = 8;
+    private const int Rows = 2;
+    private const int SlotsPerPage = Columns * Rows;
+    private static int PageCount => (Relics.Length + SlotsPerPage - 1) / SlotsPerPage;
+    private int AvailableSlots => Mathf.Min(slotButtons.Count, Relics.Length - page * SlotsPerPage);
 
     // 포인터가 슬롯인지, 하단 기능 버튼인지 구분합니다.
     private enum Selection { Slot, PreviousPage, NextPage, Back }
@@ -80,6 +83,7 @@ public sealed class RelicInventoryController : MonoBehaviour
 
     private readonly List<UButton> slotButtons = new();
     private readonly List<Image> slotImages = new();
+    private readonly List<UButton> detailButtons = new();
     private GameObject inventoryWindow;
     private GameObject detailWindow;
     private RectTransform pointer;
@@ -87,6 +91,7 @@ public sealed class RelicInventoryController : MonoBehaviour
     private Text detailName;
     private Text detailDescription;
     private Text detailOwned;
+    private Text detailCounter;
     private Image detailImage;
     private MenuNavigationController menuController;
     private UButton previousPageButton;
@@ -97,6 +102,9 @@ public sealed class RelicInventoryController : MonoBehaviour
     private int detailRelicIndex;
     private Selection selection;
     private bool wasInventoryVisible;
+    private int detailClosedFrame = -1;
+    private int detailSelectedButton;
+    private int detailOpenedFrame = -1;
 
     private void Awake()
     {
@@ -108,6 +116,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         detailName = Find("RelicInventoryWindowDetail/ItemName")?.GetComponent<Text>();
         detailDescription = Find("RelicInventoryWindowDetail/ItemDesc")?.GetComponent<Text>();
         detailOwned = Find("RelicInventoryWindowDetail/IsOwned")?.GetComponent<Text>();
+        detailCounter = Find("RelicInventoryWindowDetail/ItemCounter")?.GetComponent<Text>();
         detailImage = Find("RelicInventoryWindowDetail/ItemImage")?.GetComponent<Image>();
         menuController = GetComponent<MenuNavigationController>();
 
@@ -131,20 +140,22 @@ public sealed class RelicInventoryController : MonoBehaviour
         // 이 버튼은 범용 뒤로가기 상태를 거치지 않고 항상 Menu로 돌아갑니다.
         if (backButton != null) backButton.onClick.AddListener(ReturnToMainMenu);
         AddButton("RelicInventoryWindowDetail/GoBacktoInv(Esc)", CloseDetail);
+        AddButton("RelicInventoryWindowDetail/PreviousItem", () => ShowAdjacentDetail(-1));
+        AddButton("RelicInventoryWindowDetail/NextItem", () => ShowAdjacentDetail(1));
+        foreach (string name in new[] { "PreviousItem", "NextItem", "GoBacktoInv(Esc)" })
+        {
+            var button = Find("RelicInventoryWindowDetail/" + name)?.GetComponent<UButton>();
+            if (button != null) detailButtons.Add(button);
+        }
         RefreshPage();
     }
 
     private void Update()
     {
+        if (Time.frameCount == detailClosedFrame) return;
         if (detailWindow != null && detailWindow.activeSelf)
         {
-            if (Keyboard.current != null)
-            {
-                if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame) ShowAdjacentDetail(-1);
-                else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame) ShowAdjacentDetail(1);
-                // 상세 창은 확인 키 또는 메뉴/뒤로가기 키로 목록으로 돌아갑니다.
-                else if (GameplayInput.MenuPressed || GameplayInput.ConfirmPressed) CloseDetail();
-            }
+            UpdateDetailNavigation();
             return;
         }
 
@@ -182,7 +193,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         else if (GameplayInput.ConfirmPressed) ActivateSelection();
     }
 
-    /// <summary>10칸(2행×5열) 유물 슬롯에서 상하좌우 이동과 화면 끝 페이지 순환을 처리합니다.</summary>
+    /// <summary>16칸(2행×8열) 유물 슬롯에서 상하좌우 이동과 화면 끝 페이지 순환을 처리합니다.</summary>
     private void MovePointer(int rowDirection, int columnDirection)
     {
         if (selection != Selection.Slot)
@@ -191,21 +202,22 @@ public sealed class RelicInventoryController : MonoBehaviour
             return;
         }
 
-        int row = selectedSlot / 5;
-        int column = selectedSlot % 5;
+        int row = selectedSlot / Columns;
+        int column = selectedSlot % Columns;
 
         if (rowDirection != 0)
         {
             int nextRow = row + rowDirection;
-            if (nextRow >= 0 && nextRow < 2) SelectSlot(nextRow * 5 + column);
+            if (nextRow >= 0 && nextRow < Rows) SelectSlot(nextRow * Columns + column);
             else if (rowDirection > 0) SelectBottomControl(column);
             return;
         }
 
         int nextColumn = column + columnDirection;
-        if (nextColumn >= 0 && nextColumn < 5)
+        if (nextColumn >= 0 && nextColumn < Columns)
         {
-            SelectSlot(row * 5 + nextColumn);
+            int nextSlot = row * Columns + nextColumn;
+            if (nextSlot < AvailableSlots) SelectSlot(nextSlot);
             return;
         }
 
@@ -219,39 +231,39 @@ public sealed class RelicInventoryController : MonoBehaviour
     {
         if (selection == Selection.Back)
         {
-            if (rowDirection < 0) SelectSlot(5);
-            else if (columnDirection > 0) SelectControl(Selection.PreviousPage);
+            if (rowDirection < 0) SelectSlot(SlotsPerPage - 1);
+            else if (columnDirection < 0) SelectControl(Selection.NextPage);
             return;
         }
 
         if (selection == Selection.PreviousPage)
         {
-            if (rowDirection < 0) SelectSlot(6);
-            else if (columnDirection < 0) SelectControl(Selection.Back);
+            if (rowDirection < 0) SelectSlot(Columns + 2);
             else if (columnDirection > 0) SelectControl(Selection.NextPage);
             return;
         }
 
         if (selection == Selection.NextPage)
         {
-            if (rowDirection < 0) SelectSlot(8);
+            if (rowDirection < 0) SelectSlot(Columns + 4);
             else if (columnDirection < 0) SelectControl(Selection.PreviousPage);
+            else if (columnDirection > 0) SelectControl(Selection.Back);
         }
     }
 
     private void SelectBottomControl(int column)
     {
         // 하단 컨트롤은 화면상의 가로 위치에 가까운 버튼으로 진입합니다.
-        // 왼쪽은 뒤로가기, 가운데는 이전 페이지, 오른쪽은 다음 페이지입니다.
-        if (column == 0) SelectControl(Selection.Back);
-        else if (column <= 2) SelectControl(Selection.PreviousPage);
-        else SelectControl(Selection.NextPage);
+        // 왼쪽부터 이전 페이지, 다음 페이지, 우측 메모의 뒤로가기입니다.
+        if (column <= 3) SelectControl(Selection.PreviousPage);
+        else if (column <= 5) SelectControl(Selection.NextPage);
+        else SelectControl(Selection.Back);
     }
 
-    /// <summary>방향에 따라 3개 페이지를 순환하고, 현재 포인터 종류를 유지해 다시 배치합니다.</summary>
+    /// <summary>방향에 따라 페이지를 순환하고, 현재 포인터 종류를 유지해 다시 배치합니다.</summary>
     private void ChangePage(int direction)
     {
-        // 첫/마지막 페이지에서도 끊기지 않고 3개 페이지를 순환합니다.
+        // 첫/마지막 페이지에서도 끊기지 않고 순환합니다.
         page = (page + direction + PageCount) % PageCount;
         RefreshPage();
         if (selection == Selection.Slot) SelectSlot(selectedSlot);
@@ -261,7 +273,7 @@ public sealed class RelicInventoryController : MonoBehaviour
     /// <summary>현재 페이지의 슬롯 번호를 전체 유물 번호로 변환해 상세 창을 엽니다.</summary>
     private void OpenDetail(int slot)
     {
-        if (slot < 0 || slot >= slotButtons.Count) return;
+        if (slot < 0 || slot >= AvailableSlots) return;
         SelectSlot(slot);
 
         int relicIndex = page * SlotsPerPage + selectedSlot;
@@ -269,6 +281,31 @@ public sealed class RelicInventoryController : MonoBehaviour
 
         if (inventoryWindow != null) inventoryWindow.SetActive(false);
         if (detailWindow != null) detailWindow.SetActive(true);
+        detailOpenedFrame = Time.frameCount;
+        SelectDetailButton(detailButtons.Count - 1);
+    }
+
+    private void SelectDetailButton(int index)
+    {
+        if (detailButtons.Count == 0) return;
+        detailSelectedButton = (index + detailButtons.Count) % detailButtons.Count;
+        EventSystem.current?.SetSelectedGameObject(null);
+        MenuSelectionScale.Select((RectTransform)detailButtons[detailSelectedButton].transform);
+    }
+
+    private void UpdateDetailNavigation()
+    {
+        var keyboard = Keyboard.current;
+        if (keyboard == null || Time.frameCount == detailOpenedFrame) return;
+        if (GameplayInput.MenuPressed) { CloseDetail(); return; }
+        if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame ||
+            keyboard.aKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame)
+            SelectDetailButton(detailSelectedButton - 1);
+        else if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame ||
+                 keyboard.dKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame)
+            SelectDetailButton(detailSelectedButton + 1);
+        else if (GameplayInput.ConfirmPressed && detailButtons.Count > 0)
+            detailButtons[detailSelectedButton].onClick.Invoke();
     }
 
     private void ShowAdjacentDetail(int direction)
@@ -288,10 +325,11 @@ public sealed class RelicInventoryController : MonoBehaviour
 
         RelicData relic = Relics[relicIndex];
         bool isOwned = IsOwned(relicIndex);
+        if (detailCounter != null) detailCounter.text = $"도감 {relicIndex + 1:00} / {Relics.Length:00}";
         // 미보유 유물은 목록에서는 이미지로 구분하되, 상세 정보는 숨겨 수집 동기를 유지합니다.
         if (detailName != null) detailName.text = isOwned ? relic.Name : "???";
         if (detailDescription != null)
-            detailDescription.text = isOwned ? relic.Description : "아직 얻지 못한 유물입니다.";
+            detailDescription.text = isOwned ? relic.Description : "아직 발견하지 못한 유물입니다.\n독도를 탐험하며 수집해 보세요.";
         if (detailImage != null)
         {
             // 목록에서 선택한 유물의 이미지를 상세창에도 같은 순서로 표시합니다.
@@ -303,27 +341,32 @@ public sealed class RelicInventoryController : MonoBehaviour
         }
         if (detailOwned != null)
         {
-            detailOwned.text = isOwned ? "보유함" : "보유하지 않음";
+            detailOwned.text = isOwned ? "수집 완료" : "미수집";
             // 보유 여부를 글자뿐 아니라 색으로도 즉시 구분할 수 있게 표시합니다.
             detailOwned.color = isOwned
-                ? new Color(0.1f, 0.7f, 0.2f, 1f)
-                : new Color(0.85f, 0.15f, 0.15f, 1f);
+                ? new Color(0.24f, 0.42f, 0.25f, 1f)
+                : new Color(0.51f, 0.35f, 0.24f, 1f);
         }
     }
 
     /// <summary>상세 창을 닫고, 마지막으로 보던 유물 슬롯에 포인터를 복원합니다.</summary>
     private void CloseDetail()
     {
-        if (detailWindow != null) detailWindow.SetActive(false);
-        if (inventoryWindow != null) inventoryWindow.SetActive(true);
+        detailClosedFrame = Time.frameCount;
+        if (menuController != null) menuController.ReturnToRelicInventory();
+        else
+        {
+            if (detailWindow != null) detailWindow.SetActive(false);
+            if (inventoryWindow != null) inventoryWindow.SetActive(true);
+        }
         wasInventoryVisible = true;
         SelectSlot(selectedSlot);
     }
 
     private void SelectSlot(int slot)
     {
-        if (slotButtons.Count == 0) return;
-        selectedSlot = Mathf.Clamp(slot, 0, slotButtons.Count - 1);
+        if (AvailableSlots <= 0) return;
+        selectedSlot = Mathf.Clamp(slot, 0, AvailableSlots - 1);
         selection = Selection.Slot;
         // 포인터는 이 컨트롤러가 직접 관리하므로 EventSystem에는 선택을 남기지 않습니다.
         EventSystem.current?.SetSelectedGameObject(null);
@@ -385,6 +428,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         pointer.gameObject.SetActive(true);
         pointer.SetAsLastSibling();
         MenuPointerVisual.Apply(pointer);
+        MenuSelectionScale.Select(target);
 
         Vector3[] corners = GetWorldRectCorners(target);
         Vector3 targetCenter = (corners[0] + corners[2]) * 0.5f;
@@ -425,7 +469,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         };
     }
 
-    /// <summary>페이지 번호와 10개 슬롯 아이콘을 갱신하고, 미보유 아이템에는 반투명 표시를 적용합니다.</summary>
+    /// <summary>페이지 번호와 슬롯 아이콘을 갱신하고, 마지막 페이지의 빈 칸은 선택하지 못하게 합니다.</summary>
     private void RefreshPage()
     {
         if (pageNumber != null) pageNumber.text = (page + 1) + " / " + PageCount;
@@ -433,10 +477,15 @@ public sealed class RelicInventoryController : MonoBehaviour
         for (int slot = 0; slot < slotImages.Count; slot++)
         {
             int relicIndex = page * SlotsPerPage + slot;
+            bool hasRelic = relicIndex < Relics.Length;
+            slotButtons[slot].interactable = hasRelic;
+            var background = slotButtons[slot].GetComponent<Image>();
+            // 창에 그려진 칸과 유물 아이콘만 표시하고, 투명 Image는 클릭 영역으로 유지합니다.
+            if (background != null) background.color = Color.clear;
             Image icon = slotImages[slot];
             if (icon == null) continue;
 
-            Sprite relicSprite = relicIndex < relicSprites.Length ? relicSprites[relicIndex] : null;
+            Sprite relicSprite = hasRelic && relicIndex < relicSprites.Length ? relicSprites[relicIndex] : null;
             icon.sprite = relicSprite;
             icon.enabled = relicSprite != null;
 
