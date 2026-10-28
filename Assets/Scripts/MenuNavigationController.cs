@@ -1334,6 +1334,7 @@ private void SaveCurrentGame(int slot)
     };
 
     // 파일 저장에 성공했을 때만 성공 메시지를 출력합니다.
+    StorageBookState.Capture(data);
     bool success = SaveFileManager.Save(slot, data);
 
     if (success)

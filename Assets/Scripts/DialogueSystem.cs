@@ -8,6 +8,7 @@ public class DialogueSystem : MonoBehaviour
 {
     /// <summary>대화가 정상적으로 끝난 대상입니다. 쓰레기처럼 대화 후 사라지는 오브젝트가 구독합니다.</summary>
     public event System.Action<GameObject> DialogueCompleted;
+    public event System.Action<GameObject, int> ChoiceSelected;
     [Header("대사와 공유 진행도")]
     [SerializeField] DialogueDatabase database;
     [SerializeField] int progress;
@@ -357,6 +358,7 @@ public class DialogueSystem : MonoBehaviour
         // 선택 결과를 먼저 플레이어의 대사로 보여준 뒤 다음 입력에서 분기한다.
         pendingChoice = choice;
         pendingNext = next;
+        ChoiceSelected?.Invoke(interactionTarget, index);
         openedFrame = Time.frameCount;
         SetSpeaker(playerSpeakerName);
         bodyText.text = PlayerIdentity.ResolveText(choice.text);

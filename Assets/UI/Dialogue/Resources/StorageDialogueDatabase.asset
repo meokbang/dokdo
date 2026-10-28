@@ -1,0 +1,184 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 928f2586fb207c94f985c75c3dc2b069, type: 3}
+  m_Name: StorageDialogueDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueDatabase
+  entries:
+  - objectName: 
+    dialogueId: storage_book_0
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uC0BC\uAD6D\uC0AC\uAE30"
+    lines:
+    - "\uC6B0\uC0B0\uAD6D\uC758 \uC704\uCE58\uB294 \uC815\uB3D9\uCABD \uBC14\uB2E4\uC5D0
+      \uC788\uB294 \uC12C\uC774\uB2E4."
+    - "\uC6B0\uC0B0\uAD6D \uC0AC\uB78C\uB4E4\uC740 \uC9C0\uC138\uAC00 \uD5D8\uD558\uACE0
+      \uC0AC\uB098\uC6B0\uBA70 \uC6B0\uB454\uD558\uC5EC \uD798\uC73C\uB85C \uBCF5\uC18D\uC2DC\uD0A4\uAE30
+      \uC5B4\uB824\uC6E0\uB2E4."
+    - "\uC774\uC0AC\uBD80\uAC00 \uB098\uBB34\uB85C \uB9CC\uB4E0 \uC0AC\uC790\uB97C
+      \uB9CC\uB4E4\uC5B4 \uC804\uD568\uC5D0 \uB098\uB204\uC5B4 \uC2E3\uACE0 \uADF8
+      \uB098\uB77C \uD574\uC548\uC5D0 \uC774\uB974\uB800\uB2E4."
+    - "\uD56D\uBCF5\uD558\uC9C0 \uC54A\uC73C\uBA74 \uC774 \uC0AC\uB098\uC6B4 \uC9D0\uC2B9\uC744
+      \uD480\uACA0\uB2E4\uACE0 \uC18D\uC774\uBA70 \uC704\uD611\uD558\uC790 \uC6B0\uC0B0\uAD6D
+      \uC0AC\uB78C\uB4E4\uC774 \uB450\uB824\uC6CC\uD558\uC5EC \uC989\uC2DC \uD56D\uBCF5\uD558\uC600\uB2E4."
+    - "\uC6B0\uC0B0\uAD6D\uC740 \uC2E0\uB77C\uC5D0 \uBCF5\uC18D\uB418\uC5C8\uC73C\uBA70,
+      \uB9E4\uB144 \uD1A0\uC0B0\uBB3C\uC744 \uBC14\uCE58\uAC8C \uB418\uC5C8\uB2E4."
+    - ...
+    - "\uC774 \uCC45\uC744 \uAC00\uC838\uAC00\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
+    choicePoints:
+    - afterLine: 7
+      choices:
+      - text: "\uAC00\uC838\uAC04\uB2E4"
+        nextDialogueId: 
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uB2E4\uB978 \uCC45\uC744 \uACE0\uB978\uB2E4"
+        nextDialogueId: 
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: 
+    dialogueId: storage_book_1
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uC81C\uC655\uC6B4\uAE30 \uB2E8\uAD70"
+    lines:
+    - "\uD658\uC778\uC758 \uC190\uC790\uC778 \uD658\uC6C5\uC774 \uD558\uB298\uC5D0\uC11C
+      \uB545\uC73C\uB85C \uB0B4\uB824\uC654\uB2E4."
+    - "\uC5B4\uB290 \uB0A0 \uD638\uB791\uC774\uC640 \uACF0\uC774 \uD658\uC6C5\uC744
+      \uCC3E\uC544\uC640 \uC778\uAC04\uC774 \uB418\uACE0 \uC2F6\uB2E4\uACE0 \uD588\uB2E4."
+    - "\uADF8\uB798\uC11C \uD658\uC6C5\uC740 \uB3D9\uAD74\uC5D0\uC11C 100\uC77C \uB3D9\uC548
+      \uC465\uACFC \uB9C8\uB298\uC744 \uBA39\uACE0 \uC9C0\uB0B4\uBA74 \uC778\uAC04\uC774
+      \uB418\uAC8C \uD574\uC8FC\uACA0\uB2E4\uACE0 \uC57D\uC18D\uD588\uB2E4."
+    - "\uADF8\uB807\uAC8C \uD638\uB791\uC774\uC640 \uACF0\uC740 \uB3D9\uAD74\uC5D0\uC11C
+      \uC465\uACFC \uB9C8\uB298\uC744 \uBA39\uC73C\uBA70 \uC9C0\uB0B4\uB2E4\uAC00
+      \uD638\uB791\uC774\uAC00 \uACB0\uAD6D \uBC84\uD2F0\uC9C0 \uBABB\uD558\uACE0
+      \uB3C4\uB9DD\uCCE4\uB2E4."
+    - "\uADF8\uB9AC\uACE0 \uACF0\uC740 21\uC77C \uB9CC\uC5D0 \uC778\uAC04\uC774 \uB418\uC5B4\uC11C
+      \uB3D9\uAD74\uC744 \uBE60\uC838\uB098\uC654\uB2E4."
+    - ...
+    - "\uC774 \uCC45\uC744 \uAC00\uC838\uAC00\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
+    choicePoints:
+    - afterLine: 7
+      choices:
+      - text: "\uAC00\uC838\uAC04\uB2E4"
+        nextDialogueId: 
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uB2E4\uB978 \uCC45\uC744 \uACE0\uB978\uB2E4"
+        nextDialogueId: 
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: 
+    dialogueId: storage_book_2
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uB3D9\uBA85\uC655\uD3B8 \uC8FC\uBABD"
+    lines:
+    - "\uAE08\uC640\uC655\uC774 \uC5B4\uB290 \uB0A0 \uC2E0\uD558\uB4E4\uACFC \uAC15\uC5D0
+      \uB180\uB7EC \uAC14\uB294\uB370 \uAC70\uAE30\uC5D0 \uC6EC \uC5EC\uC790\uAC00
+      \uC6B8\uACE0 \uC788\uC5C8\uB2E4."
+    - "\uADF8 \uC5EC\uC790\uC640 \uC774\uC57C\uAE30\uB97C \uD574\uBCF4\uB2C8 \uC790\uC2E0\uC740
+      \uAC15\uC758 \uC2E0 \uD558\uBC31\uC758 \uB538 \uC720\uD654\uC778\uB370 \uD558\uB298\uC5D0\uC11C
+      \uB0B4\uB824\uC628 \uD574\uBAA8\uC218\uC640 \uACB0\uD63C\uD558\uC5EC \uD589\uBCF5\uD558\uAC8C
+      \uC0B4\uB824\uACE0 \uD588\uB294\uB370"
+    - "\uD574\uBAA8\uC218\uAC00 \uC5B4\uB290 \uB0A0 \uD558\uB298\uB85C \uB3CC\uC544\uAC00
+      \uBD10\uC57C \uD55C\uB2E4\uACE0 \uD558\uACE0 \uD558\uB298\uB85C \uB3CC\uC544\uAC00
+      \uBC84\uB824 \uD63C\uC790 \uB0A8\uACA8\uC84C\uB2E4\uACE0 \uD588\uB2E4."
+    - "\uAE08\uC640\uC655\uC740 \uC720\uD654\uBD80\uC778\uC744 \uB370\uB824\uC654\uB2E4.
+      \uADF8 \uC774\uD6C4 \uD587\uBE5B\uC774 \uC790\uAFB8 \uC720\uD654\uBD80\uC778\uC744
+      \uCAD3\uC544\uB2E4\uB154\uACE0 \uC5BC\uB9C8 \uC548 \uAC00 \uC720\uD654\uBD80\uC778\uC740
+      \uC54C\uC744 \uB0B3\uC558\uB2E4."
+    - ...
+    - "\uC774 \uCC45\uC744 \uAC00\uC838\uAC00\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
+    choicePoints:
+    - afterLine: 6
+      choices:
+      - text: "\uAC00\uC838\uAC04\uB2E4"
+        nextDialogueId: 
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uB2E4\uB978 \uCC45\uC744 \uACE0\uB978\uB2E4"
+        nextDialogueId: 
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: 
+    dialogueId: storage_book_3
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uC0BC\uAD6D\uC9C0"
+    lines:
+    - "\uC720\uBE44, \uAD00\uC6B0, \uC7A5\uBE44\uAC00 \uBCF5\uC22D\uC544\uB098\uBB34
+      \uC544\uB798\uC5D0\uC11C \uD615\uC81C\uAC00 \uB418\uAE30\uB85C \uB9F9\uC138\uB97C
+      \uD558\uBA70 \uC774\uB974\uAE30\uB97C"
+    - "\"\uD0DC\uC5B4\uB09C \uACF3\uACFC \uC2DC\uB294 \uB2EC\uB77C\uB3C4 \uD55C\uB0A0\uD55C\uC2DC\uC5D0
+      \uC8FD\uAE30\uB97C \uC18C\uB9DD\uD569\uB2C8\uB2E4\"\uB77C\uACE0 \uD558\uC600\uB2E4."
+    - ...
+    - "\uC774 \uCC45\uC744 \uAC00\uC838\uAC00\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
+    choicePoints:
+    - afterLine: 4
+      choices:
+      - text: "\uAC00\uC838\uAC04\uB2E4"
+        nextDialogueId: 
+        changeProgress: 0
+        progressAfterChoice: 0
+      - text: "\uB2E4\uB978 \uCC45\uC744 \uACE0\uB978\uB2E4"
+        nextDialogueId: 
+        changeProgress: 0
+        progressAfterChoice: 0
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 

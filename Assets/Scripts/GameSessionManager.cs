@@ -20,7 +20,8 @@ public class GameSessionManager : MonoBehaviour
         PlayerTools.Restore(false);
         ChiefDialogue.RestoreProgress(0);
         ChiefDialogue.RestoreVillageArrivalNarration(false);
-        QuestRegistry.ResetQuest("protect_samguksagi");
+        StorageBookState.BeginNewGame();
+        MapTransitionManager.Instance.ClearReturnHistory();
         TrashCollection.Restore(0, null);
     }
 
@@ -49,6 +50,7 @@ public class GameSessionManager : MonoBehaviour
             collectedTrashIds = TrashCollection.CollectedIds,
             playTimeSeconds = PlayTimeManager.Instance != null ? PlayTimeManager.Instance.PlayTimeSeconds : 0
         };
+        StorageBookState.Capture(data);
         if (SaveFileManager.Save(slot, data)) pendingInitialSaveSlot = 0;
     }
 
@@ -102,7 +104,7 @@ public class GameSessionManager : MonoBehaviour
 
     // 두 탐험 씬은 같은 메뉴의 저장/불러오기와 시간 관리를 사용합니다.
     private static bool IsGameplayScene(string path) =>
-        path == GameplayScenePath || path == "Assets/Scenes/MainGameScene.unity";
+        path == GameplayScenePath || path == "Assets/Scenes/MainGameScene.unity" || path == StorageBookState.StorageScenePath;
 
     // 씬을 이동하는 동안 보관할 저장 데이터입니다.
     private SaveData pendingData;
@@ -203,6 +205,7 @@ public class GameSessionManager : MonoBehaviour
     {
         IsLoading = true;
         pendingData = data;
+        MapTransitionManager.Instance.ClearReturnHistory();
 
         // 현재 씬의 플레이어를 멈춥니다.
         Move oldPlayer = FindPlayer(SceneManager.GetActiveScene());
@@ -304,8 +307,7 @@ public class GameSessionManager : MonoBehaviour
             TrashCollection.Restore(data.collectedTrashCount, data.collectedTrashIds);
             ChiefDialogue.RestoreProgress(data.chiefDialogueStage);
             ChiefDialogue.RestoreVillageArrivalNarration(data.villageArrivalNarrationShown);
-            QuestRegistry.ResetQuest("protect_samguksagi");
-            if (data.protectSamguksagiQuestStarted) QuestRegistry.StartQuest("protect_samguksagi");
+            StorageBookState.Restore(data);
             MarkLoadedSession();
         }
         else

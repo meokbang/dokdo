@@ -592,3 +592,24 @@ MonoBehaviour:
     startQuestId: protect_samguksagi
     completeQuestId: 
     cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
+    dialogueId: chief_wrong_storage_book
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uAE40\uC11D\uB3CC"
+    lines:
+    - "\uC774 \uCC45\uC774 \uC544\uB2C8\uB780\uB2E4"
+    - "\uB2E4\uC2DC \uCC3E\uC544\uC624\uB834"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 

@@ -152,6 +152,8 @@ public class PlayerInteraction : MonoBehaviour
         lastInteractionStatus = "대상: " + target.name;
         var door = target.GetComponent<SceneTransition>();
         if (door != null) { door.TryInteract(movement); return; }
+        var book = target.GetComponent<StorageBookInteraction>();
+        if (book != null) { book.TryRead(movement); return; }
         var paper = target.GetComponent<PaperNote>();
         if (paper != null) { paper.TryRead(movement); return; }
         var trash = target.GetComponent<TrashPickup>();

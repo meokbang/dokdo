@@ -17,6 +17,10 @@ public class SaveData
     public int chiefDialogueStage;
     public bool villageArrivalNarrationShown;
     public bool protectSamguksagiQuestStarted;
+    public bool storageBookStateSaved;
+    public int[] storageBookOrder;
+    public int carriedStorageBook = -1;
+    public int samguksagiQuestState;
     public int collectedTrashCount;
     public string[] collectedTrashIds;
 

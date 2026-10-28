@@ -53,7 +53,8 @@ public sealed class ChiefDialogue : MonoBehaviour
             dialogue = next;
             dialogue.DialogueCompleted += Finished;
         }
-        string id = Progress == Stage.CleanupCompleted ? "chief_samguksagi_request" :
+        string id = Progress == Stage.CleanupCompleted ?
+            (StorageBookState.HasWrongBook ? "chief_wrong_storage_book" : "chief_samguksagi_request") :
             Progress == Stage.FirstMeeting ? "chief_first" :
             Progress == Stage.Declined ? "chief_reconsider" :
             Progress == Stage.Accepted ? "chief_ready" :
@@ -67,6 +68,7 @@ public sealed class ChiefDialogue : MonoBehaviour
         if (target != gameObject) return;
         switch (dialogue.LastCompletedDialogueId)
         {
+            case "chief_wrong_storage_book": StorageBookState.ReturnWrongBook(); break;
             case "chief_reject": Progress = Stage.Declined; break;
             case "chief_accept": Progress = Stage.Accepted; break;
             case "chief_depart": StartCoroutine(Depart()); break;
