@@ -16,6 +16,7 @@ public class SaveData
     public bool hasCarpentryGloves;
     public int chiefDialogueStage;
     public bool villageArrivalNarrationShown;
+    public bool protectSamguksagiQuestStarted;
     public int collectedTrashCount;
     public string[] collectedTrashIds;
 

@@ -131,7 +131,7 @@ public class DialogueSystem : MonoBehaviour
     }
 
     // 씬 이벤트/토론도 기존 페이지 나누기와 글자 표시를 그대로 사용한다.
-    public bool ShowConversation(string speaker, string[] lines, System.Action onCompleted, bool isPlayerLine = false, bool keepHistory = false)
+    public bool ShowConversation(string speaker, string[] lines, System.Action onCompleted, bool isPlayerLine = false, bool keepHistory = false, Move speakerPlayer = null)
     {
         if (IsOpen || lines == null || lines.Length == 0 || panel == null || speakerText == null || bodyText == null) return false;
         if (!keepHistory) DialogueHistoryView.ClearConversation();
@@ -139,7 +139,8 @@ public class DialogueSystem : MonoBehaviour
         eventPlayerLine = isPlayerLine;
         interactionObjectName = speaker ?? "";
         current = new DialogueDatabase.Entry { speakerName = speaker ?? "", lines = lines };
-        player = null;
+        player = speakerPlayer;
+        if (player != null) player.SetDialogueInputBlocked(true);
         lineIndex = 0;
         openedFrame = Time.frameCount;
         lastAdvancedFrame = -1;
@@ -394,6 +395,7 @@ public class DialogueSystem : MonoBehaviour
         var callback = completed && IsOpen ? completionCallback : null;
         completionCallback = null;
         GameObject completedTarget = completed && IsOpen ? interactionTarget : null;
+        bool hideTarget = completed && IsOpen && current != null && current.hideInteractionTargetOnFinish;
         LastCompletedDialogueId = completed && IsOpen && current != null ? current.dialogueId : null;
         if (completed && IsOpen)
         {
@@ -417,6 +419,7 @@ public class DialogueSystem : MonoBehaviour
         callback?.Invoke();
         // UI를 닫은 뒤 알리므로, 구독자가 대상 오브젝트를 안전하게 제거할 수 있습니다.
         if (completedTarget != null) DialogueCompleted?.Invoke(completedTarget);
+        if (hideTarget && completedTarget != null) completedTarget.SetActive(false);
     }
 
     void OnDisable() { Close(false); }
