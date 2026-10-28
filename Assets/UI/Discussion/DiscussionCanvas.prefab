@@ -808,7 +808,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e05fa3bb1d669641b86b94a4efe3270, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiscussionController
-  grantStartingEvidence: 1
   scenario: {fileID: 11400000, guid: a06bc43ea88fa074aaa73f4060c76657, type: 2}
   dialogue: {fileID: 8925207169063744872}
   choiceView: {fileID: 8876901505639560519}

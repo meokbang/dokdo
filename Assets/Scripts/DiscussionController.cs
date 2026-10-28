@@ -7,9 +7,6 @@ using UnityEngine;
 public class DiscussionController : MonoBehaviour
 {
     public enum Phase { Dialogue, Evidence, Statements, Strategy, Finished }
-    [Header("시작 증거품 지급")]
-    [Tooltip("켜면 시작 시 증거품 4개를 지급합니다. 끄면 기존 인벤토리 보유 정보만 사용합니다.")]
-    [SerializeField] bool grantStartingEvidence = true;
     [Header("토론 데이터")]
     [SerializeField] DiscussionScenario scenario;
     [Header("씬 UI 연결")]
@@ -26,7 +23,6 @@ public class DiscussionController : MonoBehaviour
     bool hintUnlocked;
     TextMeshProUGUI historyHint;
     public Phase CurrentPhase => phase;
-    public bool GrantStartingEvidence { get => grantStartingEvidence; set => grantStartingEvidence = value; }
 
     void Start()
     {
@@ -43,8 +39,6 @@ public class DiscussionController : MonoBehaviour
         evidenceView.Hide();
         choiceHost.gameObject.SetActive(false);
         hintButton.gameObject.SetActive(false);
-        if (grantStartingEvidence)
-            foreach (var item in scenario.evidence) RelicInventoryController.SetOwned(item.relicIndex, true);
         Say(scenario.fishermanName, scenario.openingLines, ShowEvidence);
     }
 
