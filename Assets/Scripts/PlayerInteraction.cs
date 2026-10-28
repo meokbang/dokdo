@@ -160,6 +160,8 @@ public class PlayerInteraction : MonoBehaviour
         if (trash != null) { trash.Collect(); lastInteractionStatus = "쓰레기 수집: " + TrashCollection.Count + " / 10"; return; }
         var chief = target.GetComponent<ChiefDialogue>();
         if (chief != null) { chief.TryTalk(movement); return; }
+        var fisherman = target.GetComponent<BadFishermanInteraction>();
+        if (fisherman != null) { fisherman.TryTalk(movement); return; }
         var rat = target.GetComponent<RatController>();
         if (rat != null) { rat.Interact(movement); return; }
         if (target.CompareTag(PushableRockTag))

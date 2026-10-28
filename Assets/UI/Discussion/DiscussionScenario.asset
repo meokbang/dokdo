@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DiscussionScenario
   fishermanName: "\uB098\uC05C \uC5B4\uBD80"
   playerName: "\uD50C\uB808\uC774\uC5B4"
-  chiefName: "\uCD0C\uC7A5"
+  chiefName: "\uCD0C\uC7A5(\uAE40\uC11D\uB3CC)"
   openingLines:
   - "\uADF8 \uB204\uAD6C\uC5D0 \uB545\uB3C4 \uC544\uB2CC\uB370 \uC65C \uB108\uB124\uAC00
     \uB9C9\uC73C\uB824\uB4DC\uB0D0!"

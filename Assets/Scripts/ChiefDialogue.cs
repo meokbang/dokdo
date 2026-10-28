@@ -39,12 +39,18 @@ public sealed class ChiefDialogue : MonoBehaviour
         initialPosition = transform.position;
         if (dialogueDatabase == null) dialogueDatabase = Resources.Load<DialogueDatabase>("ChiefDialogueDatabase");
         ApplyPosition();
+        // 삼국사기를 가져온 뒤의 어부 등장과 공통 대화는 별도 컴포넌트가 담당합니다.
+        if (GetComponent<FishermanConfrontation>() == null)
+            gameObject.AddComponent<FishermanConfrontation>();
     }
     public static void RestoreVillageArrivalNarration(bool shown) => VillageArrivalNarrationShown = shown;
 
     public bool TryTalk(Move player)
     {
         if (IsTransitioning || player == null || dialogueDatabase == null) return false;
+        var confrontation = GetComponent<FishermanConfrontation>();
+        if (confrontation != null && confrontation.IsAvailable)
+            return confrontation.TryTalk(player);
         var next = DialogueSystem.FindFor(gameObject);
         if (next == null || next.IsOpen) return false;
         if (dialogue != next)
