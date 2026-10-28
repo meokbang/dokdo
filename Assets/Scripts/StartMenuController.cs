@@ -32,6 +32,16 @@ public class StartMenuController : MonoBehaviour
     // 0은 삭제 대기 중인 슬롯이 없다는 의미입니다.
     private int pendingDeleteSlot;
 
+    [Header("파일 시작 확인창")]
+    [SerializeField] private GameObject startConfirmPanel;
+    [SerializeField] private TMPro.TMP_Text startConfirmMessage;
+    [SerializeField] private UnityEngine.UI.Button cancelStartButton;
+    private int pendingStartSlot;
+    private int startConfirmationFrame;
+    private float startConfirmationReadyAt;
+    private bool fileSelectionLocked;
+    private float fileSelectionReadyAt;
+
     [Header("저장 슬롯 버튼")]
     [SerializeField] private UnityEngine.UI.Button[] slotButtons;
 
@@ -41,6 +51,8 @@ public class StartMenuController : MonoBehaviour
     private void Start()
     {
         pendingDeleteSlot = 0;
+        pendingStartSlot = 0;
+        if (startConfirmPanel != null) startConfirmPanel.SetActive(false);
 
         if (deleteConfirmPanel != null)
             deleteConfirmPanel.SetActive(false);
@@ -57,6 +69,7 @@ public class StartMenuController : MonoBehaviour
     // 타이틀의 두 버튼은 키를 새로 누를 때 한 번씩 직접 전환합니다.
     private void Update()
     {
+        UpdateFileSelectionLock();
         if (titlePanel == null || !titlePanel.activeInHierarchy ||
             pendingDeleteSlot != 0 || OpeningSequence.IsRunning) return;
         var keyboard = UnityEngine.InputSystem.Keyboard.current;
@@ -86,7 +99,7 @@ public class StartMenuController : MonoBehaviour
     public void ShowTitle()
     {
         // 삭제 확인창이 열려 있으면 실행하지 않습니다.
-        if (pendingDeleteSlot != 0)
+        if (pendingDeleteSlot != 0 || pendingStartSlot != 0)
             return;
 
         if (GameSessionManager.Instance != null &&
@@ -108,7 +121,7 @@ public class StartMenuController : MonoBehaviour
     public void ShowGameSelect()
     {
         // 삭제 확인창이 열려 있으면 실행하지 않습니다.
-        if (pendingDeleteSlot != 0)
+        if (pendingDeleteSlot != 0 || pendingStartSlot != 0)
             return;
         
         if (GameSessionManager.Instance != null &&
@@ -120,8 +133,7 @@ public class StartMenuController : MonoBehaviour
         gameSelectPanel.SetActive(true);
 
         // 선택 창을 연 뒤 '처음부터 하기' 버튼부터 키보드 조작을 시작합니다.
-        SetTitleKeyboardNavigation(false);
-        SelectButton(firstSlotButton);
+        LockFileSelection();
     }
 
     // EventSystem이 관리하는 현재 선택 버튼을 바꿉니다.
@@ -142,40 +154,107 @@ public class StartMenuController : MonoBehaviour
     // 저장 상태에 따라 이어하기 또는 새 게임을 선택합니다.
 public void LoadSavedGame(int slot)
 {
-    // 삭제 확인창이 열려 있으면 실행하지 않습니다.
-    if (pendingDeleteSlot != 0)
-        return;
-
-    GameSessionManager manager = GameSessionManager.Instance;
-
-    if (manager == null)
+    if (fileSelectionLocked || pendingDeleteSlot != 0 || pendingStartSlot != 0 ||
+        slot < 1 || slot > SaveFileManager.SlotCount || OpeningSequence.IsRunning) return;
+    var manager = GameSessionManager.Instance;
+    if (manager == null || manager.IsLoading) return;
+    var result = SaveFileManager.Load(slot, out SaveData data);
+    if (result != SaveFileManager.LoadResult.Success && result != SaveFileManager.LoadResult.Empty)
     {
-        Debug.LogError("GameSessionManager가 없습니다.");
+        Debug.LogWarning($"슬롯 {slot}을 열 수 없습니다: {result}");
         return;
     }
-
-    if (manager.IsLoading)
-        return;
-
-    SaveFileManager.LoadResult result =
-        SaveFileManager.Load(slot, out SaveData data);
-
-    switch (result)
+    if (startConfirmPanel == null || startConfirmMessage == null || cancelStartButton == null)
     {
-        case SaveFileManager.LoadResult.Success:
-            // 정상 저장 파일이면 기존 불러오기 기능을 사용합니다.
-            manager.LoadSlot(slot);
-            break;
+        Debug.LogError("파일 시작 확인창의 Inspector 연결을 확인하세요.");
+        return;
+    }
+    string name = data != null && !string.IsNullOrWhiteSpace(data.playerName) ? data.playerName.Trim() : "미정";
+    startConfirmMessage.text = $"{slot}파일 {name}으로 시작할까요?";
+    pendingStartSlot = slot;
+    startConfirmationFrame = Time.frameCount;
+    startConfirmationReadyAt = Time.unscaledTime + .1f;
+    SetSelectionPanelInteractable(false);
+    startConfirmPanel.SetActive(true);
+    SelectButton(cancelStartButton);
+}
 
-        case SaveFileManager.LoadResult.Empty:
-            // 파일이 없는 슬롯에만 새 게임을 생성합니다.
-            manager.StartNewGameInSlot(slot);
-            break;
+public void ConfirmStartSlot()
+{
+    if (pendingStartSlot == 0 || Time.frameCount <= startConfirmationFrame ||
+        Time.unscaledTime < startConfirmationReadyAt) return;
+    int slot = pendingStartSlot;
+    pendingStartSlot = 0;
+    startConfirmPanel.SetActive(false);
+    SetSelectionPanelInteractable(true);
+    var manager = GameSessionManager.Instance;
+    if (manager == null || manager.IsLoading) return;
+    // 확인 후에도 다시 읽어서 삭제되거나 손상된 파일을 덮어쓰지 않습니다.
+    var result = SaveFileManager.Load(slot, out _);
+    if (result == SaveFileManager.LoadResult.Success) manager.LoadSlot(slot);
+    else if (result == SaveFileManager.LoadResult.Empty) manager.StartNewGameInSlot(slot);
+    else
+    {
+        Debug.LogWarning($"슬롯 {slot}을 열 수 없습니다: {result}");
+        LockFileSelection(GetSlotButton(slot));
+    }
+}
 
-        default:
-            // 손상되거나 읽지 못한 파일을 새 게임으로 덮어쓰지 않습니다.
-            Debug.LogWarning($"슬롯 {slot}을 열 수 없습니다: {result}");
-            break;
+public void CancelStartSlot()
+{
+    if (pendingStartSlot == 0 || Time.frameCount <= startConfirmationFrame ||
+        Time.unscaledTime < startConfirmationReadyAt) return;
+    int slot = pendingStartSlot;
+    pendingStartSlot = 0;
+    startConfirmPanel.SetActive(false);
+    LockFileSelection(GetSlotButton(slot));
+}
+
+private UnityEngine.UI.Button GetSlotButton(int slot)
+{
+    return slotButtons != null && slot >= 1 && slot <= slotButtons.Length
+        ? slotButtons[slot - 1] : firstSlotButton;
+}
+
+private void SetSelectionPanelInteractable(bool value)
+{
+    if (selectPanelGroup == null) return;
+    selectPanelGroup.interactable = value;
+    selectPanelGroup.blocksRaycasts = value;
+}
+
+private UnityEngine.InputSystem.UI.InputSystemUIInputModule InputModule => EventSystem.current != null
+    ? EventSystem.current.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>() : null;
+private UnityEngine.UI.Button lockedSelection;
+
+private void LockFileSelection(UnityEngine.UI.Button selection = null)
+{
+    lockedSelection = selection != null ? selection : firstSlotButton;
+    fileSelectionLocked = true;
+    fileSelectionReadyAt = Time.unscaledTime + .1f;
+    SetSelectionPanelInteractable(false);
+    var module = InputModule;
+    if (module != null)
+    {
+        module.move?.action?.Disable();
+        module.submit?.action?.Disable();
+    }
+    SelectButton(lockedSelection);
+}
+
+private void UpdateFileSelectionLock()
+{
+    if (!fileSelectionLocked) return;
+    // 시작 버튼을 누른 키가 파일 선택 화면에서도 다시 실행되지 않게 합니다.
+    if (Time.unscaledTime < fileSelectionReadyAt || GameplayInput.ConfirmHeld) return;
+    fileSelectionLocked = false;
+    SetSelectionPanelInteractable(true);
+    SelectButton(lockedSelection);
+    var module = InputModule;
+    if (module != null)
+    {
+        module.move?.action?.Enable();
+        module.submit?.action?.Enable();
     }
 }
 
@@ -183,8 +262,9 @@ public void LoadSavedGame(int slot)
 // 현재 단계에서는 파일을 삭제하지 않고 요청만 확인합니다.
 public void RequestDeleteSlot(int slot)
 {
+    if (fileSelectionLocked) return;
     // 이미 확인창이 열렸다면 다른 삭제 요청을 받지 않습니다.
-    if (pendingDeleteSlot != 0)
+    if (pendingDeleteSlot != 0 || pendingStartSlot != 0)
         return;
 
     if (GameSessionManager.Instance != null &&
@@ -319,7 +399,7 @@ private void CloseDeleteConfirmation(bool deleted)
 public void QuitGame()
 {
     // 삭제 확인창이 열려 있으면 종료하지 않습니다.
-    if (pendingDeleteSlot != 0)
+    if (pendingDeleteSlot != 0 || pendingStartSlot != 0)
         return;
 
     // 씬 로딩 중에는 종료 요청을 받지 않습니다.
