@@ -29,6 +29,9 @@ public class SceneTransition : MonoBehaviour
 
     // 문을 사용하는 키입니다.
     [SerializeField] KeyCode interactionKey = KeyCode.E;
+    [SerializeField] bool exitOnContact;
+    [SerializeField] string fallbackReturnScene;
+    [SerializeField] Vector3 fallbackReturnPosition;
 
     // 문 영역 안에 들어온 Collider와 해당 플레이어를 저장합니다.
     // 플레이어에 Collider가 여러 개 있어도 각각 추적할 수 있습니다.
@@ -67,52 +70,24 @@ public class SceneTransition : MonoBehaviour
 
     void Update()
     {
-        // 키를 누르기 시작한 프레임에만 처리합니다.
-        // 계속 누르고 있어도 매 프레임 전환하지 않습니다.
-        if (!Input.GetKeyDown(interactionKey))
-            return;
-
+        if (!exitOnContact && !Input.GetKeyDown(interactionKey)) return;
         foreach (var pair in nearbyPlayers)
         {
-            Collider2D collider = pair.Key;
-            Move player = pair.Value;
-
-            // 삭제되거나 비활성화된 Collider는 무시합니다.
-            if (collider == null ||
-                !collider.enabled ||
-                !collider.gameObject.activeInHierarchy)
-                continue;
-
-            // 플레이어가 없거나 이동 입력이 차단돼 있다면 무시합니다.
-            if (player == null ||
-                !player.isActiveAndEnabled ||
-                player.InputBlocked)
-                continue;
-
-            if (mode == DoorMode.Enter)
-            {
-                // Return Point가 있으면 지정된 위치를 사용합니다.
-                // 없으면 현재 플레이어 위치를 복귀 위치로 사용합니다.
-                Vector3 returnPosition = returnPoint != null
-                    ? returnPoint.position
-                    : player.transform.position;
-
-                // 관리자가 복귀 정보를 저장하고 내부 씬을 불러옵니다.
-                MapTransitionManager.Instance.Enter(
-                    player,
-                    destinationScene,
-                    destinationSpawnId,
-                    returnPosition
-                );
-            }
-            else
-            {
-                // 관리자가 저장해둔 외부 씬과 위치로 돌아갑니다.
-                MapTransitionManager.Instance.Exit(player);
-            }
-
-            // 한 번의 키 입력으로 전환 요청을 한 번만 보냅니다.
-            break;
+            if (pair.Key == null || !pair.Key.enabled || !pair.Key.gameObject.activeInHierarchy) continue;
+            if (TryInteract(pair.Value)) break;
         }
+    }
+
+    // 플레이어의 정면 상호작용에서도 같은 씬 이동 기능을 사용합니다.
+    public bool TryInteract(Move player)
+    {
+        if (player == null || !player.isActiveAndEnabled || player.InputBlocked || MapTransitionManager.IsTravelInProgress) return false;
+        if (mode == DoorMode.Enter)
+        {
+            Vector3 returnPosition = returnPoint != null ? returnPoint.position : player.transform.position;
+            MapTransitionManager.Instance.Enter(player, destinationScene, destinationSpawnId, returnPosition);
+        }
+        else MapTransitionManager.Instance.Exit(player, fallbackReturnScene, fallbackReturnPosition);
+        return MapTransitionManager.IsTravelInProgress;
     }
 }

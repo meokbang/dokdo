@@ -116,22 +116,20 @@ public class MapTransitionManager : MonoBehaviour
     }
 
     // 내부 출구에서 호출하는 퇴장 함수입니다.
-    public void Exit(Move player)
+    public void ClearReturnHistory() => returnLocations.Clear();
+
+    public void Exit(Move player, string fallbackScene = null, Vector3 fallbackPosition = default)
     {
         // 전환 중에는 추가 요청을 받지 않습니다.
         if (IsTransitioning)
             return;
 
-        // 내부 씬에서 직접 Play를 시작하면 복귀 기록이 없습니다.
+        // 창고에서 저장한 파일을 불러왔거나 내부 씬을 직접 실행해도 출구를 사용할 수 있습니다.
         if (returnLocations.Count == 0)
         {
-            Debug.LogWarning(
-                "복귀 기록이 없습니다. 외부 맵에서 입장해주세요.",
-                this
-            );
-            return;
+            if (!CanTravel(player, fallbackScene)) return;
+            returnLocations.Push(new ReturnLocation { scenePath = fallbackScene, position = fallbackPosition });
         }
-
         // 가장 최근의 복귀 정보를 읽습니다.
         // 아직 기록을 제거하지는 않습니다.
         ReturnLocation origin = returnLocations.Peek();
