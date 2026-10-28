@@ -1,8 +1,5 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement; // 새 게임의 플레이 씬으로 이동
-
-
 
 // 같은 시작 씬 안에서 제목 화면과 게임 선택 창을 전환합니다.
 // 화면이 바뀔 때 첫 번째 버튼을 선택해 키보드로 바로 조작할 수 있게 합니다.
@@ -18,19 +15,52 @@ public class StartMenuController : MonoBehaviour
     // 제목 화면으로 돌아왔을 때 선택할 StartButton을 연결합니다.
     [SerializeField] private UnityEngine.UI.Button startButton;
 
-    // 선택 창을 열었을 때 선택할 NewGameButton을 연결합니다.
-    [SerializeField] private UnityEngine.UI.Button newGameButton;
+    // 슬롯 선택 창을 열었을 때 가장 먼저 선택할 버튼입니다.
+    [SerializeField] private UnityEngine.UI.Button firstSlotButton;
+
+    [Header("삭제 확인창")]
+    [SerializeField] private GameObject deleteConfirmPanel;
+    [SerializeField] private TMPro.TMP_Text deleteConfirmMessage;
+    [SerializeField] private UnityEngine.UI.Button cancelDeleteButton;
+
+    // 확인창 뒤의 선택 메뉴 조작을 막습니다.
+    [SerializeField] private CanvasGroup selectPanelGroup;
+
+    // 닫은 뒤 원래 선택한 버튼으로 돌아오기 위한 참조입니다.
+    private GameObject selectionBeforeDelete;
+
+    // 0은 삭제 대기 중인 슬롯이 없다는 의미입니다.
+    private int pendingDeleteSlot;
+
+    [Header("저장 슬롯 버튼")]
+    [SerializeField] private UnityEngine.UI.Button[] slotButtons;
 
     // 실행 직후에는 선택 창을 숨기고 제목 화면부터 표시합니다.
+    public void StartNewGame() => OpeningSequence.BeginNewGame();
+
     private void Start()
     {
+        pendingDeleteSlot = 0;
+
+        if (deleteConfirmPanel != null)
+            deleteConfirmPanel.SetActive(false);
+
+        if (selectPanelGroup != null)
+        {
+           selectPanelGroup.interactable = true;
+          selectPanelGroup.blocksRaycasts = true;
+        }
+
         ShowTitle();
     }
 
     // 뒤로가기 버튼의 On Click에 연결하는 public 메서드입니다.
     public void ShowTitle()
     {
-        // 여기에 추가
+        // 삭제 확인창이 열려 있으면 실행하지 않습니다.
+        if (pendingDeleteSlot != 0)
+            return;
+
         if (GameSessionManager.Instance != null &&
             GameSessionManager.Instance.IsLoading)
         {
@@ -48,7 +78,10 @@ public class StartMenuController : MonoBehaviour
     // 실제 새 게임 실행과 저장 데이터 불러오기는 여기서 처리하지 않습니다.
     public void ShowGameSelect()
     {
-        // 여기에 추가
+        // 삭제 확인창이 열려 있으면 실행하지 않습니다.
+        if (pendingDeleteSlot != 0)
+            return;
+        
         if (GameSessionManager.Instance != null &&
             GameSessionManager.Instance.IsLoading)
         {
@@ -58,7 +91,7 @@ public class StartMenuController : MonoBehaviour
         gameSelectPanel.SetActive(true);
 
         // 선택 창을 연 뒤 '처음부터 하기' 버튼부터 키보드 조작을 시작합니다.
-        SelectButton(newGameButton);
+        SelectButton(firstSlotButton);
     }
 
     // EventSystem이 관리하는 현재 선택 버튼을 바꿉니다.
@@ -75,32 +108,203 @@ public class StartMenuController : MonoBehaviour
         // 현재 화면에서 키보드 입력을 받을 버튼을 지정합니다.
         EventSystem.current.SetSelectedGameObject(button.gameObject);
     }
-    // NewGameButton에서 호출할 씬 이동 메서드입니다.
-    public void StartNewGame()
+
+    // 저장 상태에 따라 이어하기 또는 새 게임을 선택합니다.
+public void LoadSavedGame(int slot)
+{
+    // 삭제 확인창이 열려 있으면 실행하지 않습니다.
+    if (pendingDeleteSlot != 0)
+        return;
+
+    GameSessionManager manager = GameSessionManager.Instance;
+
+    if (manager == null)
     {
-        // 여기에 추가
-        if(GameSessionManager.Instance != null &&
-            GameSessionManager.Instance.IsLoading)
-        {
-            return;
-        }
-        OpeningSequence.BeginNewGame();
-    } 
-
-    // 시작 화면에서 선택한 슬롯의 저장 데이터를 불러옵니다.
-    // slot에는 버튼에서 지정한 1, 2, 3이 전달됩니다.
-    public void LoadSavedGame(int slot)
-    {
-        if (GameSessionManager.Instance == null)
-        {
-            Debug.LogError("GameSessionManager가 없습니다.");
-            return;
-        }
-
-        // 로딩 중에 버튼을 여러 번 눌러도 중복 실행하지 않습니다.
-        if (GameSessionManager.Instance.IsLoading)
-            return;
-
-        GameSessionManager.Instance.LoadSlot(slot);
+        Debug.LogError("GameSessionManager가 없습니다.");
+        return;
     }
+
+    if (manager.IsLoading)
+        return;
+
+    SaveFileManager.LoadResult result =
+        SaveFileManager.Load(slot, out SaveData data);
+
+    switch (result)
+    {
+        case SaveFileManager.LoadResult.Success:
+            // 정상 저장 파일이면 기존 불러오기 기능을 사용합니다.
+            manager.LoadSlot(slot);
+            break;
+
+        case SaveFileManager.LoadResult.Empty:
+            // 파일이 없는 슬롯에만 새 게임을 생성합니다.
+            manager.StartNewGameInSlot(slot);
+            break;
+
+        default:
+            // 손상되거나 읽지 못한 파일을 새 게임으로 덮어쓰지 않습니다.
+            Debug.LogWarning($"슬롯 {slot}을 열 수 없습니다: {result}");
+            break;
+    }
+}
+
+// 슬롯별 삭제 버튼에서 호출합니다.
+// 현재 단계에서는 파일을 삭제하지 않고 요청만 확인합니다.
+public void RequestDeleteSlot(int slot)
+{
+    // 이미 확인창이 열렸다면 다른 삭제 요청을 받지 않습니다.
+    if (pendingDeleteSlot != 0)
+        return;
+
+    if (GameSessionManager.Instance != null &&
+        GameSessionManager.Instance.IsLoading)
+    {
+        return;
+    }
+
+    if (slot < 1 || slot > SaveFileManager.SlotCount)
+        return;
+
+    if (!SaveFileManager.HasSave(slot))
+    {
+        Debug.Log("삭제할 저장 데이터가 없습니다.");
+        return;
+    }
+
+    if (deleteConfirmPanel == null ||
+        deleteConfirmMessage == null ||
+        cancelDeleteButton == null ||
+        selectPanelGroup == null)
+    {
+        Debug.LogError("삭제 확인창의 Inspector 연결을 확인하세요.");
+        return;
+    }
+
+    selectionBeforeDelete = EventSystem.current != null
+        ? EventSystem.current.currentSelectedGameObject
+        : null;
+
+    pendingDeleteSlot = slot;
+
+    deleteConfirmMessage.text =
+        $"슬롯 {slot}의 저장 데이터를 삭제할까요?\n" +
+        "삭제한 데이터는 되돌릴 수 없습니다.";
+
+    // 뒤에 있는 메뉴를 마우스와 키보드로 조작하지 못하게 합니다.
+    selectPanelGroup.interactable = false;
+    selectPanelGroup.blocksRaycasts = false;
+
+    deleteConfirmPanel.SetActive(true);
+
+    // 실수로 삭제하지 않도록 취소 버튼을 먼저 선택합니다.
+    SelectButton(cancelDeleteButton);
+}
+
+public void ConfirmDeleteSlot()
+{
+    if (pendingDeleteSlot == 0)
+        return;
+
+    if (!SaveFileManager.Delete(pendingDeleteSlot))
+    {
+        deleteConfirmMessage.text =
+            "삭제하지 못했습니다.\n다시 시도하거나 취소해 주세요.";
+
+        SelectButton(cancelDeleteButton);
+        return;
+    }
+
+    Debug.Log($"슬롯 {pendingDeleteSlot} 삭제 완료");
+
+    // 삭제 후 슬롯 정보를 갱신합니다.
+    foreach (SaveSlotDisplay display in
+             gameSelectPanel.GetComponentsInChildren<SaveSlotDisplay>(true))
+    {
+        display.Refresh();
+    }
+
+    // 삭제 성공: 비워진 슬롯으로 선택을 옮깁니다.
+    CloseDeleteConfirmation(true);
+}
+
+public void CancelDeleteSlot()
+{
+    if (pendingDeleteSlot == 0)
+        return;
+
+    // 취소: 파일을 유지하고 이전 버튼으로 돌아갑니다.
+    CloseDeleteConfirmation(false);
+}
+
+// 삭제 성공이면 해당 슬롯으로,
+// 취소이면 확인창을 열기 전 버튼으로 선택을 돌려줍니다.
+private void CloseDeleteConfirmation(bool deleted)
+{
+    // pendingDeleteSlot을 초기화하기 전에 번호를 기억합니다.
+    int slot = pendingDeleteSlot;
+
+    deleteConfirmPanel.SetActive(false);
+
+    // 먼저 뒤쪽 메뉴를 다시 조작 가능하게 만듭니다.
+    selectPanelGroup.interactable = true;
+    selectPanelGroup.blocksRaycasts = true;
+
+    pendingDeleteSlot = 0;
+
+    UnityEngine.UI.Button targetButton = null;
+
+    if (deleted)
+    {
+        // 슬롯 1은 배열 0번, 슬롯 2는 배열 1번입니다.
+        int index = slot - 1;
+
+        if (slotButtons != null &&
+            index >= 0 &&
+            index < slotButtons.Length)
+        {
+            targetButton = slotButtons[index];
+        }
+    }
+    else if (selectionBeforeDelete != null)
+    {
+        targetButton =
+            selectionBeforeDelete.GetComponent<UnityEngine.UI.Button>();
+    }
+
+    // 이전 버튼이 사라졌거나 선택 불가능하면 첫 슬롯으로 복귀합니다.
+    if (targetButton == null ||
+        !targetButton.gameObject.activeInHierarchy ||
+        !targetButton.IsInteractable())
+    {
+        targetButton = firstSlotButton;
+    }
+
+    SelectButton(targetButton);
+
+    selectionBeforeDelete = null;
+}
+
+// 나가기 버튼에서 호출합니다.
+public void QuitGame()
+{
+    // 삭제 확인창이 열려 있으면 종료하지 않습니다.
+    if (pendingDeleteSlot != 0)
+        return;
+
+    // 씬 로딩 중에는 종료 요청을 받지 않습니다.
+    if (GameSessionManager.Instance != null &&
+        GameSessionManager.Instance.IsLoading)
+    {
+        return;
+    }
+
+#if UNITY_EDITOR
+    // Unity 편집기에서는 앱 종료 대신 Play 모드를 종료합니다.
+    UnityEditor.EditorApplication.isPlaying = false;
+#else
+    // 빌드한 게임에서는 프로그램을 종료합니다.
+    Application.Quit();
+#endif
+}
 }

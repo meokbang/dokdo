@@ -143,4 +143,33 @@ public static class SaveFileManager
             return LoadResult.ReadError;
         }
     }
+
+// 지정한 슬롯 파일을 삭제합니다.
+// 확인창에서 사용자가 삭제에 동의한 뒤에만 호출하세요.
+public static bool Delete(int slot)
+{
+    if (!IsValidSlot(slot))
+    {
+        Debug.LogError("삭제 실패: 슬롯 번호가 올바르지 않습니다.");
+        return false;
+    }
+
+    try
+    {
+        string path = GetFilePath(slot);
+
+        // 이미 파일이 없다면 삭제가 완료된 상태로 취급합니다.
+        if (File.Exists(path))
+            File.Delete(path);
+
+        return true;
+    }
+    catch (Exception exception)
+    {
+        Debug.LogError(
+            $"슬롯 {slot} 삭제 실패: {exception.Message}");
+
+        return false;
+    }
+}
 }

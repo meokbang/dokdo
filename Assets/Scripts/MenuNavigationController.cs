@@ -139,7 +139,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         AddMenuButton("RelicInventoryButton", OpenRelic);
         AddMenuButton("QuestMenuButton", OpenQuest);
         AddMenuButton("SettingsMenuButton", OpenSettings);
-        AddMenuButton("GoToTitle(아직안씀)", ShowTitleNotImplemented);
+        AddMenuButton("GoToTitle(아직안씀)", ReturnToTitle);
         AddMenuButton("CloseMenu", CloseAll);
 
         // 저장/불러오기는 같은 창을 사용하며, 슬롯 버튼은 진입 방식을 유지합니다.
@@ -1337,6 +1337,12 @@ private void SaveCurrentGame(int slot)
 
     if (success)
     {
+         // 저장이 끝나면 메뉴 Canvas 아래의 슬롯 정보를 갱신합니다.
+        foreach (SaveSlotDisplay display in
+                GetComponentsInChildren<SaveSlotDisplay>(true))
+        {
+            display.Refresh();
+        }
         Debug.Log(
             $"슬롯 {slot} 저장 완료\n" +
             $"씬: {data.scenePath}\n" +
@@ -1350,7 +1356,16 @@ private void SaveCurrentGame(int slot)
 }
     
 
-    private void ShowTitleNotImplemented() => Debug.Log("Return to title is not implemented yet.");
+   private void ReturnToTitle()
+{
+    if (GameSessionManager.Instance == null)
+    {
+        Debug.LogError("GameSessionManager가 없습니다.");
+        return;
+    }
+
+    GameSessionManager.Instance.ReturnToTitle();
+}
 
     private GameObject Find(string relativePath)
     {

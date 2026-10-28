@@ -90,6 +90,7 @@
     <Compile Include="Assets\Scripts\OpeningSequence.cs" />
     <Compile Include="Assets\Scripts\DiscussionScenario.cs" />
     <Compile Include="Assets\Scripts\PlayTimeManager.cs" />
+    <Compile Include="Assets\Scripts\SaveSlotDisplay.cs" />
     <Compile Include="Assets\Scripts\SaveData.cs" />
     <Compile Include="Assets\Scripts\ItemCode.cs" />
     <Compile Include="Assets\Scripts\DialogueHistoryView.cs" />
