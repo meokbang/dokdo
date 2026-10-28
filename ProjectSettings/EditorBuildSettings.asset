@@ -29,6 +29,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/StorageScene.unity
     guid: b93f2a9a6cb98524eb261dc49d5b5f43
+  - enabled: 1
+    path: Assets/Scenes/DiscussionScene.unity
+    guid: 2009ed3d7fff9ff419747fdd3381b9cf
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

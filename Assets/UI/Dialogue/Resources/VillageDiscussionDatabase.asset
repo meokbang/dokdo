@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 928f2586fb207c94f985c75c3dc2b069, type: 3}
+  m_Name: VillageDiscussionDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueDatabase
+  entries:
+  - objectName: 
+    dialogueId: village_dispute_01
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: village_dispute_02
+    speakerName: "\uAE40\uC11D\uB3CC"
+    lines:
+    - "\uC774\uC790\uC2DD\uB4E4\uC544 \uB2F9\uC7A5 \uC6B0\uB9AC \uC6B0\uC0B0\uB3C4\uC5D0\uC11C
+      \uAEBC\uC838\uB77C"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: 
+    dialogueId: village_dispute_02
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: village_dispute_03
+    speakerName: "\uB098\uC05C\uC5B4\uBD80"
+    lines:
+    - "\uC6B0\uB9AC\uAC00 \uC65C \uADF8\uB798\uC57C\uD558\uC9C0?"
+    - "\uB2E4\uCF00\uC2DC\uB9C8\uAC00 \uB108\uB124\uB545\uC774\uB77C\uB294 \uC99D\uAC70\uAC00
+      \uC788\uB0D0?"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: 
+    dialogueId: village_dispute_03
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: village_dispute_04
+    speakerName: "\uAE40\uC11D\uB3CC"
+    lines:
+    - "\uB2F9\uC5F0\uD788 \uC788\uC9C0 \uACE7 \uC6B0\uB9AC {playerName} \uCCAD\uB144\uC774
+      \uC99D\uAC70\uB97C \uAC00\uC838\uC62C \uAC70\uB77C\uACE0"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: 
+    dialogueId: village_dispute_04
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: village_dispute_05
+    speakerName: "\uB098\uC05C\uC5B4\uBD80"
+    lines:
+    - "(\uACC4\uD68D\uB300\uB85C \uD758\uB7EC\uAC00\uC9C0 \uC54A\uC558\uC796\uC544)"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: 
+    dialogueId: village_dispute_05
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uAE40\uC11D\uB3CC"
+    lines:
+    - "\uB9C8\uCE68 \uB3C4\uCC29\uD588\uB124 {playerName} \uC9C0\uAE08 \uC790\uB124\uC758
+      \uB3C4\uC6C0\uC774 \uD544\uC694\uD558\uB124"
+    - "\uC774 \uC790\uC640 \"\uD1A0\uB860\"\uC744 \uD574\uC11C \uC774\uACA8\uC8FC\uAC8C"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
