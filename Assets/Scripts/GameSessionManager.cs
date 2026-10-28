@@ -183,7 +183,16 @@ public void StartNewGameInSlot(int slot)
         PlayTimeManager.Instance?.SetGameplayActive(false);
 
         if (scene.path != GameplayScenePath)
-            return;
+    {
+        // 타이틀에 도착했으므로 로딩 상태를 해제합니다.
+        IsLoading = false;
+
+        // 이전 게임의 메뉴 중단 상태를 정리합니다.
+        // gameplayActive는 이미 false이므로 타이틀에서 시간은 흐르지 않습니다.
+        PlayTimeManager.Instance?.SetPaused("Menu", false);
+
+        return;
+    }
 
         IsLoading = true;
 
