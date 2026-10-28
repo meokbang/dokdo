@@ -17,6 +17,8 @@ public class SaveData
     public int chiefDialogueStage;
     public bool villageArrivalNarrationShown;
     public bool protectSamguksagiQuestStarted;
+    public int[] ownedEvidenceIndices;
+    public bool villageDiscussionEntered;
     public bool storageBookStateSaved;
     public int[] storageBookOrder;
     public int carriedStorageBook = -1;

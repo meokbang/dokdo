@@ -503,6 +503,21 @@ public sealed class RelicInventoryController : MonoBehaviour
     }
 
     /// <summary>유효한 번호인지 함께 검사해, 잘못된 인덱스는 항상 미보유로 처리합니다.</summary>
+    public static int[] GetOwnedIndices()
+    {
+        var indices = new List<int>();
+        for (int i = 0; i < RuntimeOwnedRelics.Length; i++)
+            if (RuntimeOwnedRelics[i]) indices.Add(i);
+        return indices.ToArray();
+    }
+
+    public static void RestoreOwnedIndices(int[] indices)
+    {
+        System.Array.Clear(RuntimeOwnedRelics, 0, RuntimeOwnedRelics.Length);
+        if (indices == null) return;
+        foreach (int index in indices) SetOwned(index, true);
+    }
+
     public static bool IsOwned(int relicIndex) =>
         relicIndex >= 0 && relicIndex < RuntimeOwnedRelics.Length && RuntimeOwnedRelics[relicIndex];
 

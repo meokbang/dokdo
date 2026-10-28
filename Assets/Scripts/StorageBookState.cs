@@ -53,6 +53,7 @@ public static class StorageBookState
 
     public static void BeginNewGame()
     {
+        VillageDiscussionEncounter.RestoreProgress(false);
         bookOrder = null;
         CarriedBook = -1;
         QuestRegistry.ResetQuest(QuestId);
@@ -86,6 +87,8 @@ public static class StorageBookState
     public static void Capture(SaveData data)
     {
         EnsureOrder();
+        data.ownedEvidenceIndices = RelicInventoryController.GetOwnedIndices();
+        data.villageDiscussionEntered = VillageDiscussionEncounter.HasEnteredDiscussion;
         data.storageBookStateSaved = true;
         data.storageBookOrder = (int[])bookOrder.Clone();
         data.carriedStorageBook = CarriedBook;
@@ -94,6 +97,8 @@ public static class StorageBookState
 
     public static void Restore(SaveData data)
     {
+        RelicInventoryController.RestoreOwnedIndices(data.ownedEvidenceIndices);
+        VillageDiscussionEncounter.RestoreProgress(data.villageDiscussionEntered);
         bookOrder = IsPermutation(data.storageBookOrder) ? (int[])data.storageBookOrder.Clone() : null;
         EnsureOrder();
         CarriedBook = data.storageBookStateSaved && data.carriedStorageBook >= -1 && data.carriedStorageBook < 4 ? data.carriedStorageBook : -1;
