@@ -8,6 +8,8 @@ public sealed class ChiefDialogue : MonoBehaviour
     public const string QuestId = "chief_cleanup";
     public static Stage Progress { get; private set; }
     public static bool IsTransitioning { get; private set; }
+    public static bool VillageArrivalNarrationShown { get; private set; }
+    Move arrivalPlayer;
     [SerializeField] DialogueDatabase dialogueDatabase;
     [SerializeField] Vector2 departurePosition = new Vector2(-1, 3);
     [Min(.01f)] [SerializeField] float fadeDuration = .6f;
@@ -16,7 +18,7 @@ public sealed class ChiefDialogue : MonoBehaviour
     UnityEngine.UI.Image overlay;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Reset() { Progress = Stage.FirstMeeting; IsTransitioning = false; }
+    static void Reset() { Progress = Stage.FirstMeeting; IsTransitioning = false; VillageArrivalNarrationShown = false; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Register()
     {
@@ -38,6 +40,19 @@ public sealed class ChiefDialogue : MonoBehaviour
         initialPosition = transform.position;
         if (dialogueDatabase == null) dialogueDatabase = Resources.Load<DialogueDatabase>("ChiefDialogueDatabase");
         ApplyPosition();
+    }
+    public static void RestoreVillageArrivalNarration(bool shown) => VillageArrivalNarrationShown = shown;
+
+    void Update()
+    {
+        if (Progress != Stage.CleanupCompleted || IsTransitioning || VillageArrivalNarrationShown) return;
+        if (arrivalPlayer == null)
+            foreach (var candidate in Object.FindObjectsByType<Move>(FindObjectsSortMode.None))
+                if (candidate.gameObject.scene == gameObject.scene) { arrivalPlayer = candidate; break; }
+        if (arrivalPlayer == null || arrivalPlayer.transform.position.y <= 24f || arrivalPlayer.InputBlocked) return;
+        var next = DialogueSystem.FindFor(gameObject);
+        if (next == null || next.IsOpen) return;
+        next.ShowConversation("", new[] { "마을쪽이 시끄럽다" }, () => VillageArrivalNarrationShown = true);
     }
     public bool TryTalk(Move player)
     {

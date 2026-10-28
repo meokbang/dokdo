@@ -15,6 +15,7 @@ public class SaveData
     public string playerName;
     public bool hasCarpentryGloves;
     public int chiefDialogueStage;
+    public bool villageArrivalNarrationShown;
     public int collectedTrashCount;
     public string[] collectedTrashIds;
 

@@ -19,6 +19,7 @@ public class GameSessionManager : MonoBehaviour
         MainGameIntroductionPlayed = false;
         PlayerTools.Restore(false);
         ChiefDialogue.RestoreProgress(0);
+        ChiefDialogue.RestoreVillageArrivalNarration(false);
         TrashCollection.Restore(0, null);
     }
 
@@ -234,6 +235,7 @@ public class GameSessionManager : MonoBehaviour
             PlayerTools.Restore(data.hasCarpentryGloves);
             TrashCollection.Restore(data.collectedTrashCount, data.collectedTrashIds);
             ChiefDialogue.RestoreProgress(data.chiefDialogueStage);
+            ChiefDialogue.RestoreVillageArrivalNarration(data.villageArrivalNarrationShown);
             MarkLoadedSession();
         }
         else

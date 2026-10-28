@@ -1325,6 +1325,7 @@ private void SaveCurrentGame(int slot)
         playerName = PlayerIdentity.Name,
         hasCarpentryGloves = PlayerTools.HasCarpentryGloves,
         chiefDialogueStage = (int)ChiefDialogue.Progress,
+        villageArrivalNarrationShown = ChiefDialogue.VillageArrivalNarrationShown,
         collectedTrashCount = TrashCollection.Count,
         collectedTrashIds = TrashCollection.CollectedIds,
         playerPosition = playerMove.transform.position,
