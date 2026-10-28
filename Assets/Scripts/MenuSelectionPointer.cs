@@ -9,6 +9,9 @@ public class MenuSelectionPointer : MonoBehaviour
     // 버튼 왼쪽 끝과 삼각형 중심 사이의 거리입니다.
     [SerializeField] private float gap = 40f;
 
+    [SerializeField, Min(0f)] private float animationDistance = 6f;
+    [SerializeField, Min(0f)] private float animationSpeed = 4f;
+
     // 버튼의 네 모서리 위치를 담아 재사용합니다.
     private readonly Vector3[] corners = new Vector3[4];
 
@@ -58,6 +61,7 @@ public class MenuSelectionPointer : MonoBehaviour
 
         // 버튼 왼쪽에서 gap만큼 떨어진 위치에 표시합니다.
         localPosition.x -= gap;
+        localPosition.x += Mathf.Sin(Time.unscaledTime * animationSpeed) * animationDistance;
         localPosition.z = 0f;
 
         pointer.localPosition = localPosition;

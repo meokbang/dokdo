@@ -54,6 +54,34 @@ public class StartMenuController : MonoBehaviour
         ShowTitle();
     }
 
+    // 타이틀의 두 버튼은 키를 새로 누를 때 한 번씩 직접 전환합니다.
+    private void Update()
+    {
+        if (titlePanel == null || !titlePanel.activeInHierarchy ||
+            pendingDeleteSlot != 0 || OpeningSequence.IsRunning) return;
+        var keyboard = UnityEngine.InputSystem.Keyboard.current;
+        if (keyboard == null || EventSystem.current == null) return;
+        bool up = keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame;
+        bool down = keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame;
+        if (!up && !down) return;
+        var current = EventSystem.current.currentSelectedGameObject;
+        var next = current != null && current.transform.IsChildOf(titlePanel.transform)
+            ? current.GetComponent<UnityEngine.UI.Button>() : null;
+        if (next == null) next = startButton;
+        else next = (up ? next.FindSelectableOnUp() : next.FindSelectableOnDown()) as UnityEngine.UI.Button;
+        SelectButton(next != null ? next : startButton);
+    }
+
+    private void SetTitleKeyboardNavigation(bool titleVisible)
+    {
+        var module = EventSystem.current != null
+            ? EventSystem.current.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>() : null;
+        if (module == null || module.move == null || module.move.action == null) return;
+        // 자동 이동과 직접 이동이 같은 프레임에 두 번 적용되지 않게 합니다.
+        if (titleVisible) module.move.action.Disable();
+        else module.move.action.Enable();
+    }
+
     // 뒤로가기 버튼의 On Click에 연결하는 public 메서드입니다.
     public void ShowTitle()
     {
@@ -71,6 +99,7 @@ public class StartMenuController : MonoBehaviour
         gameSelectPanel.SetActive(false);
 
         // 숨겨진 선택 창의 버튼 대신 현재 보이는 시작 버튼에 선택을 옮깁니다.
+        SetTitleKeyboardNavigation(true);
         SelectButton(startButton);
     }
 
@@ -91,6 +120,7 @@ public class StartMenuController : MonoBehaviour
         gameSelectPanel.SetActive(true);
 
         // 선택 창을 연 뒤 '처음부터 하기' 버튼부터 키보드 조작을 시작합니다.
+        SetTitleKeyboardNavigation(false);
         SelectButton(firstSlotButton);
     }
 

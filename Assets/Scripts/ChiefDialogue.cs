@@ -9,7 +9,6 @@ public sealed class ChiefDialogue : MonoBehaviour
     public static Stage Progress { get; private set; }
     public static bool IsTransitioning { get; private set; }
     public static bool VillageArrivalNarrationShown { get; private set; }
-    Move arrivalPlayer;
     [SerializeField] DialogueDatabase dialogueDatabase;
     [SerializeField] Vector2 departurePosition = new Vector2(-1, 3);
     [Min(.01f)] [SerializeField] float fadeDuration = .6f;
@@ -43,20 +42,9 @@ public sealed class ChiefDialogue : MonoBehaviour
     }
     public static void RestoreVillageArrivalNarration(bool shown) => VillageArrivalNarrationShown = shown;
 
-    void Update()
-    {
-        if (Progress != Stage.CleanupCompleted || IsTransitioning || VillageArrivalNarrationShown) return;
-        if (arrivalPlayer == null)
-            foreach (var candidate in Object.FindObjectsByType<Move>(FindObjectsSortMode.None))
-                if (candidate.gameObject.scene == gameObject.scene) { arrivalPlayer = candidate; break; }
-        if (arrivalPlayer == null || arrivalPlayer.transform.position.y <= 24f || arrivalPlayer.InputBlocked) return;
-        var next = DialogueSystem.FindFor(gameObject);
-        if (next == null || next.IsOpen) return;
-        next.ShowConversation("", new[] { "마을쪽이 시끄럽다" }, () => VillageArrivalNarrationShown = true);
-    }
     public bool TryTalk(Move player)
     {
-        if (IsTransitioning || Progress == Stage.CleanupCompleted || player == null || dialogueDatabase == null) return false;
+        if (IsTransitioning || player == null || dialogueDatabase == null) return false;
         var next = DialogueSystem.FindFor(gameObject);
         if (next == null || next.IsOpen) return false;
         if (dialogue != next)
@@ -65,7 +53,8 @@ public sealed class ChiefDialogue : MonoBehaviour
             dialogue = next;
             dialogue.DialogueCompleted += Finished;
         }
-        string id = Progress == Stage.FirstMeeting ? "chief_first" :
+        string id = Progress == Stage.CleanupCompleted ? "chief_samguksagi_request" :
+            Progress == Stage.FirstMeeting ? "chief_first" :
             Progress == Stage.Declined ? "chief_reconsider" :
             Progress == Stage.Accepted ? "chief_ready" :
             Progress == Stage.Departed ? "chief_give_gloves" :
