@@ -21,6 +21,8 @@ public class RatPuzzleManager : MonoBehaviour
     readonly List<UnityEngine.Tilemaps.Tilemap> groundTilemaps = new List<UnityEngine.Tilemaps.Tilemap>();
     float nextDetectionTime;
     bool initialized;
+    /// <summary>한 쥐가 포획 연출 중이면 다른 쥐의 중복 발견을 막습니다.</summary>
+    public bool IsCatchingPlayer => rats.Exists(state => state.rat != null && state.rat.IsCatchingPlayer);
     bool hasPaperCheckpoint;
     Vector2 paperCheckpoint;
 
@@ -167,11 +169,11 @@ public class RatPuzzleManager : MonoBehaviour
 
     void LateUpdate()
     {
-        if (PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || !initialized || player == null || Time.unscaledTime < nextDetectionTime) return;
+        if (PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || IsCatchingPlayer || !initialized || player == null || Time.unscaledTime < nextDetectionTime) return;
         foreach (var state in rats)
             if (state.rat != null && state.rat.IsAlive && state.rat.gameObject.activeInHierarchy &&
                 state.rat.CanSeePlayer(player))
-            { ResetPuzzle(); break; }
+            { state.rat.CatchPlayer(player); break; }
     }
 
     public void ResetPuzzle(bool resetPlayer = true)
