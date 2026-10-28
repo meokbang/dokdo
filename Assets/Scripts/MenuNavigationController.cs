@@ -69,14 +69,13 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     [Header("메뉴 열기 / 닫기 이동")]
     [Min(0f)] [SerializeField] private float menuSlideDuration = 0.25f;
+    [Min(0f)] [SerializeField] private float menuSlideOffset = 28f;
     private RectTransform slideMenu;
     private Vector2 slideMenuPosition;
-    private readonly List<RectTransform> lowerSlideParts = new();
-    private readonly List<Vector2> lowerSlidePositions = new();
+    private Vector3 slideMenuScale;
     private CanvasGroup slideGroup;
     private float menuVisibility;
     private bool menuClosing;
-    private float slideDistance;
     private Window currentWindow;
     private SaveLoadMode saveLoadMode;
     private int selectedIndex;
@@ -96,6 +95,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     // 하위 창에서 Menu로 돌아오게 한 Enter/Space가 같은 프레임의 Menu 입력으로
     // 다시 처리되는 것을 막기 위한 입력 소거 플래그입니다.
     private bool ignoreSubmitUntilReleased;
+    private int ignoreMenuInputFrame = -1;
     private QuestSelection questSelection;
     private int questPage;
 
@@ -178,6 +178,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         EnsureSettingsNavigation();
 
         if (Keyboard.current == null) return;
+        if (Time.frameCount == ignoreMenuInputFrame) return;
 
         // 대화 중에는 메뉴/뒤로가기 키가 대사 진행 또는 대화 조작에만 쓰이도록 합니다.
         // 따라서 대화창이 열려 있는 동안에는 어떤 메뉴도 새로 열리지 않습니다.
@@ -265,6 +266,14 @@ public sealed class MenuNavigationController : MonoBehaviour
         OpenMenu();
     }
 
+    /// <summary>정보창에서 사용한 뒤로가기 입력을 다시 처리하지 않고 유물 목록을 복원합니다.</summary>
+    public void ReturnToRelicInventory()
+    {
+        ignoreMenuInputFrame = Time.frameCount;
+        ignoreSubmitUntilReleased = true;
+        SetWindow(Window.Relic);
+    }
+
     private void OpenSave()
     {
         saveLoadMode = SaveLoadMode.Save;
@@ -307,18 +316,9 @@ public sealed class MenuNavigationController : MonoBehaviour
         slideMenu = menu.GetComponent<RectTransform>();
         if (slideMenu == null) return;
         slideMenuPosition = slideMenu.anchoredPosition;
+        slideMenuScale = slideMenu.localScale;
         slideGroup = menu.GetComponent<CanvasGroup>();
         if (slideGroup == null) slideGroup = menu.AddComponent<CanvasGroup>();
-        foreach (string name in new[] { "ToolSlot", "CloseMenu" })
-        {
-            var part = menu.transform.Find(name) as RectTransform;
-            if (part == null) continue;
-            lowerSlideParts.Add(part);
-            lowerSlidePositions.Add(part.anchoredPosition);
-        }
-        var canvas = GetComponent<Canvas>();
-        var canvasRect = canvas != null ? canvas.transform as RectTransform : null;
-        slideDistance = Mathf.Max(600f, (canvasRect != null ? canvasRect.rect.height : 450f) + slideMenu.rect.height + 50f);
         ApplyMenuSlide();
     }
 
@@ -333,12 +333,10 @@ public sealed class MenuNavigationController : MonoBehaviour
     {
         if (slideMenu == null) return;
         float eased = menuVisibility * menuVisibility * (3f - 2f * menuVisibility);
-        Vector2 topOffset = Vector2.up * (slideDistance * (1f - eased));
-        slideMenu.anchoredPosition = slideMenuPosition + topOffset;
-        // 하단 요소는 상단 메뉴의 자식이므로 부모의 위쪽 이동량도 상쇄합니다.
-        for (int i = 0; i < lowerSlideParts.Count; i++)
-            if (lowerSlideParts[i] != null)
-                lowerSlideParts[i].anchoredPosition = lowerSlidePositions[i] - topOffset * 2f;
+        // 한 장의 창과 내부 버튼이 함께 움직이도록 같은 변환을 사용합니다.
+        slideMenu.anchoredPosition = slideMenuPosition + Vector2.up * (menuSlideOffset * (1f - eased));
+        slideMenu.localScale = slideMenuScale * Mathf.Lerp(0.97f, 1f, eased);
+        if (slideGroup != null) slideGroup.alpha = eased;
     }
 
     private void UpdateMenuSlide()
@@ -444,30 +442,30 @@ public sealed class MenuNavigationController : MonoBehaviour
         // menuButtons 인덱스 기준 메인 메뉴 배치:
         //   0 저장 | 1 불러오기 | 2 유물
         //   3 퀘스트 | 4 설정 | 5 타이틀
-        //   6 닫기(퀘스트 아래)
+        //   6 닫기(타이틀 아래의 우측 하단 메모)
         int next = selectedIndex;
         if (verticalDirection < 0)
         {
             // 위쪽 끝에서는 같은 열의 아래쪽 버튼으로 순환합니다.
             if (selectedIndex >= 0 && selectedIndex <= 2) next = selectedIndex + 3;
             else if (selectedIndex >= 3 && selectedIndex <= 5) next = selectedIndex - 3;
-            else if (selectedIndex == 6) next = 3;
+            else if (selectedIndex == 6) next = 5;
         }
         else if (verticalDirection > 0)
         {
-            // 뒤로가기는 퀘스트 아래에 있으므로 퀘스트에서 ↓로 먼저 선택합니다.
-            if (selectedIndex == 3)
+            // 우측 하단 닫기 버튼은 타이틀에서 아래로 이동해 선택합니다.
+            if (selectedIndex == 5)
             {
                 next = 6;
             }
-            // 설정과 타이틀은 아래쪽 끝에서 같은 열의 위쪽 버튼으로 순환합니다.
-            else if (selectedIndex == 4 || selectedIndex == 5)
+            // 나머지 하단 버튼은 같은 열의 위쪽 버튼으로 순환합니다.
+            else if (selectedIndex == 3 || selectedIndex == 4)
             {
                 next = selectedIndex - 3;
             }
             // 상단 행에서는 같은 열의 하단 버튼으로 이동합니다.
             else if (selectedIndex >= 0 && selectedIndex <= 2) next = selectedIndex + 3;
-            else if (selectedIndex == 6) next = 3;
+            else if (selectedIndex == 6) next = 5;
         }
         else if (horizontalDirection < 0)
         {
@@ -1411,6 +1409,7 @@ private void SaveCurrentGame(int slot)
         pointer.localScale = Vector3.one;
         pointer.pivot = new Vector2(.5f, .5f);
         MenuPointerVisual.Apply(pointer);
+        MenuSelectionScale.Select(target);
 
         Vector3[] corners = GetWorldRectCorners(target);
         Vector3 targetCenter = (corners[0] + corners[2]) * 0.5f;
