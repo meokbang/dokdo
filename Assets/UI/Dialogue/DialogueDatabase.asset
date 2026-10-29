@@ -488,3 +488,25 @@ MonoBehaviour:
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
+  - objectName: "\uC804\uCC28\uBD10\uC704_0"
+    dialogueId: tank_rock_observation
+    branchOnly: 0
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uD50C\uB808\uC774\uC5B4"
+    lines:
+    - "\uC774\uAC74 \uC5ED\uC0AC\uC2DC\uAC04\uC5D0 \uBC30\uC6B4 \uC804\uCC28\uBC14\uC704\uB2E4"
+    - "\uC774\uB984\uC774 \uD2B9\uC774\uD574\uC11C \uAE30\uC5B5\uD558\uACE0 \uC788\uC5C8\uC9C0
+      \uADF8\uB7F0\uB370 \uC815\uB9D0 \uC804\uCC28\uCC98\uB7FC \uC0DD\uACBC\uB124"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
