@@ -79,9 +79,25 @@ public sealed class OpeningSequence : MonoBehaviour
         var dialogue = EnsureDialogue();
         yield return Fade(1, 0);
         yield return Speak(dialogue, schoolLines);
-        // 잠드는 이미지/애니메이션은 에셋이 준비되면 이 구간에 연결합니다.
+        // 수업이 끝나면 완전히 암전된 동안에만 교실 구성을 교체합니다.
         yield return Fade(0, 1);
-        yield return new WaitForSecondsRealtime(nightHoldSeconds);
+        SchoolSleepSequence schoolEnding = null;
+        foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            schoolEnding = root.GetComponentInChildren<SchoolSleepSequence>(true);
+            if (schoolEnding != null) break;
+        }
+        if (schoolEnding != null && schoolEnding.PrepareSleepingClassroom())
+        {
+            yield return new WaitForSecondsRealtime(.2f);
+            yield return Fade(1, schoolEnding.NightDarkness);
+            yield return schoolEnding.ShowSleeping(Fade(schoolEnding.NightDarkness, 1));
+        }
+        else
+        {
+            Debug.LogError("학교씬의 SchoolSleepSequence 연결을 확인하세요.");
+            yield return new WaitForSecondsRealtime(nightHoldSeconds);
+        }
         yield return SceneManager.LoadSceneAsync(mainScene);
         yield return null;
         dialogue = EnsureDialogue();
