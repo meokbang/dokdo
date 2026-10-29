@@ -18,6 +18,11 @@ public class RatController : MonoBehaviour
     [Header("보이는 움직임")]
     [Min(0.01f)] public float moveDuration = 0.25f;
     [Min(0.01f)] public float turnDuration = 0.2f;
+    [Header("플레이어 발견 시 돌진")]
+    [Min(0.01f)] public float catchSpeed = 28f;
+    [Min(0.01f)] public float minimumCatchDuration = 0.075f;
+    [Min(0.01f)] public float maximumCatchDuration = 0.375f;
+    public bool IsCatchingPlayer { get; private set; }
     public bool IsBusy { get; private set; }
     public Vector2 ReservedPosition { get; private set; }
     Rigidbody2D body;
@@ -128,6 +133,7 @@ public class RatController : MonoBehaviour
     public void Restore(Vector3 position, Facing initialFacing, bool active)
     {
         StopAllCoroutines();
+        IsCatchingPlayer = false;
         if (activeSoul != null) Destroy(activeSoul.gameObject);
         activeSoul = null;
         IsBusy = false;
@@ -200,6 +206,55 @@ public class RatController : MonoBehaviour
         StartCoroutine(InteractRoutine(player));
     }
 
+    /// <summary>발견 즉시 복귀시키지 않고, 쥐가 플레이어에게 도착하는 모습을 먼저 보여 줍니다.</summary>
+    public void CatchPlayer(Move player)
+    {
+        if (!IsAlive || IsBusy || player == null) return;
+        if (manager == null) manager = RatPuzzleManager.GetOrCreateFor(gameObject);
+        if (manager == null) return;
+        IsBusy = true;
+        IsCatchingPlayer = true;
+        interactionLockOwned = true;
+        player.SetRatInteractionBlocked(true);
+        StartCoroutine(CatchRoutine(player));
+    }
+
+    IEnumerator CatchRoutine(Move player)
+    {
+        Vector2 start = transform.position;
+        Vector2 target = player.transform.position;
+        Vector2 delta = target - start;
+        if (delta.sqrMagnitude > 0.0001f) SetFacing(delta);
+        // 시야 판정이 끝난 뒤의 짧은 포획 연출입니다. 이동 중 물리 충돌로 플레이어를 밀지 않습니다.
+        var collider = GetComponent<BoxCollider2D>();
+        bool wasTrigger = collider.isTrigger;
+        collider.isTrigger = true;
+        float duration = Mathf.Clamp(delta.magnitude / Mathf.Max(.01f, catchSpeed),
+            Mathf.Max(.01f, minimumCatchDuration), Mathf.Max(minimumCatchDuration, maximumCatchDuration));
+        float elapsed = 0f;
+        try
+        {
+            while (elapsed < duration)
+            {
+                if (player == null) yield break;
+                elapsed += Time.unscaledDeltaTime;
+                Vector2 position = Vector2.Lerp(start, target, Mathf.Clamp01(elapsed / duration));
+                body.position = position;
+                yield return null;
+            }
+        }
+        finally
+        {
+            collider.isTrigger = wasTrigger;
+            IsCatchingPlayer = false;
+            IsBusy = false;
+            if (player != null) player.SetRatInteractionBlocked(false);
+            interactionLockOwned = false;
+        }
+        // 실제 이동이 끝난 뒤 한 번만 플레이어와 퍼즐을 원래 위치로 되돌립니다.
+        if (manager != null) manager.ResetPuzzle();
+    }
+
     IEnumerator InteractRoutine(Move player)
     {
         Vector2 direction = (Vector2)player.transform.position - (Vector2)transform.position;
@@ -212,6 +267,7 @@ public class RatController : MonoBehaviour
     void OnDisable()
     {
         StopAllCoroutines();
+        IsCatchingPlayer = false;
         IsBusy = false;
         if (interactionLockOwned && manager != null && manager.player != null)
             manager.player.SetRatInteractionBlocked(false);
