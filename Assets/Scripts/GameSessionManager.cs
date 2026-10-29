@@ -29,38 +29,14 @@ public class GameSessionManager : MonoBehaviour
 
     public void CompleteMainGameIntroduction()
     {
+        // 시작 대사를 끝냈다는 상태만 기록하고 저장 파일은 만들지 않습니다.
         MainGameIntroductionPlayed = true;
-        if (pendingInitialSaveSlot == 0) return;
-        int slot = pendingInitialSaveSlot;
-        var scene = SceneManager.GetActiveScene();
-        var player = FindPlayer(scene);
-        if (player == null || SaveFileManager.Load(slot, out _) != SaveFileManager.LoadResult.Empty)
-        {
-            Debug.LogError("새 게임 초기 저장 실패: 플레이어 또는 빈 슬롯을 확인하세요.");
-            return;
-        }
-        var data = new SaveData
-        {
-            scenePath = scene.path,
-            playerPosition = player.transform.position,
-            playerName = PlayerIdentity.Name,
-            hasCarpentryGloves = PlayerTools.HasCarpentryGloves,
-            chiefDialogueStage = (int)ChiefDialogue.Progress,
-            villageArrivalNarrationShown = ChiefDialogue.VillageArrivalNarrationShown,
-            protectSamguksagiQuestStarted = QuestRegistry.GetState("protect_samguksagi") != QuestState.NotStarted,
-            collectedTrashCount = TrashCollection.Count,
-            collectedTrashIds = TrashCollection.CollectedIds,
-            playTimeSeconds = PlayTimeManager.Instance != null ? PlayTimeManager.Instance.PlayTimeSeconds : 0
-        };
-        StorageBookState.Capture(data);
-        if (SaveFileManager.Save(slot, data)) pendingInitialSaveSlot = 0;
     }
 
     public void StartNewGameInSlot(int slot)
     {
         if (IsLoading || OpeningSequence.IsRunning) return;
         if (SaveFileManager.Load(slot, out _) != SaveFileManager.LoadResult.Empty) return;
-        pendingInitialSaveSlot = slot;
         OpeningSequence.BeginNewGame();
     }
 
@@ -82,7 +58,6 @@ public class GameSessionManager : MonoBehaviour
         player?.SetInputBlocked(true);
         PlayTimeManager.Instance?.SetGameplayActive(false);
         pendingData = null;
-        pendingInitialSaveSlot = 0;
         AsyncOperation operation = null;
         try { operation = SceneManager.LoadSceneAsync(TitleScenePath); }
         catch (System.Exception exception) { Debug.LogError($"타이틀 이동 실패: {exception.Message}"); }
@@ -110,7 +85,6 @@ public class GameSessionManager : MonoBehaviour
 
     // 씬을 이동하는 동안 보관할 저장 데이터입니다.
     private SaveData pendingData;
-    private int pendingInitialSaveSlot;
     private const string TitleScenePath = "Assets/Scenes/StartScene.unity";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
