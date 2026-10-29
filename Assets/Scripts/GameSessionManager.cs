@@ -18,6 +18,7 @@ public class GameSessionManager : MonoBehaviour
         IsLoadedFromSave = false;
         MainGameIntroductionPlayed = false;
         PlayerTools.Restore(false);
+        GloveRequiredNotice.Restore(false);
         ChiefDialogue.RestoreProgress(0);
         ChiefDialogue.RestoreVillageArrivalNarration(false);
         RelicInventoryController.RestoreOwnedIndices(null);
@@ -285,6 +286,7 @@ public class GameSessionManager : MonoBehaviour
             timeManager.RestoreTime(data.playTimeSeconds);
             PlayerIdentity.SetName(data.playerName);
             PlayerTools.Restore(data.hasCarpentryGloves);
+            GloveRequiredNotice.Restore(data.gloveRequiredNoticeShown);
             TrashCollection.Restore(data.collectedTrashCount, data.collectedTrashIds);
             ChiefDialogue.RestoreProgress(data.chiefDialogueStage);
             ChiefDialogue.RestoreVillageArrivalNarration(data.villageArrivalNarrationShown);

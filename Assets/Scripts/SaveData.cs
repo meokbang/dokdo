@@ -14,6 +14,7 @@ public class SaveData
     public string scenePath;
     public string playerName;
     public bool hasCarpentryGloves;
+    public bool gloveRequiredNoticeShown;
     public int chiefDialogueStage;
     public bool villageArrivalNarrationShown;
     public bool protectSamguksagiQuestStarted;

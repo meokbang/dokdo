@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <!-- Generated file, do not modify, your changes will be overwritten (use AssetPostprocessor.OnGeneratedCSProject) -->
   <PropertyGroup>
@@ -108,6 +108,7 @@
     <Compile Include="Assets\Scripts\Coin.cs" />
     <Compile Include="Assets\Scripts\TerrainZone.cs" />
     <Compile Include="Assets\Scripts\StorageFenceDepth.cs" />
+    <Compile Include="Assets\Scripts\GloveRequiredNotice.cs" />
     <Compile Include="Assets\Scripts\GameplayInput.cs" />
     <Compile Include="Assets\Scripts\StorageBookState.cs" />
     <Compile Include="Assets\Scripts\PlayerInteraction.cs" />
