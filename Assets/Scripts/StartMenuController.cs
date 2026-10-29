@@ -70,6 +70,7 @@ public class StartMenuController : MonoBehaviour
     private void Update()
     {
         UpdateFileSelectionLock();
+        MaintainKeyboardSelection();
         if (titlePanel == null || !titlePanel.activeInHierarchy ||
             pendingDeleteSlot != 0 || OpeningSequence.IsRunning) return;
         var keyboard = UnityEngine.InputSystem.Keyboard.current;
@@ -83,6 +84,50 @@ public class StartMenuController : MonoBehaviour
         if (next == null) next = startButton;
         else next = (up ? next.FindSelectableOnUp() : next.FindSelectableOnDown()) as UnityEngine.UI.Button;
         SelectButton(next != null ? next : startButton);
+    }
+
+    private GameObject lastSelectionPanel;
+    private UnityEngine.UI.Button lastSelectedButton;
+
+    // 마우스를 사용한 뒤에도 현재 창의 키보드 선택을 유지합니다.
+    private void MaintainKeyboardSelection()
+    {
+        if (fileSelectionLocked || OpeningSequence.IsRunning || EventSystem.current == null ||
+            (GameSessionManager.Instance != null && GameSessionManager.Instance.IsLoading)) return;
+
+        GameObject panel;
+        UnityEngine.UI.Button fallback;
+        if (deleteConfirmPanel != null && deleteConfirmPanel.activeInHierarchy)
+        { panel = deleteConfirmPanel; fallback = cancelDeleteButton; }
+        else if (startConfirmPanel != null && startConfirmPanel.activeInHierarchy)
+        { panel = startConfirmPanel; fallback = cancelStartButton; }
+        else if (titlePanel != null && titlePanel.activeInHierarchy)
+        { panel = titlePanel; fallback = startButton; }
+        else if (gameSelectPanel != null && gameSelectPanel.activeInHierarchy)
+        { panel = gameSelectPanel; fallback = firstSlotButton; }
+        else return;
+
+        var module = InputModule;
+        if (module != null) module.deselectOnBackgroundClick = false;
+        SetTitleKeyboardNavigation(panel == titlePanel);
+
+        var selected = EventSystem.current.currentSelectedGameObject;
+        var button = selected != null ? selected.GetComponent<UnityEngine.UI.Button>() : null;
+        if (button != null && button.gameObject.activeInHierarchy && button.IsInteractable() &&
+            button.transform.IsChildOf(panel.transform))
+        {
+            lastSelectionPanel = panel;
+            lastSelectedButton = button;
+            return;
+        }
+
+        var restore = lastSelectionPanel == panel && lastSelectedButton != null &&
+            lastSelectedButton.gameObject.activeInHierarchy && lastSelectedButton.IsInteractable()
+            ? lastSelectedButton : fallback;
+        if (restore == null || !restore.gameObject.activeInHierarchy || !restore.IsInteractable()) return;
+        SelectButton(restore);
+        lastSelectionPanel = panel;
+        lastSelectedButton = restore;
     }
 
     private void SetTitleKeyboardNavigation(bool titleVisible)
