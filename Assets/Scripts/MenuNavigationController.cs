@@ -164,7 +164,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void Update()
     {
         UpdateMenuSlide();
-        if (OpeningSequence.IsRunning || ChiefDialogue.IsTransitioning || PaperNote.IsBlocking) return;
+        if (OpeningSequence.IsRunning || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || PaperNote.IsBlocking) return;
         if (NotebookController.IsBlocking || DialogueHistoryView.IsBlocking) return;
         // 불러오는 동안 Esc나 방향키로 메뉴를 조작하지 못하게 합니다.
         if (GameSessionManager.Instance != null &&

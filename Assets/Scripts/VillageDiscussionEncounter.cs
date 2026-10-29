@@ -5,37 +5,43 @@ using UnityEngine.SceneManagement;
 public sealed class VillageDiscussionEncounter : MonoBehaviour
 {
     public const string FirstDialogueId = "village_dispute_01";
-    public const string LastDialogueId = "village_dispute_05";
+    public const string LastDialogueId = "village_dispute_04";
     [SerializeField] GameObject participants;
     [SerializeField] GameObject ordinaryChief;
     [SerializeField] Transform approachCenter;
     [SerializeField, Min(.1f)] float approachDistance = 3f;
     [SerializeField] DialogueDatabase dialogueDatabase;
     [SerializeField] string discussionScene = "Assets/Scenes/DiscussionScene.unity";
+    [Header("청소 후 마을로 돌아가기")]
+    [SerializeField] Vector2 missingChiefPosition = new Vector2(-1, 3);
+    [SerializeField, Min(.1f)] float missingChiefDistance = 1.75f;
+    [SerializeField, TextArea] string missingChiefLine = "어? 촌장님이 안 계시잖아? 어디 가셨지?";
+    [SerializeField] float villageArrivalY = 24f;
+    [SerializeField, TextArea] string villageArrivalLine = "마을에 올라와 보니 나쁜 어부들이 난리를 치고 있다.";
     [Header("토론 승리 후")]
     [SerializeField] GameObject victoryChief;
     [SerializeField] GameObject fisherman;
     [SerializeField] GameObject[] spectators;
     [SerializeField, Min(.01f)] float departureFadeDuration = .6f;
-    [SerializeField, TextArea(2, 4)] string[] victoryDialogue = {
-        "우릴 대신해서 이겨주었구나",
-        "이제 너가 우산도를 나갈 수 있게 도와주마",
-        "지금은 마을 사람이 배를 타고 서도로 가 있단다. 배를 타려면 먼저 서도로 건너가야 해.",
-        "강치가 서도로 건너가는 방법을 알고 있을 거란다.",
-        "강치는 해변에 있단다. 지금 갈 수 있는 해변은 한 곳뿐이니, 그곳으로 가보렴.",
-        "거기로 가면 강치를 만날 수 있단다",
-        "하지만 요즘 강치가 경계심이 높은 모양이니 잘 달래주렴"
+    [SerializeField, TextArea(2, 4)] string[] fishermanDepartureDialogue = {
+        "오늘은 돌아가도록 하지",
+        "하지만 우산국이 신라에 복속했다는 이유만으로 이 땅이 너희 땅일까?",
+        "나중엔 진짜 우리 땅이라는 증거를 가져올 테니 두고 보자."
     };
-    // 0: 토론 전/진행 중, 1: 승리 후 촌장 대기, 2: 모두 귀가.
+    [SerializeField, TextArea(2, 4)] string[] victoryDialogue = {
+        "강치라면 동도에서 서도로 건너가는 방법을 알 텐데… 요새 강치가 사람을 좀 무서워하는구나.",
+        "그럼에도 한번 가보겠니? 강치는 해변가에 있을 거야."
+    };
+    // 기존 저장과 호환: 0 토론 전, 1 어부 대사 대기, 2 모두 귀가, 3 어부 퇴장 후 촌장 대사 대기.
     public static int VictoryStage { get; private set; }
     static int remainingSpectatorMask;
     static bool crowdSelected;
     static Vector3 returnPosition;
     static bool returnPending;
     public static bool IsReturningFromDiscussion => returnPending;
-    bool departing;
-    int displayedStage = -1;
+    public static bool IsAftermathRunning { get; private set; }
     public static bool HasEnteredDiscussion { get; private set; }
+    int displayedStage = -1;
     Move player;
     DialogueSystem dialogue;
     bool conversationStarted;
@@ -53,6 +59,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         crowdSelected = false;
         returnPosition = default;
         returnPending = false;
+        IsAftermathRunning = false;
     }
     public static void CaptureVictory(SaveData data)
     {
@@ -62,7 +69,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
     }
     public static void RestoreVictory(SaveData data)
     {
-        VictoryStage = Mathf.Clamp(data.discussionVictoryStage, 0, 2);
+        VictoryStage = Mathf.Clamp(data.discussionVictoryStage, 0, 3);
         remainingSpectatorMask = data.discussionCrowdMask;
         crowdSelected = data.discussionCrowdSelected;
     }
@@ -97,7 +104,12 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         foreach (var candidate in Object.FindObjectsByType<Move>(FindObjectsSortMode.None))
             if (candidate.gameObject.scene == gameObject.scene) { player = candidate; break; }
     }
-    public bool StoryReady => StorageBookState.CarriedBook == 0 &&
+    bool CleanupReady => ChiefDialogue.Progress == ChiefDialogue.Stage.GlovesGiven &&
+        QuestRegistry.GetState(ChiefDialogue.QuestId) == QuestState.Active &&
+        QuestRegistry.GetRemainingCleanupCount(ChiefDialogue.QuestId) == 0;
+    public bool StoryReady => CleanupReady || ChiefDialogue.Progress == ChiefDialogue.Stage.CleanupCompleted ||
+        QuestRegistry.GetState(StorageBookState.QuestId) != QuestState.NotStarted;
+    bool HasCorrectBook => StorageBookState.CarriedBook == 0 &&
         QuestRegistry.GetState(StorageBookState.QuestId) == QuestState.Completed;
 
     void Awake()
@@ -105,21 +117,20 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         ordinaryChiefWasActive = ordinaryChief != null && ordinaryChief.activeSelf;
         RefreshParticipants();
     }
-
     void RefreshParticipants()
     {
         readyLastFrame = StoryReady;
         displayedStage = VictoryStage;
-        bool atEncounter = VictoryStage == 1 || (VictoryStage == 0 && readyLastFrame);
+        bool aftermath = VictoryStage == 1 || VictoryStage == 3;
+        bool atEncounter = aftermath || (VictoryStage == 0 && readyLastFrame);
         if (participants != null) participants.SetActive(atEncounter);
         if (victoryChief != null) victoryChief.SetActive(atEncounter);
-        if (fisherman != null) fisherman.SetActive(VictoryStage == 0);
-        if (VictoryStage == 1 && !crowdSelected)
+        if (fisherman != null) fisherman.SetActive(VictoryStage == 0 || VictoryStage == 1);
+        if (aftermath && !crowdSelected)
         {
             var indices = new System.Collections.Generic.List<int>();
             for (int i = 0; spectators != null && i < spectators.Length; i++)
                 if (spectators[i] != null && spectators[i].activeSelf) indices.Add(i);
-            // 빈 자리였던 구경꾼은 제외하고 실제 사람 수의 절반을 남깁니다.
             int keep = indices.Count / 2;
             remainingSpectatorMask = 0;
             for (int i = 0; i < keep; i++)
@@ -132,51 +143,93 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         }
         if (VictoryStage > 0 && spectators != null)
             for (int i = 0; i < spectators.Length; i++)
-                if (spectators[i] != null) spectators[i].SetActive(VictoryStage == 1 && (remainingSpectatorMask & (1 << i)) != 0);
+                if (spectators[i] != null) spectators[i].SetActive(aftermath && (remainingSpectatorMask & (1 << i)) != 0);
         if (ordinaryChief != null)
         {
-            // 촌장 진행도 컴포넌트의 초기화는 유지하고 겹치는 모습·충돌만 숨깁니다.
             foreach (var renderer in ordinaryChief.GetComponentsInChildren<SpriteRenderer>(true))
                 renderer.enabled = ordinaryChiefWasActive && !atEncounter;
             foreach (var collider in ordinaryChief.GetComponentsInChildren<Collider2D>(true))
                 collider.enabled = ordinaryChiefWasActive && !atEncounter;
         }
     }
-
     void Update()
     {
         if (readyLastFrame != StoryReady || displayedStage != VictoryStage) RefreshParticipants();
-        if (!StoryReady || HasEnteredDiscussion || conversationStarted || loading) return;
         FindPlayer();
-        if (player == null || player.InputBlocked || MapTransitionManager.IsTravelInProgress) return;
+        if (conversationStarted && !DialogueSystem.AnyDialogueOpen) conversationStarted = false;
+        if (player == null || MapTransitionManager.IsTravelInProgress) return;
+        if (VictoryStage == 1 || VictoryStage == 3)
+        {
+            if (!IsAftermathRunning && !player.InputBlocked) StartCoroutine(AfterVictory());
+            return;
+        }
+        if (VictoryStage != 0 || !StoryReady || HasEnteredDiscussion || conversationStarted || loading || player.InputBlocked) return;
+        if (CleanupReady && Vector2.Distance(player.transform.position, missingChiefPosition) <= missingChiefDistance)
+        {
+            var view = DialogueSystem.FindFor(gameObject);
+            if (view == null || view.IsOpen) return;
+            conversationStarted = true;
+            if (!view.ShowConversation("플레이어", new[] { missingChiefLine }, () => {
+                ChiefDialogue.RestoreProgress((int)ChiefDialogue.Stage.CleanupCompleted);
+                conversationStarted = false;
+            }, isPlayerLine: true, speakerPlayer: player)) conversationStarted = false;
+            return;
+        }
+        if (ChiefDialogue.Progress == ChiefDialogue.Stage.CleanupCompleted &&
+            !ChiefDialogue.VillageArrivalNarrationShown && player.transform.position.y > villageArrivalY)
+        {
+            var view = DialogueSystem.FindFor(gameObject);
+            if (view == null || view.IsOpen) return;
+            conversationStarted = true;
+            if (!view.ShowConversation("", new[] { villageArrivalLine }, () => {
+                ChiefDialogue.RestoreVillageArrivalNarration(true);
+                conversationStarted = false;
+            }, speakerPlayer: player)) conversationStarted = false;
+            return;
+        }
         Vector2 center = approachCenter != null ? approachCenter.position : transform.position;
-        if (Vector2.Distance(player.transform.position, center) > approachDistance) return;
-        TryBegin(player);
+        if (Vector2.Distance(player.transform.position, center) <= approachDistance) TryBegin(player);
     }
-
     public bool TryBegin(Move approachingPlayer)
     {
         if (!StoryReady || HasEnteredDiscussion || conversationStarted || approachingPlayer == null ||
             approachingPlayer.InputBlocked || dialogueDatabase == null) return false;
+        player = approachingPlayer;
+        DialogueDatabase nextDatabase = dialogueDatabase;
+        string entryId;
+        if (StorageBookState.HasWrongBook)
+        {
+            nextDatabase = Resources.Load<DialogueDatabase>("ChiefDialogueDatabase");
+            entryId = "chief_wrong_storage_book";
+        }
+        else if (HasCorrectBook) entryId = "village_correct_book";
+        else if (QuestRegistry.GetState(StorageBookState.QuestId) == QuestState.NotStarted) entryId = FirstDialogueId;
+        else return false;
+        var next = DialogueSystem.FindFor(gameObject);
+        if (next == null || next.IsOpen) return false;
+        if (CleanupReady) ChiefDialogue.RestoreProgress((int)ChiefDialogue.Stage.CleanupCompleted);
+        if (dialogue != null) dialogue.DialogueCompleted -= Completed;
+        dialogue = next;
+        dialogue.DialogueCompleted += Completed;
+        conversationStarted = dialogue.TryStart(gameObject, player, nextDatabase, entryId);
+        if (!conversationStarted) dialogue.DialogueCompleted -= Completed;
+        return conversationStarted;
+    }
+    void Completed(GameObject target)
+    {
+        if (target != gameObject) return;
+        if (dialogue.LastCompletedDialogueId == "chief_wrong_storage_book") StorageBookState.ReturnWrongBook();
+        conversationStarted = false;
+        if (dialogue.LastCompletedDialogueId == "village_correct_book" && HasCorrectBook && !loading)
+            EnterDiscussion();
+    }
+    bool EnterDiscussion()
+    {
         if (!Application.CanStreamedLevelBeLoaded(discussionScene))
         {
             Debug.LogError("토론 씬을 빌드 목록에 등록하세요.", this);
             return false;
         }
-        var next = DialogueSystem.FindFor(gameObject);
-        if (next == null || next.IsOpen) return false;
-        if (dialogue != null) dialogue.DialogueCompleted -= Completed;
-        player = approachingPlayer;
-        dialogue = next;
-        dialogue.DialogueCompleted += Completed;
-        conversationStarted = dialogue.TryStart(gameObject, player, dialogueDatabase, FirstDialogueId);
-        if (!conversationStarted) dialogue.DialogueCompleted -= Completed;
-        return conversationStarted;
-    }
-
-    void Completed(GameObject target)
-    {
-        if (target != gameObject || dialogue.LastCompletedDialogueId != LastDialogueId || loading) return;
         returnPosition = player.transform.position;
         player.SetInputBlocked(true);
         try
@@ -185,47 +238,68 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
             if (operation == null) throw new System.InvalidOperationException("토론 씬 로딩 요청 실패");
             loading = true;
             HasEnteredDiscussion = true;
+            return true;
         }
         catch (System.Exception error)
         {
             player.SetInputBlocked(false);
-            conversationStarted = false;
             Debug.LogException(error, this);
+            return false;
         }
     }
-
     public bool TryTalkAfterVictory(GameObject target, Move speakerPlayer)
     {
-        if (VictoryStage == 0 || target == null ||
-            (target != victoryChief && target != ordinaryChief)) return false;
-        if (departing || speakerPlayer == null || speakerPlayer.InputBlocked) return true;
+        if (target == null || (target != victoryChief && target != ordinaryChief)) return false;
+        if (VictoryStage == 0 && (target != victoryChief || !StoryReady)) return false;
+        if (IsAftermathRunning || speakerPlayer == null || speakerPlayer.InputBlocked) return true;
+        player = speakerPlayer;
         var view = DialogueSystem.FindFor(gameObject);
         if (view == null || view.IsOpen) return true;
-        player = speakerPlayer;
-        // 귀가 뒤에는 안내만 반복하고 퇴장 연출을 재실행하지 않습니다.
-        string[] lines = VictoryStage == 1 ? victoryDialogue : new[] { victoryDialogue[victoryDialogue.Length - 1] };
-        view.ShowConversation("김석돌", lines, () => {
-            if (VictoryStage == 1) StartCoroutine(DepartAfterVictory());
-        }, speakerPlayer: player);
+        if (VictoryStage == 0)
+        {
+            if (!TryBegin(player))
+                view.ShowConversation("김석돌", new[] { "창고에서 삼국사기를 찾아오렴. 창고는 마을에서 가장 높은 곳에 있단다." }, null, speakerPlayer: player);
+        }
+        else if (VictoryStage == 2)
+            view.ShowConversation("김석돌", new[] { victoryDialogue[victoryDialogue.Length - 1] }, null, speakerPlayer: player);
+        else StartCoroutine(AfterVictory());
         return true;
     }
-    IEnumerator DepartAfterVictory()
+    IEnumerator AfterVictory()
     {
-        departing = true;
+        IsAftermathRunning = true;
         player.SetInputBlocked(true);
         PlayTimeManager.Instance?.SetPaused("VillageVictoryDeparture", true);
         var screen = new GameObject("VillageVictoryFade", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.GraphicRaycaster));
-        var canvas = screen.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 32760;
+        screen.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+        screen.GetComponent<Canvas>().sortingOrder = 32760;
         var black = new GameObject("Black", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
         black.transform.SetParent(screen.transform, false);
         black.rectTransform.anchorMin = Vector2.zero;
         black.rectTransform.anchorMax = Vector2.one;
         black.rectTransform.offsetMin = black.rectTransform.offsetMax = Vector2.zero;
         black.color = Color.clear;
+        black.raycastTarget = false;
         try
         {
+            var view = DialogueSystem.FindFor(gameObject);
+            if (view == null) yield break;
+            if (VictoryStage == 1)
+            {
+                bool done = false;
+                if (!view.ShowConversation("나쁜 어부", fishermanDepartureDialogue, () => done = true, speakerPlayer: player)) yield break;
+                while (!done && view.IsOpen) yield return null;
+                if (!done) yield break;
+                yield return Fade(black, 0, 1);
+                VictoryStage = 3;
+                RefreshParticipants();
+                yield return null;
+                yield return Fade(black, 1, 0);
+            }
+            bool adviceDone = false;
+            if (!view.ShowConversation("김석돌", victoryDialogue, () => adviceDone = true, speakerPlayer: player)) yield break;
+            while (!adviceDone && view.IsOpen) yield return null;
+            if (!adviceDone) yield break;
             yield return Fade(black, 0, 1);
             VictoryStage = 2;
             RefreshParticipants();
@@ -236,7 +310,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         {
             if (screen != null) Destroy(screen);
             if (player != null) player.SetInputBlocked(false);
-            departing = false;
+            IsAftermathRunning = false;
             PlayTimeManager.Instance?.SetPaused("VillageVictoryDeparture", false);
         }
     }
@@ -250,12 +324,10 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         }
         image.color = new Color(0, 0, 0, to);
     }
-
     void OnDestroy()
     {
         if (dialogue != null) dialogue.DialogueCompleted -= Completed;
     }
-
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
