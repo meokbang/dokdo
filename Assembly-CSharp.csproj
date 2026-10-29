@@ -106,6 +106,7 @@
     <Compile Include="Assets\Scripts\PlayerIdentity.cs" />
     <Compile Include="Assets\Scripts\Coin.cs" />
     <Compile Include="Assets\Scripts\TerrainZone.cs" />
+    <Compile Include="Assets\Scripts\StorageFenceDepth.cs" />
     <Compile Include="Assets\Scripts\GameplayInput.cs" />
     <Compile Include="Assets\Scripts\StorageBookState.cs" />
     <Compile Include="Assets\Scripts\PlayerInteraction.cs" />

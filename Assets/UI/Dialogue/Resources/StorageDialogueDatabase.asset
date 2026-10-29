@@ -20,9 +20,9 @@ MonoBehaviour:
     requiredQuestId: 
     requiredQuestState: 0
     requiredCleanupRemaining: -1
-    narration: 0
+    narration: 1
     nextDialogueIdOnFinish: 
-    speakerName: "\uC0BC\uAD6D\uC0AC\uAE30"
+    speakerName: 
     lines:
     - "\uC6B0\uC0B0\uAD6D\uC758 \uC704\uCE58\uB294 \uC815\uB3D9\uCABD \uBC14\uB2E4\uC5D0
       \uC788\uB294 \uC12C\uC774\uB2E4."
@@ -64,9 +64,9 @@ MonoBehaviour:
     requiredQuestId: 
     requiredQuestState: 0
     requiredCleanupRemaining: -1
-    narration: 0
+    narration: 1
     nextDialogueIdOnFinish: 
-    speakerName: "\uC81C\uC655\uC6B4\uAE30 \uB2E8\uAD70"
+    speakerName: 
     lines:
     - "\uD658\uC778\uC758 \uC190\uC790\uC778 \uD658\uC6C5\uC774 \uD558\uB298\uC5D0\uC11C
       \uB545\uC73C\uB85C \uB0B4\uB824\uC654\uB2E4."
@@ -108,9 +108,9 @@ MonoBehaviour:
     requiredQuestId: 
     requiredQuestState: 0
     requiredCleanupRemaining: -1
-    narration: 0
+    narration: 1
     nextDialogueIdOnFinish: 
-    speakerName: "\uB3D9\uBA85\uC655\uD3B8 \uC8FC\uBABD"
+    speakerName: 
     lines:
     - "\uAE08\uC640\uC655\uC774 \uC5B4\uB290 \uB0A0 \uC2E0\uD558\uB4E4\uACFC \uAC15\uC5D0
       \uB180\uB7EC \uAC14\uB294\uB370 \uAC70\uAE30\uC5D0 \uC6EC \uC5EC\uC790\uAC00
@@ -153,9 +153,9 @@ MonoBehaviour:
     requiredQuestId: 
     requiredQuestState: 0
     requiredCleanupRemaining: -1
-    narration: 0
+    narration: 1
     nextDialogueIdOnFinish: 
-    speakerName: "\uC0BC\uAD6D\uC9C0"
+    speakerName: 
     lines:
     - "\uC720\uBE44, \uAD00\uC6B0, \uC7A5\uBE44\uAC00 \uBCF5\uC22D\uC544\uB098\uBB34
       \uC544\uB798\uC5D0\uC11C \uD615\uC81C\uAC00 \uB418\uAE30\uB85C \uB9F9\uC138\uB97C
