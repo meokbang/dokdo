@@ -510,3 +510,23 @@ MonoBehaviour:
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5\uC9D1_\uC7A0\uAE34\uBB38"
+    dialogueId: chief_house_locked_door
+    branchOnly: 0
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 1
+    nextDialogueIdOnFinish: 
+    speakerName: 
+    lines:
+    - "\uBB38\uC774 \uC7A0\uACA8\uC788\uB2E4"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 

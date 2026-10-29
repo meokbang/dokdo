@@ -169,7 +169,7 @@ public class RatPuzzleManager : MonoBehaviour
 
     void LateUpdate()
     {
-        if (PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || IsCatchingPlayer || !initialized || player == null || Time.unscaledTime < nextDetectionTime) return;
+        if (PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || IsCatchingPlayer || !initialized || player == null || Time.unscaledTime < nextDetectionTime) return;
         foreach (var state in rats)
             if (state.rat != null && state.rat.IsAlive && state.rat.gameObject.activeInHierarchy &&
                 state.rat.CanSeePlayer(player))

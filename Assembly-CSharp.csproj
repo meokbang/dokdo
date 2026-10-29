@@ -86,6 +86,7 @@
     <Compile Include="Assets\Scripts\ItemCode.cs" />
     <Compile Include="Assets\Scripts\DialogueHistoryView.cs" />
     <Compile Include="Assets\Scripts\PaperNote.cs" />
+    <Compile Include="Assets\Scripts\SlopePassage.cs" />
     <Compile Include="Assets\Scripts\SchoolSleepSequence.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionPointer.cs" />
     <Compile Include="Assets\Scripts\SceneTransition.cs" />
@@ -99,6 +100,7 @@
     <Compile Include="Assets\Scripts\GloveRequiredNotice.cs" />
     <Compile Include="Assets\Scripts\GameplayInput.cs" />
     <Compile Include="Assets\Scripts\StorageBookState.cs" />
+    <Compile Include="Assets\Scripts\HillPassageDepth.cs" />
     <Compile Include="Assets\Scripts\PlayerInteraction.cs" />
     <Compile Include="Assets\Scripts\ItemAcquisitionManager.cs" />
     <Compile Include="Assets\Scripts\CameraFollow.cs" />

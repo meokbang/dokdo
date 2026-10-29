@@ -48,7 +48,7 @@ public class DiscussionScenario : ScriptableObject
             new Statement("이 국기가 우산도가 우리 영토라는 증거입니다!", Response.Dismiss)),
         new Evidence(16, "삼국사기",
             new Statement("이 자료에는 이사부가 지증왕 13년에 우산국을 복속시켜 해마다 토산물을 바치게 했다고 기록되어 있습니다. 우산도가 우리 영토라는 증거입니다!", Response.StrategyQuestion),
-            new Statement("이 자료에는 이사부가 좋은 전략으로 승리했다고 적혀 있습니다. 그러므로 우산도는 우리 영토입니다!", Response.WrongRecord),
+            new Statement("이 자료에는 단군왕검이 기원전 2333년에 고조선을 건국했다고 기록되어 있습니다. 그러므로 우산도는 우리 영토입니다!", Response.WrongRecord),
             new Statement("이 자료에는 이사부가 거북선을 사용해 우산국을 복속시켰다고 적혀 있습니다. 이것이 우산도가 우리 영토라는 증거입니다!", Response.TurtleShip))
     };
     [Header("어부 반응")]
@@ -56,7 +56,7 @@ public class DiscussionScenario : ScriptableObject
     [TextArea(2, 4)] public string retryNarration = "이 선택은 상황에 맞지 않았다.";
     public string dismissReply = "어쩌라는 거지?";
     public string flagReply = "깃발이 꽂혀있다고 너네 영토인건 아니지!";
-    public string wrongRecordReply = "자료에 써져있는 내용과 다른데?";
+    public string wrongRecordReply = "그건 책에도 적혀 있지 않고 관련된 내용도 아닌데~";
     public string turtleReply = "거북선이요? 그게 뭐예요?";
     [Range(0f, 1f)] public float oneHitChance = 0.3f;
     public string oneHitLine = "일격필살!";
@@ -72,12 +72,14 @@ public class DiscussionScenario : ScriptableObject
     [TextArea(2, 5)] public string[] strategyOptions = {
         "강력한 화기를 가져와서 위력을 보여주며 협박한 전략이다!",
         "우산국으로 단독으로 들어가서 협상을 하는 전략이다!",
-        "우산국 사람들이 사자를 모르는 것을 이용해서 사자 함선을 만들어 항복하지 않으면 이 맹수를 풀어버린다고 협박한 전략이다!"
+        "우산국 사람들이 사자를 모르는 것을 이용해서 사자상을 보여주며 항복하지 않으면 이 맹수를 풀어버린다고 협박한 전략이다!"
     };
     [Range(0, 2)] public int correctStrategyIndex = 2;
     [TextArea(2, 5)] public string wrongStrategyReply = "어! 너 틀린말 했어 이 책에는 그런 내용이 없다고";
+    [TextArea(2, 5)] public string correctStrategyFisherReply = "거짓말! 증거가 있어!?";
+    [TextArea(2, 5)] public string correctStrategyPlayerReply = "삼국사기에 전부 쓰여 있잖아!";
     [TextArea(2, 5)] public string[] victoryLines = {
-        "나쁜 어부가 벌벌 떨고 있다.", "나쁜 어부가 도망쳤다.", "토론에서 승리했다!"
+        "나쁜 어부는 말문이 막힌 듯하다.", "토론에서 승리했다."
     };
 
     public bool IsValid(out string error)

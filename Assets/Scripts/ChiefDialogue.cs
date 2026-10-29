@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 
 public sealed class ChiefDialogue : MonoBehaviour
 {
+    // Declined는 이전 저장 파일의 진행도 번호를 보존하기 위해 남겨 둡니다.
     public enum Stage { FirstMeeting, Declined, Accepted, Departed, GlovesGiven, CleanupCompleted }
     public const string QuestId = "chief_cleanup";
     public static Stage Progress { get; private set; }
@@ -56,11 +57,9 @@ public sealed class ChiefDialogue : MonoBehaviour
         string id = Progress == Stage.CleanupCompleted ?
             (StorageBookState.HasWrongBook ? "chief_wrong_storage_book" : "chief_samguksagi_request") :
             Progress == Stage.FirstMeeting ? "chief_first" :
-            Progress == Stage.Declined ? "chief_reconsider" :
             Progress == Stage.Accepted ? "chief_ready" :
             Progress == Stage.Departed ? "chief_give_gloves" :
-            QuestRegistry.GetState(QuestId) == QuestState.Active && QuestRegistry.GetRemainingCleanupCount(QuestId) == 0
-                ? "chief_cleanup_found_paper" : "chief_encourage";
+            "chief_encourage";
         return dialogue.TryStart(gameObject, player, dialogueDatabase, id);
     }
     void Finished(GameObject target)
@@ -69,19 +68,15 @@ public sealed class ChiefDialogue : MonoBehaviour
         switch (dialogue.LastCompletedDialogueId)
         {
             case "chief_wrong_storage_book": StorageBookState.ReturnWrongBook(); break;
-            case "chief_reject": Progress = Stage.Declined; break;
             case "chief_accept": Progress = Stage.Accepted; break;
             case "chief_depart": StartCoroutine(Depart()); break;
             case "chief_after_gloves": Progress = Stage.GlovesGiven; break;
-            case "chief_cleanup_complete":
-                if (QuestRegistry.GetState(QuestId) == QuestState.Completed)
-                    StartCoroutine(Depart(Stage.CleanupCompleted));
-                break;
         }
     }
     public static void RestoreProgress(int stage)
     {
         Progress = (Stage)Mathf.Clamp(stage, 0, (int)Stage.CleanupCompleted);
+        if (Progress == Stage.Declined) Progress = Stage.FirstMeeting;
         QuestRegistry.ResetQuest(QuestId);
         if (Progress >= Stage.Accepted) QuestRegistry.StartQuest(QuestId);
         if (Progress == Stage.CleanupCompleted) QuestRegistry.CompleteQuest(QuestId);
