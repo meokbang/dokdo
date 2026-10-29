@@ -31295,7 +31295,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 47d3c1029e9569449befb7984040b548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Move
-  flatSpeed: 5
+  flatSpeed: 3.5
   uphillSpeed: 2.5
   downhillSpeed: 4
   slopeSideSpeed: 3
