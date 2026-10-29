@@ -1,0 +1,33 @@
+Shader "Dokdo/PixelCoastWater"
+{
+    Properties { _Color ("Tint", Color) = (1,1,1,1) }
+    SubShader
+    {
+        Tags { "Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" }
+        Blend SrcAlpha OneMinusSrcAlpha
+        Cull Off ZWrite Off
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            struct A { float4 positionOS:POSITION; float4 color:COLOR; float2 uv:TEXCOORD0; };
+            struct V { float4 positionCS:SV_POSITION; float2 world:TEXCOORD0; float4 color:COLOR; float2 uv:TEXCOORD1; };
+            float4 _Color;
+            V vert(A v) { V o; float3 w=TransformObjectToWorld(v.positionOS.xyz); o.positionCS=TransformWorldToHClip(w); o.world=w.xy; o.color=v.color*_Color; o.uv=v.uv; return o; }
+            half4 frag(V i):SV_Target
+            {
+                float2 p=floor(i.world*32)/32;
+                float wave=sin(p.y*9+p.x*1.4+_Time.y*1.5);
+                float detail=frac(sin(dot(floor(p*float2(3,18)),float2(12.9898,78.233)))*43758.5453);
+                float streak=step(.97,wave)*step(.78,detail);
+                float4 c=i.color;
+                c.rgb*=.94+.06*step(0,wave);
+                c.rgb=lerp(c.rgb,float3(.13,.32,.40),streak*.24);
+                return c;
+            }
+            ENDHLSL
+        }
+    }
+}
