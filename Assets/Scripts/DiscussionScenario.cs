@@ -28,10 +28,10 @@ public class DiscussionScenario : ScriptableObject
     public string chiefName = "촌장";
     [Header("시작 대화 (각 원소가 별도 대사)")]
     [TextArea(2, 5)] public string[] openingLines = {
-        "그 누구에 땅도 아닌데 왜 너네가 막으려드냐!",
-        "어짜피 이 땅은 그 누구에 것도 아니니 우린 정당하게 어업을 하고 있다고!"
+        "그 누구의 땅도 아닌데 왜 너네가 막으려 드냐!",
+        "어차피 이 땅은 그 누구의 것도 아니니 우린 정당하게 어업을 하고 있다고!"
     };
-    [TextArea(2, 5)] public string repeatLine = "어짜피 이 땅은 그 누구에 것도 아니니 우린 정당하게 어업을 하고 있다고!";
+    [TextArea(2, 5)] public string repeatLine = "어차피 이 땅은 그 누구의 것도 아니니 우린 정당하게 어업을 하고 있다고!";
     [Header("기본 증거품 순서 (획득 순서 정렬은 미구현)")]
     public Evidence[] evidence = {
         new Evidence(0, "돌",
@@ -47,17 +47,17 @@ public class DiscussionScenario : ScriptableObject
             new Statement("우리의 국기가 꽂혀있었으니 우산도가 우리 영토라는 증거입니다!", Response.FlagDenied),
             new Statement("이 국기가 우산도가 우리 영토라는 증거입니다!", Response.Dismiss)),
         new Evidence(16, "삼국사기",
-            new Statement("이 자료에는 이사부가 지증왕 4년에 우산국이 속국하여 해마다 곡물을 바치기로 하였음으로 우산도가 우리 영토라는 증거입니다!", Response.StrategyQuestion),
-            new Statement("이 자료에는 이사부가 좋은 전략으로 승리하여 그러므로 우산도가 우리 영토인 것입니다!", Response.WrongRecord),
-            new Statement("이 자료에는 이사부가 우산국을 거북선을 사용해 우산국을 속국되었다고 적혀있기 때문에 우산도가 우리 영토라는 증거입니다!", Response.TurtleShip))
+            new Statement("이 자료에는 이사부가 지증왕 13년에 우산국을 복속시켜 해마다 토산물을 바치게 했다고 기록되어 있습니다. 우산도가 우리 영토라는 증거입니다!", Response.StrategyQuestion),
+            new Statement("이 자료에는 이사부가 좋은 전략으로 승리했다고 적혀 있습니다. 그러므로 우산도는 우리 영토입니다!", Response.WrongRecord),
+            new Statement("이 자료에는 이사부가 거북선을 사용해 우산국을 복속시켰다고 적혀 있습니다. 이것이 우산도가 우리 영토라는 증거입니다!", Response.TurtleShip))
     };
     [Header("어부 반응")]
     public string[] painReplies = { "아야!", "으악!" };
-    [TextArea(2, 4)] public string retryNarration = "이 선택은 상황에 맞는 선택이 아니였다";
-    public string dismissReply = "어쩌라는거지?";
+    [TextArea(2, 4)] public string retryNarration = "이 선택은 상황에 맞지 않았다.";
+    public string dismissReply = "어쩌라는 거지?";
     public string flagReply = "깃발이 꽂혀있다고 너네 영토인건 아니지!";
     public string wrongRecordReply = "자료에 써져있는 내용과 다른데?";
-    public string turtleReply = "거북선이요? 그게 뭐에요?";
+    public string turtleReply = "거북선이요? 그게 뭐예요?";
     [Range(0f, 1f)] public float oneHitChance = 0.3f;
     public string oneHitLine = "일격필살!";
     [Header("이사부의 전략")]
@@ -77,7 +77,7 @@ public class DiscussionScenario : ScriptableObject
     [Range(0, 2)] public int correctStrategyIndex = 2;
     [TextArea(2, 5)] public string wrongStrategyReply = "어! 너 틀린말 했어 이 책에는 그런 내용이 없다고";
     [TextArea(2, 5)] public string[] victoryLines = {
-        "나쁜어부가 벌벌 떨고있다", "나쁜어부가 도망쳤다", "토론에서 승리했다!"
+        "나쁜 어부가 벌벌 떨고 있다.", "나쁜 어부가 도망쳤다.", "토론에서 승리했다!"
     };
 
     public bool IsValid(out string error)

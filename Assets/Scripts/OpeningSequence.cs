@@ -26,7 +26,7 @@ public sealed class OpeningSequence : MonoBehaviour
         new Line("플레이어", "(벌써 내일이 쪽지시험 날이라니)"),
         new Line("플레이어", "(아직 공부를 시작하지도 않았는데)"),
         new Line("플레이어", "(오늘은 학교에 남아서 공부를 해야겠어)"),
-        new Line("선생님", "오늘 수업은 끝 다음날 봐요")
+        new Line("선생님", "오늘 수업은 여기까지예요. 내일 봐요.")
     };
     [SerializeField] Line[] islandLines = {
         new Line("플레이어", "으..... 여긴 어디지?"),

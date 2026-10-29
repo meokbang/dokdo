@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class PaperNote : MonoBehaviour
 {
     [TextArea(4, 10)] [SerializeField] string noteText = "경비대가 보관하고 있는 책 중에서는 우산도가 저녀석들의 땅이라는 기록이 적혀져있는 책이 있다 그걸 찾아서 바다에 버려야 해";
-    [TextArea(2, 5)] [SerializeField] string thought = "이건..! 나쁜어부들이 남획만 하러온건 아니였어 이 사실을 촌장님께 알려야해";
+    [TextArea(2, 5)] [SerializeField] string thought = "이건…! 나쁜 어부들이 남획만 하러 온 건 아니었어. 이 사실을 촌장님께 알려야 해.";
     [SerializeField] string pickupId;
     bool collected;
     static PaperNote active;

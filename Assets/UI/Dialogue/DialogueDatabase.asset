@@ -220,7 +220,7 @@ MonoBehaviour:
     nextDialogueIdOnFinish: 
     speakerName: "\uB0A8\uC790"
     lines:
-    - "\uB10C \uB204\uAD6C\uB2C8 \uCC98\uC74C \uBCF4\uB294\uB370"
+    - "\uB10C \uB204\uAD6C\uB2C8? \uCC98\uC74C \uBCF4\uB294 \uC5BC\uAD74\uC774\uAD6C\uB098."
     - "\uC694\uC998 \uB098\uC05C\uC5B4\uBD80\uB4E4\uC774 \uB3CC\uC544\uB2E4\uB2C8\uAE34
       \uD558\uB294\uB370 \uC704\uD611\uC740 \uC548\uD558\uC9C0\uB9CC \uC870\uC2EC\uD558\uB834"
     choicePoints: []
@@ -264,8 +264,8 @@ MonoBehaviour:
     nextDialogueIdOnFinish: 
     speakerName: "\uC5EC\uC790\uC544\uC774"
     lines:
-    - "\uAC70\uAE30 \uCC98\uC74C\uBCF4\uB294 \uC624\uBE60 \uBB50 \uAD81\uAE08\uD55C\uAC70
-      \uC788\uC5B4?"
+    - "\uAC70\uAE30 \uCC98\uC74C \uBCF4\uB294 \uC624\uBE60! \uBB50 \uAD81\uAE08\uD55C
+      \uAC70 \uC788\uC5B4?"
     choicePoints:
     - afterLine: 1
       choices:
@@ -315,9 +315,9 @@ MonoBehaviour:
     nextDialogueIdOnFinish: 
     speakerName: "\uC5EC\uC790\uC544\uC774"
     lines:
-    - "\uC9C0\uAE08 \uC544\uCE68\uC774\uB77C \uC0AC\uB78C\uB4E4\uC774 \uB2E4 \uC790\uACE0\uC788\uC5B4
-      \uD070\uC18C\uB9AC\uAC00 \uB098\uC9C0 \uC54A\uB294 \uC774\uC0C1 \uACC4\uC18D
-      \uC790\uACE0\uC788\uC744\uAC70\uC57C"
+    - "\uC544\uC9C1 \uC774\uB978 \uC544\uCE68\uC774\uB77C \uB2E4\uB4E4 \uC790\uACE0
+      \uC788\uC5B4. \uD070 \uC18C\uB9AC\uAC00 \uB098\uC9C0 \uC54A\uB294 \uD55C \uAE68\uC9C0
+      \uC54A\uC744 \uAC70\uC57C."
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
@@ -378,7 +378,7 @@ MonoBehaviour:
     nextDialogueIdOnFinish: evidence_methane_hand
     speakerName: "\uC8FC\uC778\uACF5"
     lines:
-    - "\uC557 \uCC28\uAC00 \uC774\uAC74\uBB50\uC9C0?"
+    - "\uC557, \uCC28\uAC00\uC6CC! \uC774\uAC74 \uBB50\uC9C0?"
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
@@ -398,8 +398,8 @@ MonoBehaviour:
     nextDialogueIdOnFinish: evidence_methane_pause
     speakerName: 
     lines:
-    - "\uC8FC\uC778\uACF5\uC774 \uC790\uC2E0\uC758 \uC190\uC774 \uC5BC\uC5B4\uBD99\uC740
-      \uAC83\uC744 \uBCF4\uC558\uB2E4"
+    - "\uC8FC\uC778\uACF5\uC774 \uC5BC\uC5B4\uBD99\uC740 \uC790\uC2E0\uC758 \uC190\uC744
+      \uBC14\uB77C\uBCF8\uB2E4."
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
@@ -499,7 +499,7 @@ MonoBehaviour:
     nextDialogueIdOnFinish: 
     speakerName: "\uD50C\uB808\uC774\uC5B4"
     lines:
-    - "\uC774\uAC74 \uC5ED\uC0AC\uC2DC\uAC04\uC5D0 \uBC30\uC6B4 \uC804\uCC28\uBC14\uC704\uB2E4"
+    - "\uC774\uAC74 \uC5ED\uC0AC \uC2DC\uAC04\uC5D0 \uBC30\uC6B4 \uC804\uCC28\uBC14\uC704\uB2E4."
     - "\uC774\uB984\uC774 \uD2B9\uC774\uD574\uC11C \uAE30\uC5B5\uD558\uACE0 \uC788\uC5C8\uC9C0
       \uADF8\uB7F0\uB370 \uC815\uB9D0 \uC804\uCC28\uCC98\uB7FC \uC0DD\uACBC\uB124"
     choicePoints: []
