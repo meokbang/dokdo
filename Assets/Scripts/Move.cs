@@ -201,7 +201,10 @@ public class Move : MonoBehaviour
 
         // 입력이 차단되어 있으면 속도를 0으로 설정
         // 차단되지 않았다면 이동 방향 × 이동 속도로 Rigidbody2D의 속도를 설정
-        rb.linearVelocity = InputBlocked ? Vector2.zero : input * speed;
+        Vector2 velocity = input * speed;
+        if (!InputBlocked && SlopePassage.TryGetVelocity(this, rb.position, input, speed,
+            Time.fixedDeltaTime, out Vector2 slopeVelocity)) velocity = slopeVelocity;
+        rb.linearVelocity = InputBlocked ? Vector2.zero : velocity;
     }
 
     // 현재 지형과 입력 방향에 따라 사용할 이동 속도를 반환하는 함수
