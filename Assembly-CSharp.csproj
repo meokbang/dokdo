@@ -66,7 +66,6 @@
     <Compile Include="Assets\Scripts\RatPuzzleManager.cs" />
     <Compile Include="Assets\Scripts\MenuNavigationController.cs" />
     <Compile Include="Assets\Scripts\MenuPointerVisual.cs" />
-    <Compile Include="Assets\Scripts\BadFishermanInteraction.cs" />
     <Compile Include="Assets\Scripts\ExplorationMenuLoader.cs" />
     <Compile Include="Assets\Scripts\NotebookController.cs" />
     <Compile Include="Assets\Scripts\Button.cs" />
@@ -85,7 +84,6 @@
     <Compile Include="Assets\Scripts\StorageBookInteraction.cs" />
     <Compile Include="Assets\Scripts\ItemCode.cs" />
     <Compile Include="Assets\Scripts\DialogueHistoryView.cs" />
-    <Compile Include="Assets\Scripts\FishermanConfrontation.cs" />
     <Compile Include="Assets\Scripts\PaperNote.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionPointer.cs" />
     <Compile Include="Assets\Scripts\SceneTransition.cs" />
