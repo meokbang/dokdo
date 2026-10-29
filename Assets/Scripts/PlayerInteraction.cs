@@ -158,6 +158,8 @@ public class PlayerInteraction : MonoBehaviour
         if (paper != null) { paper.TryRead(movement); return; }
         var trash = target.GetComponent<TrashPickup>();
         if (trash != null) { trash.Collect(); lastInteractionStatus = "쓰레기 수집: " + TrashCollection.Count + " / 10"; return; }
+        foreach (var encounter in UnityEngine.Object.FindObjectsByType<VillageDiscussionEncounter>(FindObjectsSortMode.None))
+            if (encounter.gameObject.scene == gameObject.scene && encounter.TryTalkAfterVictory(target, movement)) return;
         var chief = target.GetComponent<ChiefDialogue>();
         if (chief != null) { chief.TryTalk(movement); return; }
         var rat = target.GetComponent<RatController>();

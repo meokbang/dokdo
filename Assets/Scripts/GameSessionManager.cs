@@ -252,6 +252,11 @@ public class GameSessionManager : MonoBehaviour
     {
         // Returning from another map must not restart a new game or reset play time.
         if (MapTransitionManager.IsTravelInProgress) return;
+        if (VillageDiscussionEncounter.IsReturningFromDiscussion)
+        {
+            PlayTimeManager.Instance?.SetGameplayActive(true);
+            return;
+        }
 
         // 타이틀 등 플레이 씬이 아닌 곳에서는 시간을 세지 않습니다.
         PlayTimeManager.Instance?.SetGameplayActive(false);

@@ -19,6 +19,9 @@ public class SaveData
     public bool protectSamguksagiQuestStarted;
     public int[] ownedEvidenceIndices;
     public bool villageDiscussionEntered;
+    public int discussionVictoryStage;
+    public int discussionCrowdMask;
+    public bool discussionCrowdSelected;
     public bool storageBookStateSaved;
     public int[] storageBookOrder;
     public int carriedStorageBook = -1;

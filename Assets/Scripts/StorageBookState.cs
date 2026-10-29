@@ -88,6 +88,7 @@ public static class StorageBookState
     {
         EnsureOrder();
         data.ownedEvidenceIndices = RelicInventoryController.GetOwnedIndices();
+        VillageDiscussionEncounter.CaptureVictory(data);
         data.villageDiscussionEntered = VillageDiscussionEncounter.HasEnteredDiscussion;
         data.storageBookStateSaved = true;
         data.storageBookOrder = (int[])bookOrder.Clone();
@@ -99,6 +100,7 @@ public static class StorageBookState
     {
         RelicInventoryController.RestoreOwnedIndices(data.ownedEvidenceIndices);
         VillageDiscussionEncounter.RestoreProgress(data.villageDiscussionEntered);
+        VillageDiscussionEncounter.RestoreVictory(data);
         bookOrder = IsPermutation(data.storageBookOrder) ? (int[])data.storageBookOrder.Clone() : null;
         EnsureOrder();
         CarriedBook = data.storageBookStateSaved && data.carriedStorageBook >= -1 && data.carriedStorageBook < 4 ? data.carriedStorageBook : -1;

@@ -201,7 +201,7 @@ public class DiscussionController : MonoBehaviour
                 Say(scenario.fishermanName, scenario.wrongStrategyReply,
                     () => Say("", scenario.retryNarration, ShowStrategy));
             else
-                Say("", scenario.victoryLines, () => SetPhase(Phase.Finished));
+                Say("", scenario.victoryLines, () => { SetPhase(Phase.Finished); VillageDiscussionEncounter.CompleteVictory(); });
         });
     }
 
