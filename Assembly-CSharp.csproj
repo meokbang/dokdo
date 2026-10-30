@@ -118,6 +118,7 @@
     <Compile Include="Assets\Scripts\CameraFollow.cs" />
     <Compile Include="Assets\Scripts\PushableRock.cs" />
     <Compile Include="Assets\Scripts\RatController.cs" />
+    <Compile Include="Assets\Scripts\RockPushBlocker.cs" />
     <Compile Include="Assets\Scripts\BoundaryGrass.cs" />
     <Compile Include="Assets\Scripts\Move.cs" />
     <Compile Include="Assets\Scripts\DialogueSystem.cs" />
