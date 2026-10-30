@@ -101,15 +101,18 @@ public class DiscussionController : MonoBehaviour
     {
         available.Clear();
         var names = new List<string>();
+        var icons = new List<Sprite>();
         for (int i = 0; i < scenario.evidence.Length; i++)
         {
             var item = scenario.evidence[i];
             if (!RelicInventoryController.IsOwned(item.relicIndex)) continue;
             available.Add(i);
             names.Add((i + 1) + ". " + item.displayName);
+            // 미보유 증거품을 제외한 뒤 이름과 이미지가 같은 순서를 유지하게 합니다.
+            icons.Add(item.icon);
         }
         SetPhase(Phase.Evidence);
-        evidenceView.Show(names.ToArray(), ChooseEvidence);
+        evidenceView.Show(names.ToArray(), ChooseEvidence, icons.ToArray());
         int previous = available.IndexOf(selectedEvidence);
         if (previous >= 0) evidenceView.MoveSelection(previous);
     }

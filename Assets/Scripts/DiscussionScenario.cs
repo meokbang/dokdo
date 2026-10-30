@@ -17,6 +17,8 @@ public class DiscussionScenario : ScriptableObject
     {
         [Tooltip("기존 유물 인벤토리의 0부터 시작하는 번호입니다.")] public int relicIndex;
         public string displayName;
+        [Tooltip("토론의 증거품 선택 카드에 표시할 이미지입니다.")]
+        public Sprite icon;
         public Statement[] statements;
         public Evidence(int id, string name, params Statement[] statements)
         { relicIndex = id; displayName = name; this.statements = statements; }

@@ -252,7 +252,7 @@ public class RatController : MonoBehaviour
             interactionLockOwned = false;
         }
         // 실제 이동이 끝난 뒤 한 번만 플레이어와 퍼즐을 원래 위치로 되돌립니다.
-        if (manager != null) manager.ResetPuzzle();
+        if (manager != null) manager.ReturnPlayerAfterCatch();
     }
 
     IEnumerator InteractRoutine(Move player)
@@ -261,7 +261,7 @@ public class RatController : MonoBehaviour
         if (direction.sqrMagnitude < 0.0001f) direction = -player.FacingDirection;
         yield return RotateRoutine(direction);
         // 돌아보는 모습이 끝난 후에 기존 목적지로 플레이어와 퍼즐을 초기화한다.
-        manager.ResetPuzzle();
+        manager.ReturnPlayerAfterCatch();
     }
 
     void OnDisable()

@@ -13,13 +13,14 @@ public class DiscussionEvidenceView : MonoBehaviour
     [SerializeField] Color selectedBorder = new Color(1f, 0.78f, 0.05f);
     readonly List<RectTransform> cards = new List<RectTransform>();
     readonly List<UnityEngine.UI.Outline> outlines = new List<UnityEngine.UI.Outline>();
+    readonly List<UnityEngine.UI.Image> icons = new List<UnityEngine.UI.Image>();
     string[] names;
     Action<int> onSubmit;
     int selected, shownFrame;
     public int SelectedIndex => selected;
     public int ItemCount => names == null ? 0 : names.Length;
 
-    public void Show(string[] numberedNames, Action<int> submit)
+    public void Show(string[] numberedNames, Action<int> submit, Sprite[] evidenceIcons = null)
     {
         names = numberedNames ?? Array.Empty<string>();
         onSubmit = submit;
@@ -30,7 +31,12 @@ public class DiscussionEvidenceView : MonoBehaviour
         for (int i = 0; i < cards.Count; i++)
         {
             cards[i].gameObject.SetActive(i < names.Length);
-            if (i < names.Length) cards[i].GetComponentInChildren<TextMeshProUGUI>().text = names[i];
+            if (i < names.Length)
+            {
+                cards[i].GetComponentInChildren<TextMeshProUGUI>().text = names[i];
+                icons[i].sprite = evidenceIcons != null && i < evidenceIcons.Length ? evidenceIcons[i] : null;
+                icons[i].enabled = icons[i].sprite != null;
+            }
         }
         if (emptyMessage != null) emptyMessage.gameObject.SetActive(names.Length == 0);
         Refresh();
@@ -42,6 +48,17 @@ public class DiscussionEvidenceView : MonoBehaviour
         card.SetParent(bar, false);
         card.anchorMin = card.anchorMax = new Vector2(0.5f, 0.5f);
         card.sizeDelta = new Vector2(100f, 150f);
+        // 투명한 카드 영역이 마우스 클릭을 받고, 그림과 이름은 클릭을 가로채지 않습니다.
+        var hitArea = card.gameObject.AddComponent<UnityEngine.UI.Image>();
+        hitArea.color = Color.clear;
+        hitArea.raycastTarget = true;
+        var button = card.gameObject.AddComponent<UnityEngine.UI.Button>();
+        button.targetGraphic = hitArea;
+        button.transition = UnityEngine.UI.Selectable.Transition.None;
+        // 확인 키 처리는 PollInput에서만 수행해 EventSystem의 중복 Submit을 방지합니다.
+        button.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
+        int index = cards.Count;
+        button.onClick.AddListener(() => ClickCard(index));
         var square = new GameObject("Placeholder", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
         square.transform.SetParent(card, false);
         square.rectTransform.anchorMin = square.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
@@ -53,6 +70,17 @@ public class DiscussionEvidenceView : MonoBehaviour
         outline.effectColor = selectedBorder;
         outline.effectDistance = new Vector2(3f, -3f);
         outlines.Add(outline);
+        // 선택 테두리는 사각 배경에 유지하고, 증거품 그림은 내부에 비율을 보존해 표시합니다.
+        var icon = new GameObject("EvidenceIcon", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
+        icon.transform.SetParent(square.transform, false);
+        icon.rectTransform.anchorMin = Vector2.zero;
+        icon.rectTransform.anchorMax = Vector2.one;
+        icon.rectTransform.offsetMin = Vector2.one * 4f;
+        icon.rectTransform.offsetMax = Vector2.one * -4f;
+        icon.color = Color.white;
+        icon.preserveAspect = true;
+        icon.raycastTarget = false;
+        icons.Add(icon);
         var label = new GameObject("Name", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
         label.transform.SetParent(card, false);
         label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
@@ -66,6 +94,20 @@ public class DiscussionEvidenceView : MonoBehaviour
         label.color = new Color(0.08f, 0.08f, 0.1f);
         label.raycastTarget = false;
         cards.Add(card);
+    }
+
+    /// <summary>다른 카드는 선택만 바꾸고, 이미 선택된 카드를 다시 클릭하면 확정합니다.</summary>
+    void ClickCard(int index)
+    {
+        if (!gameObject.activeInHierarchy || Time.frameCount <= shownFrame ||
+            DialogueHistoryView.IsBlocking || names == null || index < 0 || index >= names.Length) return;
+        UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
+        if (index == selected) Submit();
+        else
+        {
+            selected = index;
+            Refresh();
+        }
     }
 
     void Refresh()
