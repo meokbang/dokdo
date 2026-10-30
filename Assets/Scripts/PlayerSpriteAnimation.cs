@@ -26,21 +26,43 @@ public class PlayerSpriteAnimation : MonoBehaviour
     [SerializeField] DirectionalFrames idleFrames = new DirectionalFrames();
     [SerializeField] DirectionalFrames walkFrames = new DirectionalFrames();
     [SerializeField] DirectionalFrames runFrames = new DirectionalFrames();
+    [Header("돌 밀기 스프라이트 (앞 / 뒤 / 왼쪽 / 오른쪽)")]
+    [SerializeField] DirectionalFrames pushFrames = new DirectionalFrames();
     [Header("초당 프레임 수")]
     [Min(0.1f)] [SerializeField] float idleFramesPerSecond = 6f;
     [Min(0.1f)] [SerializeField] float walkFramesPerSecond = 8f;
     [Min(0.1f)] [SerializeField] float runFramesPerSecond = 12f;
+    [Min(0.1f)] [SerializeField] float pushFramesPerSecond = 12f;
 
     Move movement;
+    PlayerInteraction interaction;
     Sprite originalSprite;
     bool hasOriginalSprite;
     Sprite[] currentFrames;
     int frame;
     float elapsed;
+    // 도입 연출처럼 걷기/밀기보다 우선해야 하는 일시적인 자세입니다.
+    Sprite poseOverride;
+
+    public void SetPoseOverride(Sprite sprite)
+    {
+        poseOverride = sprite;
+        if (targetRenderer != null && sprite != null) targetRenderer.sprite = sprite;
+    }
+
+    public void ClearPoseOverride()
+    {
+        poseOverride = null;
+        currentFrames = null;
+        frame = 0;
+        elapsed = 0f;
+        if (targetRenderer != null && hasOriginalSprite) targetRenderer.sprite = originalSprite;
+    }
 
     void Awake()
     {
         movement = GetComponent<Move>();
+        interaction = GetComponent<PlayerInteraction>();
         if (targetRenderer == null) targetRenderer = GetComponentInChildren<SpriteRenderer>();
         if (targetRenderer != null) { originalSprite = targetRenderer.sprite; hasOriginalSprite = true; }
     }
@@ -55,10 +77,24 @@ public class PlayerSpriteAnimation : MonoBehaviour
     void LateUpdate()
     {
         if (movement == null || targetRenderer == null) return;
+        // 도입부 대화 중에는 일반 정지 애니메이션이 누운/앉은 이미지를 덮어쓰지 않습니다.
+        if (poseOverride != null)
+        {
+            targetRenderer.sprite = poseOverride;
+            return;
+        }
         Vector2 direction = movement.FacingDirection;
         Sprite[] frames = null;
         float fps = idleFramesPerSecond;
-        if (movement.IsRunning)
+        // 돌 밀기 중에는 Move의 이동 입력이 잠기므로 별도의 실제 밀기 상태를 우선합니다.
+        // 밀 수 없는 벽/고정 돌에 확인 키를 누른 경우에는 이 애니메이션을 재생하지 않습니다.
+        if (interaction != null && interaction.IsPushing)
+        {
+            direction = interaction.PushDirection;
+            frames = pushFrames?.ForDirection(direction);
+            fps = pushFramesPerSecond;
+        }
+        else if (movement.IsRunning)
         {
             frames = runFrames?.ForDirection(direction);
             fps = runFramesPerSecond;
