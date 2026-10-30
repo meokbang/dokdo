@@ -36,6 +36,9 @@ public class PlayerInteraction : MonoBehaviour
     Move movement;
     Collider2D body;
     PushableRock activePush;
+    /// <summary>밀기 시도가 성공하고 돌이 실제로 밀리는 동안에만 참입니다.</summary>
+    public bool IsPushing => activePush != null && activePush.isActiveAndEnabled && activePush.IsPushing;
+    public Vector2 PushDirection { get; private set; }
     // 다른 UI의 입력 차단 상태를 덮어쓰지 않고, 밀기 전용 잠금만 관리한다.
     public void ResetPushInteraction()
     {
@@ -173,6 +176,7 @@ public class PlayerInteraction : MonoBehaviour
             {
                 lastInteractionStatus = "돌 밀기 시작: " + target.name;
                 activePush = rock;
+                PushDirection = pushDirection;
                 movement.SetPushMovementBlocked(true);
             }
             else lastInteractionStatus = rock == null ? "밀 수 없는 고정 돌: " + target.name : "이동 경로가 막힘: " + target.name;

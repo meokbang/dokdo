@@ -3688,6 +3688,9 @@ MonoBehaviour:
   mainScene: Assets/Scenes/MainGameScene.unity
   fadeSeconds: 1
   nightHoldSeconds: 1
+  islandLyingSprite: {fileID: 5960092849117801993, guid: 82738632f2bc2c145b574ee84ef5bf0f, type: 3}
+  islandSittingSprite: {fileID: 5483566033364292696, guid: e3a6a44704af9b34cb9ebb4e576d1251, type: 3}
+  islandLyingHoldSeconds: 0.5
   schoolLines:
   - speaker: "\uC120\uC0DD\uB2D8"
     text: "\uB0B4\uC77C\uC740 \uB3C5\uB3C4 \uCABD\uC9C0\uC2DC\uD5D8\uC744 \uD558\uB294
