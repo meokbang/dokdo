@@ -15,6 +15,8 @@ public class PushableRock : MonoBehaviour
     [Header("왼쪽 이동 한계")]
     public bool limitMinimumX;
     public float minimumX = 0.5f;
+    [Header("굴러가는 시각 효과")]
+    [Min(0f)] [SerializeField] float rollingStrength = 1f;
     public bool IsPushing { get; private set; }
     Rigidbody2D body;
     Vector2 direction;
@@ -23,6 +25,12 @@ public class PushableRock : MonoBehaviour
     Vector2 pushStart;
     RatController waitingRat;
     readonly List<RaycastHit2D> hits = new List<RaycastHit2D>();
+    SpriteRenderer sourceRenderer;
+    SpriteRenderer rollingRenderer;
+    Vector2 lastRollPosition;
+    float rollAngle;
+    float rollRadius;
+    bool sourceWasHidden;
 
     public void ResetToPosition(Vector3 position, Quaternion rotation)
     {
@@ -38,9 +46,63 @@ public class PushableRock : MonoBehaviour
             body.linearVelocity = Vector2.zero;
             body.angularVelocity = 0f;
         }
+        lastRollPosition = position;
+        rollAngle = 0f;
+        if (rollingRenderer != null) rollingRenderer.transform.localRotation = Quaternion.identity;
     }
 
-    void Awake() { body = GetComponent<Rigidbody2D>(); }
+    void Awake()
+    {
+        body = GetComponent<Rigidbody2D>();
+        sourceRenderer = GetComponent<SpriteRenderer>();
+        lastRollPosition = transform.position;
+        if (sourceRenderer == null || sourceRenderer.sprite == null) return;
+        // 그림만 별도로 회전시켜 본체의 BoxCollider2D와 물리 회전은 유지합니다.
+        rollRadius = Mathf.Max(0.05f, Mathf.Max(sourceRenderer.bounds.extents.x, sourceRenderer.bounds.extents.y));
+        var visual = new GameObject("RollingVisual", typeof(SpriteRenderer));
+        visual.layer = gameObject.layer;
+        visual.transform.SetParent(transform, false);
+        rollingRenderer = visual.GetComponent<SpriteRenderer>();
+        rollingRenderer.sharedMaterials = sourceRenderer.sharedMaterials;
+        rollingRenderer.sortingLayerID = sourceRenderer.sortingLayerID;
+        rollingRenderer.sortingOrder = sourceRenderer.sortingOrder;
+        rollingRenderer.maskInteraction = sourceRenderer.maskInteraction;
+        rollingRenderer.spriteSortPoint = sourceRenderer.spriteSortPoint;
+        rollingRenderer.renderingLayerMask = sourceRenderer.renderingLayerMask;
+        sourceWasHidden = sourceRenderer.forceRenderingOff;
+        sourceRenderer.forceRenderingOff = true;
+        UpdateRollingVisual();
+    }
+
+    void OnEnable() { lastRollPosition = transform.position; }
+
+    void LateUpdate() { UpdateRollingVisual(); }
+
+    void UpdateRollingVisual()
+    {
+        if (sourceRenderer == null || rollingRenderer == null) return;
+        Vector2 position = transform.position;
+        Vector2 movement = position - lastRollPosition;
+        lastRollPosition = position;
+        if (movement.sqrMagnitude > 0.00000001f)
+        {
+            // 오른쪽은 시계 방향, 위쪽은 반시계 방향으로 실제 이동 거리에 맞춰 회전합니다.
+            float sign = Mathf.Abs(movement.x) >= Mathf.Abs(movement.y) ? -Mathf.Sign(movement.x) : Mathf.Sign(movement.y);
+            rollAngle = Mathf.Repeat(rollAngle + sign * movement.magnitude / rollRadius * Mathf.Rad2Deg * rollingStrength, 360f);
+            rollingRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, rollAngle);
+        }
+        rollingRenderer.sprite = sourceRenderer.sprite;
+        rollingRenderer.color = sourceRenderer.color;
+        rollingRenderer.flipX = sourceRenderer.flipX;
+        rollingRenderer.flipY = sourceRenderer.flipY;
+        rollingRenderer.enabled = sourceRenderer.enabled && !sourceWasHidden;
+    }
+
+    void OnDestroy()
+    {
+        if (sourceRenderer != null) sourceRenderer.forceRenderingOff = sourceWasHidden;
+        if (rollingRenderer != null) Destroy(rollingRenderer.gameObject);
+    }
 
     public bool TryPush(Vector2 facingDirection)
     {
