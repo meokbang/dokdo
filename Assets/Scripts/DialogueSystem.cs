@@ -97,6 +97,35 @@ public class DialogueSystem : MonoBehaviour
         if (panel != null) panel.SetActive(false);
     }
 
+    // 획득 후 숨기는 증거품은 오브젝트 활성 상태 대신 보유 기록을 기준으로 유지합니다.
+    readonly System.Collections.Generic.Dictionary<GameObject, int> evidenceTargets =
+        new System.Collections.Generic.Dictionary<GameObject, int>();
+
+    void Start()
+    {
+        if (database == null || database.entries == null) return;
+        var pickups = database.entries.Where(entry => entry != null && !entry.branchOnly &&
+            entry.hideInteractionTargetOnFinish && entry.rewardRelicIndex >= 0).ToArray();
+        foreach (var root in gameObject.scene.GetRootGameObjects())
+            foreach (var target in root.GetComponentsInChildren<Transform>(true))
+                foreach (var entry in pickups)
+                    if (target.name == entry.objectName)
+                    {
+                        evidenceTargets[target.gameObject] = entry.rewardRelicIndex;
+                        break;
+                    }
+        HideOwnedEvidence();
+    }
+
+    void LateUpdate() => HideOwnedEvidence();
+
+    void HideOwnedEvidence()
+    {
+        foreach (var target in evidenceTargets)
+            if (target.Key != null && target.Key.activeSelf && RelicInventoryController.IsOwned(target.Value))
+                target.Key.SetActive(false);
+    }
+
     public bool TryStart(GameObject target, Move speakerPlayer, DialogueDatabase overrideDatabase = null, string entryId = null)
     {
         if (IsOpen || target == null || speakerPlayer == null) return false;
@@ -107,6 +136,12 @@ public class DialogueSystem : MonoBehaviour
         DialogueDatabase.Entry entry = activeDatabase == null ? null :
             string.IsNullOrWhiteSpace(entryId) ? activeDatabase.Find(target.name, progress) : activeDatabase.FindById(entryId);
         if (entry == null || entry.lines == null || entry.lines.Length == 0) return false;
+        if (entry.hideInteractionTargetOnFinish && entry.rewardRelicIndex >= 0 &&
+            RelicInventoryController.IsOwned(entry.rewardRelicIndex))
+        {
+            target.SetActive(false);
+            return false;
+        }
         if (panel == null || speakerText == null || bodyText == null)
         {
             Debug.LogError("DialogueSystem의 대화창 UI 연결이 비어 있습니다.", this);
