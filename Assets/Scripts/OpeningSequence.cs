@@ -76,8 +76,20 @@ public sealed class OpeningSequence : MonoBehaviour
         validation.text = "";
         nameConfirmed = false;
         namePanel.SetActive(true);
-        input.Select(); input.ActivateInputField();
-        while (!nameConfirmed) yield return null;
+        // 이름을 쓰는 동안 메뉴의 Z/Space 확인 이벤트를 전달하지 않습니다.
+        // TMP의 문자 입력과 Enter 제출, 마우스 버튼 클릭은 그대로 사용합니다.
+        var nameEventSystem = EventSystem.current;
+        bool navigationWasEnabled = nameEventSystem != null && nameEventSystem.sendNavigationEvents;
+        if (nameEventSystem != null) nameEventSystem.sendNavigationEvents = false;
+        try
+        {
+            input.Select(); input.ActivateInputField();
+            while (!nameConfirmed) yield return null;
+        }
+        finally
+        {
+            if (nameEventSystem != null) nameEventSystem.sendNavigationEvents = navigationWasEnabled;
+        }
         namePanel.SetActive(false);
         yield return SceneManager.LoadSceneAsync(schoolScene);
         yield return null;
