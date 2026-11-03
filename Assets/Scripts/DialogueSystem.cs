@@ -112,7 +112,8 @@ public class DialogueSystem : MonoBehaviour
     void Start()
     {
         if (database == null || database.entries == null) return;
-        var pickups = database.entries.Where(entry => entry != null && !entry.branchOnly &&
+        // 획득 설정은 첫 대사가 아닌 마지막 분기 대사에 있을 수 있습니다.
+        var pickups = database.entries.Where(entry => entry != null &&
             entry.hideInteractionTargetOnFinish && entry.rewardRelicIndex >= 0).ToArray();
         foreach (var root in gameObject.scene.GetRootGameObjects())
             foreach (var target in root.GetComponentsInChildren<Transform>(true))
@@ -144,8 +145,13 @@ public class DialogueSystem : MonoBehaviour
         DialogueDatabase.Entry entry = activeDatabase == null ? null :
             string.IsNullOrWhiteSpace(entryId) ? activeDatabase.Find(target.name, progress) : activeDatabase.FindById(entryId);
         if (entry == null || entry.lines == null || entry.lines.Length == 0) return false;
-        if (entry.hideInteractionTargetOnFinish && entry.rewardRelicIndex >= 0 &&
-            RelicInventoryController.IsOwned(entry.rewardRelicIndex))
+        // 첫 대사에는 보상이 없을 수 있으므로 대상 이름의 획득 대사도 확인합니다.
+        var pickup = activeDatabase.entries?.FirstOrDefault(candidate => candidate != null &&
+            candidate.objectName == target.name && candidate.hideInteractionTargetOnFinish &&
+            candidate.rewardRelicIndex >= 0);
+        if (pickup != null) evidenceTargets[target] = pickup.rewardRelicIndex;
+        if (evidenceTargets.TryGetValue(target, out int evidenceIndex) &&
+            RelicInventoryController.IsOwned(evidenceIndex))
         {
             target.SetActive(false);
             return false;
@@ -363,7 +369,11 @@ public class DialogueSystem : MonoBehaviour
         // 대사를 끝까지 본 경우에만 DialogueDatabase에 설정된 유물을 보유 처리합니다.
         // -1은 보상 없음이며, 유물 번호는 RelicInventoryController의 목록 순서를 사용합니다.
         if (current != null && current.rewardRelicIndex >= 0)
+        {
+            if (current.hideInteractionTargetOnFinish && interactionTarget != null)
+                evidenceTargets[interactionTarget] = current.rewardRelicIndex;
             RelicInventoryController.SetOwned(current.rewardRelicIndex, true);
+        }
     }
 
     /// <summary>대화 항목에 설정한 퀘스트 ID에 따라 수락 또는 완료 처리를 요청합니다.</summary>
