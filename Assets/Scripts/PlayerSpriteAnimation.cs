@@ -41,6 +41,9 @@ public class PlayerSpriteAnimation : MonoBehaviour
     Sprite[] currentFrames;
     int frame;
     float elapsed;
+    int lastPushSequence;
+    float pushElapsed;
+    bool pushPlaybackActive;
     // 도입 연출처럼 걷기/밀기보다 우선해야 하는 일시적인 자세입니다.
     Sprite poseOverride;
 
@@ -83,18 +86,13 @@ public class PlayerSpriteAnimation : MonoBehaviour
             targetRenderer.sprite = poseOverride;
             return;
         }
-        Vector2 direction = movement.FacingDirection;
+        Vector2 direction = interaction != null && interaction.IsPushing
+            ? interaction.PushDirection : movement.FacingDirection;
         Sprite[] frames = null;
         float fps = idleFramesPerSecond;
-        // 돌 밀기 중에는 Move의 이동 입력이 잠기므로 별도의 실제 밀기 상태를 우선합니다.
-        // 밀 수 없는 벽/고정 돌에 확인 키를 누른 경우에는 이 애니메이션을 재생하지 않습니다.
-        if (interaction != null && interaction.IsPushing)
-        {
-            direction = interaction.PushDirection;
-            frames = pushFrames?.ForDirection(direction);
-            fps = pushFramesPerSecond;
-        }
-        else if (movement.IsRunning)
+        // 밀기마다 한 차례만 재생한 뒤 해당 방향의 정지/이동 모습으로 돌아갑니다.
+        if (TryPlayPushAnimation(Time.deltaTime)) return;
+        if (movement.IsRunning)
         {
             frames = runFrames?.ForDirection(direction);
             fps = runFramesPerSecond;
@@ -134,8 +132,42 @@ public class PlayerSpriteAnimation : MonoBehaviour
         targetRenderer.sprite = frames[frame];
     }
 
+    bool TryPlayPushAnimation(float deltaTime)
+    {
+        if (interaction == null) return false;
+        if (lastPushSequence != interaction.PushSequenceId)
+        {
+            lastPushSequence = interaction.PushSequenceId;
+            pushElapsed = 0f;
+            pushPlaybackActive = true;
+        }
+        if (!pushPlaybackActive) return false;
+        var frames = pushFrames?.ForDirection(interaction.PushDirection);
+        if (!HasFrames(frames)) { pushPlaybackActive = false; return false; }
+        float fps = Mathf.Max(.1f, pushFramesPerSecond);
+        int index = Mathf.Min(Mathf.FloorToInt(pushElapsed * fps), frames.Length - 1);
+        // 빈 프레임 때문에 첫 프레임으로 되돌아가지 않도록 가까운 유효 프레임을 사용합니다.
+        int visible = index;
+        while (visible >= 0 && frames[visible] == null) visible--;
+        if (visible < 0)
+        {
+            visible = index;
+            while (visible < frames.Length && frames[visible] == null) visible++;
+        }
+        if (visible < frames.Length) targetRenderer.sprite = frames[visible];
+        pushElapsed += Mathf.Max(0f, deltaTime);
+        pushPlaybackActive = pushElapsed < frames.Length / fps;
+        currentFrames = null;
+        frame = 0;
+        elapsed = 0f;
+        return true;
+    }
+
     void OnDisable()
     {
+        pushPlaybackActive = false;
+        pushElapsed = 0f;
+        lastPushSequence = interaction != null ? interaction.PushSequenceId : 0;
         if (targetRenderer != null && hasOriginalSprite) targetRenderer.sprite = originalSprite;
         currentFrames = null;
         frame = 0;
