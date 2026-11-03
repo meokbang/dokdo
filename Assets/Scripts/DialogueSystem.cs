@@ -17,6 +17,7 @@ public class DialogueSystem : MonoBehaviour
     [SerializeField] TextMeshProUGUI speakerText;
     [SerializeField] GameObject speakerPlate;
     [SerializeField] TextMeshProUGUI bodyText;
+    [Min(0f)] [SerializeField] float additionalTextLeftPadding = 12f;
     [SerializeField] RectTransform nextArrow;
     public Sprite ContinueArrowSprite => nextArrow != null
         ? nextArrow.GetComponent<UnityEngine.UI.Image>()?.sprite : null;
@@ -88,6 +89,13 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>대화창을 시작 시 숨기고, 화살표 애니메이션의 원래 위치를 기억합니다.</summary>
     void Awake()
     {
+        // 모든 씬의 대사를 테두리 안쪽으로 옮기고 오른쪽 끝 위치는 유지합니다.
+        if (bodyText != null)
+        {
+            var margin = bodyText.margin;
+            margin.x += additionalTextLeftPadding;
+            bodyText.margin = margin;
+        }
         historyView = GetComponent<DialogueHistoryView>();
         if (historyView == null) historyView = gameObject.AddComponent<DialogueHistoryView>();
         if (speakerPlate == null && speakerText != null && speakerText.transform.parent != null &&
