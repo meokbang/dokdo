@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -22,6 +22,7 @@ public class GameSessionManager : MonoBehaviour
         ChiefDialogue.RestoreProgress(0);
         ChiefDialogue.RestoreVillageArrivalNarration(false);
         RelicInventoryController.RestoreOwnedIndices(null);
+        DialogueSystem.RestoreEvidenceTutorial(false);
         VillageDiscussionEncounter.RestoreProgress(false);
         StorageBookState.BeginNewGame();
         MapTransitionManager.Instance.ClearReturnHistory();

@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -61,6 +61,12 @@ public class DialogueSystem : MonoBehaviour
     Move player;
     int lineIndex;
     bool showingGlovesTutorial;
+    bool showingEvidenceTutorial;
+    public static bool EvidenceTutorialShown { get; private set; }
+    public static void RestoreEvidenceTutorial(bool shown) => EvidenceTutorialShown = shown;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetEvidenceTutorial() => EvidenceTutorialShown = false;
     int openedFrame;
     int lastAdvancedFrame = -1;
     Vector2 arrowBasePosition;
@@ -326,6 +332,23 @@ public class DialogueSystem : MonoBehaviour
             return;
         }
         showingGlovesTutorial = false;
+        // 첫 일반 증거품의 획득 대사가 끝난 뒤, 같은 대화창에서 안내합니다.
+        if (!showingEvidenceTutorial && !EvidenceTutorialShown &&
+            lineIndex == current.lines.Length - 1 && current.rewardRelicIndex >= 0 &&
+            current.rewardRelicIndex != StorageBookState.SamguksagiRelicIndex &&
+            !RelicInventoryController.IsOwned(current.rewardRelicIndex))
+        {
+            ApplyCompletionReward();
+            EvidenceTutorialShown = true;
+            showingEvidenceTutorial = true;
+            SetSpeaker("");
+            bodyText.text = "ESC를 눌러서 증거품을 확인할 수 있습니다";
+            bodyText.pageToDisplay = 1;
+            historyEntry = DialogueHistoryView.Begin("", false);
+            BeginPage();
+            return;
+        }
+        showingEvidenceTutorial = false;
         lineIndex++;
         if (lineIndex >= current.lines.Length && !string.IsNullOrWhiteSpace(current.nextDialogueIdOnFinish))
         {
@@ -344,7 +367,7 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>현재 줄 뒤에 설정된 선택지가 있으면 한 번만 표시하고 일반 대사 넘김을 멈춥니다.</summary>
     bool TryShowChoices()
     {
-        if (!IsOpen || IsTyping || pendingChoice != null || choiceView == null) return false;
+        if (!IsOpen || IsTyping || showingEvidenceTutorial || pendingChoice != null || choiceView == null) return false;
         if (activeChoices != null) return true;
         if (bodyText.pageToDisplay < bodyText.textInfo.pageCount || current.choicePoints == null) return false;
         foreach (var point in current.choicePoints)
@@ -460,6 +483,7 @@ public class DialogueSystem : MonoBehaviour
             ApplyEntryQuestChanges();
         }
         showingGlovesTutorial = false;
+        showingEvidenceTutorial = false;
         activeChoices = null;
         pendingChoice = null;
         pendingNext = null;
