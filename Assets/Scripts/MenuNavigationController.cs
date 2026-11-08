@@ -1359,7 +1359,7 @@ private void SaveCurrentGame(int slot)
 }
     
 
-   private void ReturnToTitle()
+   public void ReturnToTitle()
 {
     if (GameSessionManager.Instance == null)
     {
