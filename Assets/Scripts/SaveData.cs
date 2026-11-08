@@ -20,6 +20,8 @@ public class SaveData
     public bool protectSamguksagiQuestStarted;
     public int[] ownedEvidenceIndices;
     public bool evidenceTutorialShown;
+    public int questGuideVillagerMask;
+    public bool cleanupNoticeCompleted;
     public bool villageDiscussionEntered;
     public int discussionVictoryStage;
     public int discussionCrowdMask;

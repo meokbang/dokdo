@@ -89,6 +89,7 @@ public static class StorageBookState
         EnsureOrder();
         data.ownedEvidenceIndices = RelicInventoryController.GetOwnedIndices();
         data.evidenceTutorialShown = DialogueSystem.EvidenceTutorialShown;
+        QuestGuideState.Capture(data);
         VillageDiscussionEncounter.CaptureVictory(data);
         data.villageDiscussionEntered = VillageDiscussionEncounter.HasEnteredDiscussion;
         data.storageBookStateSaved = true;
@@ -101,6 +102,7 @@ public static class StorageBookState
     {
         RelicInventoryController.RestoreOwnedIndices(data.ownedEvidenceIndices);
         DialogueSystem.RestoreEvidenceTutorial(data.evidenceTutorialShown);
+        QuestGuideState.Restore(data);
         VillageDiscussionEncounter.RestoreProgress(data.villageDiscussionEntered);
         VillageDiscussionEncounter.RestoreVictory(data);
         bookOrder = IsPermutation(data.storageBookOrder) ? (int[])data.storageBookOrder.Clone() : null;

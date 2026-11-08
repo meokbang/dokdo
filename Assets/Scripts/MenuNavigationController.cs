@@ -709,6 +709,8 @@ public sealed class MenuNavigationController : MonoBehaviour
         // 가운데에는 이미 씬에 있는 설명 텍스트를 사용합니다. 새 버튼 UI를 만들지 않습니다.
         AddSettingsItem(0, "GeneralSettingsName1");
         AddSettingsItem(0, "GeneralSettingsName1 (1)", "OnOffbutton1");
+        EnsureQuestGuideSetting();
+        AddSettingsItem(0, "QuestGuideLabel", "QuestGuideToggle");
         AddSettingsItem(2, "GeneralSettingsName1", "Key1", "Key2", "Key3");
         AddSettingsItem(2, "GeneralSettingsName1 (1)", "Key1 (1)", "Key2 (1)", "FastKey3");
         AddSettingsItem(2, "MenuSettingsName", "MenuKey1", "MenuKey2", "MenuKey3");
@@ -721,6 +723,49 @@ public sealed class MenuNavigationController : MonoBehaviour
     }
 
     /// <summary>대화 속도 슬라이더를 1~5 정수 범위로 초기화하고 마우스 드래그 값을 받습니다.</summary>
+    private UButton questGuideToggle;
+    private void EnsureQuestGuideSetting()
+    {
+        var parent = Find("SettingsMenu/GeneralSettingsWindow")?.transform;
+        if (parent == null) return;
+        var label = parent.Find("QuestGuideLabel")?.GetComponent<Text>();
+        var templateLabel = parent.Find("GeneralSettingsName1 (1)")?.GetComponent<Text>();
+        var templateButton = parent.Find("OnOffbutton1")?.GetComponent<UButton>();
+        if (label == null && templateLabel != null)
+        {
+            label = Instantiate(templateLabel, parent);
+            label.name = "QuestGuideLabel";
+            label.rectTransform.anchoredPosition += new Vector2(12f, -75f);
+            label.text = "퀘스트 위치 화살표";
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 16;
+        }
+        questGuideToggle = parent.Find("QuestGuideToggle")?.GetComponent<UButton>();
+        if (questGuideToggle == null && templateButton != null)
+        {
+            questGuideToggle = Instantiate(templateButton, parent);
+            questGuideToggle.name = "QuestGuideToggle";
+            questGuideToggle.GetComponent<RectTransform>().anchoredPosition += Vector2.down * 75f;
+            questGuideToggle.onClick = new UButton.ButtonClickedEvent();
+        }
+        if (questGuideToggle == null) return;
+        questGuideToggle.onClick.RemoveListener(ToggleQuestGuide);
+        questGuideToggle.onClick.AddListener(ToggleQuestGuide);
+        RefreshQuestGuideLabel();
+    }
+
+    private void ToggleQuestGuide()
+    {
+        QuestGuideState.SetVisible(!QuestGuideState.Visible);
+        RefreshQuestGuideLabel();
+    }
+
+    private void RefreshQuestGuideLabel()
+    {
+        var label = questGuideToggle == null ? null : questGuideToggle.GetComponentInChildren<Text>(true);
+        if (label != null) label.text = QuestGuideState.Visible ? "켜짐" : "꺼짐";
+    }
+
     private void ConfigureDialogueSpeedSlider()
     {
         dialogueSpeedSlider ??= Find("SettingsMenu/GeneralSettingsWindow/DialogueSpeedSlider")?.GetComponent<Slider>();
@@ -1084,6 +1129,12 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (IsDialogueAutoAccelerationSelected() && confirm)
         {
             ToggleDialogueAutoAcceleration();
+            return;
+        }
+
+        if (settingsLeftIndex == 0 && settingsMiddleIndex == 2 && confirm)
+        {
+            ToggleQuestGuide();
             return;
         }
 

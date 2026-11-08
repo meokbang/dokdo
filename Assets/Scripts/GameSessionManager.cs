@@ -23,6 +23,7 @@ public class GameSessionManager : MonoBehaviour
         ChiefDialogue.RestoreVillageArrivalNarration(false);
         RelicInventoryController.RestoreOwnedIndices(null);
         DialogueSystem.RestoreEvidenceTutorial(false);
+        QuestGuideState.Reset();
         VillageDiscussionEncounter.RestoreProgress(false);
         StorageBookState.BeginNewGame();
         MapTransitionManager.Instance.ClearReturnHistory();

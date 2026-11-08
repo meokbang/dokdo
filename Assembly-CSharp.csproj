@@ -88,6 +88,7 @@
     <Compile Include="Assets\Scripts\DialogueChoiceView.cs" />
     <Compile Include="Assets\Scripts\MapTransitionManager.cs" />
     <Compile Include="Assets\Scripts\GameSessionManager.cs" />
+    <Compile Include="Assets\Scripts\QuestGuideController.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionScale.cs" />
     <Compile Include="Assets\Scripts\OpeningSequence.cs" />
     <Compile Include="Assets\Scripts\DiscussionScenario.cs" />
@@ -119,6 +120,7 @@
     <Compile Include="Assets\Scripts\PushableRock.cs" />
     <Compile Include="Assets\Scripts\RatController.cs" />
     <Compile Include="Assets\Scripts\RockPushBlocker.cs" />
+    <Compile Include="Assets\Scripts\QuestGuideState.cs" />
     <Compile Include="Assets\Scripts\BoundaryGrass.cs" />
     <Compile Include="Assets\Scripts\Move.cs" />
     <Compile Include="Assets\Scripts\DialogueSystem.cs" />
