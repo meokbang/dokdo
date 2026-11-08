@@ -14,6 +14,12 @@ public sealed class RelicInventoryController : MonoBehaviour
     private const int Columns = 8;
     private const int Rows = 2;
     private const int SlotsPerPage = Columns * Rows;
+    // 저장 데이터와 획득 번호를 유지하면서 태극기를 세 번째 칸에 표시합니다.
+    private static int RelicAtDisplayIndex(int index) =>
+        index == 2 ? 9 : index >= 3 && index <= 9 ? index - 1 : index;
+    private static int DisplayIndexOfRelic(int index) =>
+        index == 9 ? 2 : index >= 2 && index <= 8 ? index + 1 : index;
+
     private static int PageCount => (Relics.Length + SlotsPerPage - 1) / SlotsPerPage;
     private int AvailableSlots => Mathf.Min(slotButtons.Count, Relics.Length - page * SlotsPerPage);
 
@@ -277,7 +283,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         if (slot < 0 || slot >= AvailableSlots) return;
         SelectSlot(slot);
 
-        int relicIndex = page * SlotsPerPage + selectedSlot;
+        int relicIndex = RelicAtDisplayIndex(page * SlotsPerPage + selectedSlot);
         ShowDetailForRelic(relicIndex);
 
         if (inventoryWindow != null) inventoryWindow.SetActive(false);
@@ -312,21 +318,23 @@ public sealed class RelicInventoryController : MonoBehaviour
     private void ShowAdjacentDetail(int direction)
     {
         // 상세 창에서는 페이지 경계를 넘어도 전체 30개 유물을 연속해서 살펴볼 수 있습니다.
-        int relicIndex = (detailRelicIndex + direction + Relics.Length) % Relics.Length;
+        int displayIndex = (DisplayIndexOfRelic(detailRelicIndex) + direction + Relics.Length) % Relics.Length;
+        int relicIndex = RelicAtDisplayIndex(displayIndex);
         ShowDetailForRelic(relicIndex);
     }
 
     private void ShowDetailForRelic(int relicIndex)
     {
         detailRelicIndex = relicIndex;
-        page = relicIndex / SlotsPerPage;
-        selectedSlot = relicIndex % SlotsPerPage;
+        int displayIndex = DisplayIndexOfRelic(relicIndex);
+        page = displayIndex / SlotsPerPage;
+        selectedSlot = displayIndex % SlotsPerPage;
         selection = Selection.Slot;
         RefreshPage();
 
         RelicData relic = Relics[relicIndex];
         bool isOwned = IsOwned(relicIndex);
-        if (detailCounter != null) detailCounter.text = $"도감 {relicIndex + 1:00} / {Relics.Length:00}";
+        if (detailCounter != null) detailCounter.text = $"도감 {displayIndex + 1:00} / {Relics.Length:00}";
         // 미보유 유물은 이름·설명뿐 아니라 이미지도 숨깁니다.
         if (detailName != null) detailName.text = isOwned ? relic.Name : "???";
         if (detailDescription != null)
@@ -479,7 +487,7 @@ public sealed class RelicInventoryController : MonoBehaviour
 
         for (int slot = 0; slot < slotImages.Count; slot++)
         {
-            int relicIndex = page * SlotsPerPage + slot;
+            int relicIndex = RelicAtDisplayIndex(page * SlotsPerPage + slot);
             bool hasRelic = relicIndex < Relics.Length;
             slotButtons[slot].interactable = hasRelic;
             var background = slotButtons[slot].GetComponent<Image>();
