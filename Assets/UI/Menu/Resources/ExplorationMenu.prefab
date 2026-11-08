@@ -9947,6 +9947,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuNavigationController
   menuSlideDuration: 0.25
+  menuSlideOffset: 28
 --- !u!114 &5279540910418748354
 MonoBehaviour:
   m_ObjectHideFlags: 0

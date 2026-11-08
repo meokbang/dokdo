@@ -5264,8 +5264,9 @@ MonoBehaviour:
   discussionScene: Assets/Scenes/DiscussionScene.unity
   missingChiefPosition: {x: -1, y: 3}
   missingChiefDistance: 1.75
-  missingChiefLine: "\uC5B4? \uCD0C\uC7A5\uB2D8\uC774 \uC548 \uACC4\uC2DC\uC796\uC544?
-    \uC5B4\uB514 \uAC00\uC168\uC9C0?"
+  missingChiefLine: "(\uC704\uC5D0\uC11C \uC2DC\uB044\uB7EC\uC6B4 \uC18C\uB9AC\uAC00
+    \uB09C\uB2E4. \uB9C8\uC744\uC5D0 \uBB34\uC2A8 \uC77C\uC774 \uC0DD\uAE34 \uAC83
+    \uAC19\uB2E4. \uD55C\uBC88 \uBAB0\uB77C\uAC00\uBCF4\uC790.)"
   villageArrivalY: 24
   villageArrivalLine: "\uB9C8\uC744\uC5D0 \uC62C\uB77C\uC640 \uBCF4\uB2C8 \uB098\uC05C
     \uC5B4\uBD80\uB4E4\uC774 \uB09C\uB9AC\uB97C \uCE58\uACE0 \uC788\uB2E4."
@@ -5294,11 +5295,17 @@ MonoBehaviour:
   - "\uB098\uC911\uC5D4 \uC9C4\uC9DC \uC6B0\uB9AC \uB545\uC774\uB77C\uB294 \uC99D\uAC70\uB97C
     \uAC00\uC838\uC62C \uD14C\uB2C8 \uB450\uACE0 \uBCF4\uC790."
   victoryDialogue:
-  - "\uAC15\uCE58\uB77C\uBA74 \uB3D9\uB3C4\uC5D0\uC11C \uC11C\uB3C4\uB85C \uAC74\uB108\uAC00\uB294
-    \uBC29\uBC95\uC744 \uC54C \uD150\uB370\u2026 \uC694\uC0C8 \uAC15\uCE58\uAC00
+  - "\uB3C4\uC640\uC918\uC11C \uACE0\uB9D9\uAD6C\uB098. \uC801\uC808\uD55C \uC99D\uAC70\uB97C
+    \uC798 \uCC3E\uC544\uC640\uC8FC\uC5C8\uC5B4. "
+  - "\uB108\uB294 \uC12C\uC744 \uBE60\uC838\uB098\uAC00\uACE0 \uC2F6\uB2E4\uACE0
+    \uD588\uC9C0? \uD558\uC9C0\uB9CC \uB9D0\uD588\uB4E4\uC774 \uC6B0\uB9AC \uBC30\uB4E4\uC774
+    \uC804\uBD80 \uC11C\uCABD \uC12C\uC778 \uC11C\uB3C4\uC5D0 \uC788\uB2E8\uB2E4."
+  - "\uC800\uB141\uC5D0\uC57C \uB3CC\uC544\uC62C\uD150\uB370\u2026 \uC544! \uAC15\uCE58\uB77C\uBA74
+    \uC5EC\uAE30 \uB3D9\uB3C4\uC5D0\uC11C \uC11C\uB3C4\uB85C \uAC74\uB108\uAC00\uB294
+    \uBC29\uBC95\uC744 \uC54C\uAC70\uC57C. \uB2E4\uB9CC \uC694\uC0C8 \uAC15\uCE58\uAC00
     \uC0AC\uB78C\uC744 \uC880 \uBB34\uC11C\uC6CC\uD558\uB294\uAD6C\uB098."
-  - "\uADF8\uB7FC\uC5D0\uB3C4 \uD55C\uBC88 \uAC00\uBCF4\uACA0\uB2C8? \uAC15\uCE58\uB294
-    \uD574\uBCC0\uAC00\uC5D0 \uC788\uC744 \uAC70\uC57C."
+  - "\uADF8\uB798\uB3C4 \uC774\uB9D8 \uB54C\uBA74 \uD574\uBCC0\uC5D0\uC11C \uBA39\uC774\uD65C\uB3D9\uC744
+    \uD558\uACE0 \uC788\uC744 \uD14C\uB2C8 \uD574\uBCC0\uC73C\uB85C \uCC3E\uC544\uAC00\uBCF4\uB834."
 --- !u!4 &229603813
 Transform:
   m_ObjectHideFlags: 0
@@ -67951,7 +67958,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GloveRequiredNotice
   waitSeconds: 5
   narration: "\uC774\uACF3\uC740 \uC544\uC9C1 \uC9C0\uB098\uAC08 \uC218 \uC5C6\uB294
-    \uBAA8\uC591\uC774\uB2E4"
+    \uBAA8\uC591\uC774\uB2E4. \uC544\uB9C8 \uC800 \uACC4\uB2E8 \uC704\uC5D0 \uB3C4\uC6C0\uC744
+    \uC904 \uB9CC\uD55C \uC0AC\uB78C\uC774 \uC788\uC744 \uAC83\uC774\uB2E4."
 --- !u!61 &1665027682
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -71766,6 +71774,10 @@ PrefabInstance:
       propertyPath: m_FontData.m_LineSpacing
       value: 1.05
       objectReference: {fileID: 0}
+    - target: {fileID: 3628703789347184151, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3632378785937356835, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_SizeDelta.x
       value: 700
@@ -72756,11 +72768,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4661381411891349084, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -190
+      value: -168
       objectReference: {fileID: 0}
     - target: {fileID: 4661381411891349084, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 25
+      value: 19
       objectReference: {fileID: 0}
     - target: {fileID: 4664186634732184400, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_SizeDelta.x
@@ -72864,23 +72876,27 @@ PrefabInstance:
       objectReference: {fileID: 12800000, guid: 6bf5fec61f4dda94a9293547e5e6600a, type: 3}
     - target: {fileID: 4786165039054284882, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_FontData.m_BestFit
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4786165039054284882, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_FontData.m_MaxSize
-      value: 17
+      value: 26
       objectReference: {fileID: 0}
     - target: {fileID: 4786165039054284882, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_FontData.m_MinSize
-      value: 12
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4786165039054284882, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_FontData.m_FontSize
-      value: 17
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 4786165039054284882, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_FontData.m_LineSpacing
-      value: 1.05
+      value: 1.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4786165039054284882, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_FontData.m_AlignByGeometry
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4795783498201082374, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -73745,6 +73761,10 @@ PrefabInstance:
     - target: {fileID: 5721896171466956164, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_FontData.m_LineSpacing
       value: 1.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 5729254387446928071, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_CullTransparentMesh
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5760395503644281187, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_TargetGraphic

@@ -13,6 +13,7 @@ public sealed class PaperNote : MonoBehaviour
     Move reader;
     GameObject screen;
     bool reading;
+    bool completesCleanup;
     RectTransform continueArrow;
     int openedFrame;
 
@@ -51,7 +52,9 @@ public sealed class PaperNote : MonoBehaviour
         openedFrame = Time.frameCount;
         BuildPage();
         collected = true;
-        TrashCollection.Collect(pickupId);
+        int previousCount = TrashCollection.Count;
+        completesCleanup = TrashCollection.Collect(pickupId) &&
+            previousCount < TrashCollection.Maximum && TrashCollection.Count == TrashCollection.Maximum;
         HideWorldPaper();
         var puzzle = RatPuzzleManager.GetOrCreateFor(gameObject);
         puzzle.SetPaperCheckpoint(transform.position);
@@ -70,7 +73,13 @@ public sealed class PaperNote : MonoBehaviour
     {
         reading = false;
         if (screen != null) { screen.SetActive(false); Destroy(screen); }
-        if (!dialogue.ShowConversation("플레이어", new[] { thought }, Release, true)) Release();
+        if (!dialogue.ShowConversation("플레이어", new[] { thought }, FinishReading, true)) FinishReading();
+    }
+    void FinishReading()
+    {
+        var puzzle = completesCleanup ? RatPuzzleManager.FindFor(gameObject) : null;
+        Release();
+        if (puzzle != null) puzzle.ReturnPlayerAfterCleanup();
     }
     void Release()
     {
