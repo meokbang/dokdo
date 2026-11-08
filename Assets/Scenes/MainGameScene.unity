@@ -8938,6 +8938,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5454a7b95bfb3b14aa14a55440a89457, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuSelectionScale
+--- !u!1 &288305635
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 288305636}
+  m_Layer: 0
+  m_Name: "\uCD0C\uC7A5\uC9D1_\uBCF5\uADC0\uC704\uCE58"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &288305636
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 288305635}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.28125, y: -1.7543755, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2069434820}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &293783813
 GameObject:
   m_ObjectHideFlags: 0
@@ -67342,8 +67373,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1634216949}
   - component: {fileID: 1634216950}
+  - component: {fileID: 1634216951}
   m_Layer: 0
-  m_Name: "\uCD0C\uC7A5\uC9D1_\uC7A0\uAE34\uBB38"
+  m_Name: "\uCD0C\uC7A5\uC9D1_\uC785\uAD6C"
   m_TagString: Interactable
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67410,6 +67442,26 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.45, y: 0.2}
   m_EdgeRadius: 0
+--- !u!114 &1634216951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634216948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d1b4a89db17dfc4dbcf3f6897159bc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneTransition
+  mode: 0
+  destinationScene: Assets/Scenes/ChiefHouseScene.unity
+  destinationSpawnId: Entrance
+  returnPoint: {fileID: 288305636}
+  interactionKey: 101
+  exitOnContact: 0
+  fallbackReturnScene: 
+  fallbackReturnPosition: {x: 0, y: 0, z: 0}
 --- !u!1 &1634473157
 GameObject:
   m_ObjectHideFlags: 0
@@ -83465,6 +83517,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1634216949}
+  - {fileID: 288305636}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &2069434821
