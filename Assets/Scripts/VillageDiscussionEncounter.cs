@@ -105,7 +105,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
             if (candidate.gameObject.scene == gameObject.scene) { player = candidate; break; }
     }
     bool CleanupReady => ChiefDialogue.Progress == ChiefDialogue.Stage.GlovesGiven &&
-        QuestRegistry.GetState(ChiefDialogue.QuestId) == QuestState.Active &&
+        QuestGuideState.CleanupNoticeCompleted &&
         QuestRegistry.GetRemainingCleanupCount(ChiefDialogue.QuestId) == 0;
     public bool StoryReady => CleanupReady || ChiefDialogue.Progress == ChiefDialogue.Stage.CleanupCompleted ||
         QuestRegistry.GetState(StorageBookState.QuestId) != QuestState.NotStarted;

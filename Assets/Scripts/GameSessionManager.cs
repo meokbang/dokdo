@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -22,6 +22,8 @@ public class GameSessionManager : MonoBehaviour
         ChiefDialogue.RestoreProgress(0);
         ChiefDialogue.RestoreVillageArrivalNarration(false);
         RelicInventoryController.RestoreOwnedIndices(null);
+        DialogueSystem.RestoreEvidenceTutorial(false);
+        QuestGuideState.Reset();
         VillageDiscussionEncounter.RestoreProgress(false);
         StorageBookState.BeginNewGame();
         MapTransitionManager.Instance.ClearReturnHistory();
@@ -82,7 +84,8 @@ public class GameSessionManager : MonoBehaviour
 
     // 두 탐험 씬은 같은 메뉴의 저장/불러오기와 시간 관리를 사용합니다.
     private static bool IsGameplayScene(string path) =>
-        path == GameplayScenePath || path == "Assets/Scenes/MainGameScene.unity" || path == StorageBookState.StorageScenePath;
+        path == GameplayScenePath || path == "Assets/Scenes/MainGameScene.unity" ||
+        path == "Assets/Scenes/ChiefHouseScene.unity" || path == StorageBookState.StorageScenePath;
 
     // 씬을 이동하는 동안 보관할 저장 데이터입니다.
     private SaveData pendingData;

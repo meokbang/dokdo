@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 // Unity가 이 클래스의 필드들을 JSON으로 변환할 수 있게 합니다.
@@ -19,6 +19,9 @@ public class SaveData
     public bool villageArrivalNarrationShown;
     public bool protectSamguksagiQuestStarted;
     public int[] ownedEvidenceIndices;
+    public bool evidenceTutorialShown;
+    public int questGuideVillagerMask;
+    public bool cleanupNoticeCompleted;
     public bool villageDiscussionEntered;
     public int discussionVictoryStage;
     public int discussionCrowdMask;

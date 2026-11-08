@@ -660,15 +660,18 @@ public sealed class MenuNavigationController : MonoBehaviour
             // 카드에 포인터가 있을 때는 좌우 키를 페이지 넘김으로 사용합니다.
             if (left) ChangeQuestPage(-1);
             else if (right) ChangeQuestPage(1);
-            else if (down) SelectQuest(QuestSelection.PreviousPage);
+            else if (down) SelectQuest(QuestSelection.Back);
             return;
         }
 
+        // 페이지 버튼 아래에서도 뒤로가기를 바로 선택할 수 있습니다.
+        if (down) { SelectQuest(QuestSelection.Back); return; }
         // 하단 버튼에서 위를 누르면 퀘스트 카드로, 퀘스트가 없으면 뒤로가기로 되돌립니다.
         if (up) { SelectQuest(HasActiveQuest ? QuestSelection.Card : QuestSelection.Back); return; }
         if (questSelection == QuestSelection.Back)
         {
-            if (right) SelectQuest(QuestSelection.PreviousPage);
+            if (left) SelectQuest(QuestSelection.NextPage);
+            else if (right) SelectQuest(QuestSelection.PreviousPage);
             else if (GameplayInput.ConfirmPressed) GoBack();
             return;
         }
@@ -682,6 +685,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (questSelection == QuestSelection.NextPage)
         {
             if (left) SelectQuest(QuestSelection.PreviousPage);
+            else if (right) SelectQuest(QuestSelection.Back);
             else if (GameplayInput.ConfirmPressed) ChangeQuestPage(1);
         }
     }
@@ -705,6 +709,8 @@ public sealed class MenuNavigationController : MonoBehaviour
         // 가운데에는 이미 씬에 있는 설명 텍스트를 사용합니다. 새 버튼 UI를 만들지 않습니다.
         AddSettingsItem(0, "GeneralSettingsName1");
         AddSettingsItem(0, "GeneralSettingsName1 (1)", "OnOffbutton1");
+        EnsureQuestGuideSetting();
+        AddSettingsItem(0, "QuestGuideLabel", "QuestGuideToggle");
         AddSettingsItem(2, "GeneralSettingsName1", "Key1", "Key2", "Key3");
         AddSettingsItem(2, "GeneralSettingsName1 (1)", "Key1 (1)", "Key2 (1)", "FastKey3");
         AddSettingsItem(2, "MenuSettingsName", "MenuKey1", "MenuKey2", "MenuKey3");
@@ -717,6 +723,49 @@ public sealed class MenuNavigationController : MonoBehaviour
     }
 
     /// <summary>대화 속도 슬라이더를 1~5 정수 범위로 초기화하고 마우스 드래그 값을 받습니다.</summary>
+    private UButton questGuideToggle;
+    private void EnsureQuestGuideSetting()
+    {
+        var parent = Find("SettingsMenu/GeneralSettingsWindow")?.transform;
+        if (parent == null) return;
+        var label = parent.Find("QuestGuideLabel")?.GetComponent<Text>();
+        var templateLabel = parent.Find("GeneralSettingsName1 (1)")?.GetComponent<Text>();
+        var templateButton = parent.Find("OnOffbutton1")?.GetComponent<UButton>();
+        if (label == null && templateLabel != null)
+        {
+            label = Instantiate(templateLabel, parent);
+            label.name = "QuestGuideLabel";
+            label.rectTransform.anchoredPosition += new Vector2(12f, -75f);
+            label.text = "퀘스트 위치 화살표";
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 16;
+        }
+        questGuideToggle = parent.Find("QuestGuideToggle")?.GetComponent<UButton>();
+        if (questGuideToggle == null && templateButton != null)
+        {
+            questGuideToggle = Instantiate(templateButton, parent);
+            questGuideToggle.name = "QuestGuideToggle";
+            questGuideToggle.GetComponent<RectTransform>().anchoredPosition += Vector2.down * 75f;
+            questGuideToggle.onClick = new UButton.ButtonClickedEvent();
+        }
+        if (questGuideToggle == null) return;
+        questGuideToggle.onClick.RemoveListener(ToggleQuestGuide);
+        questGuideToggle.onClick.AddListener(ToggleQuestGuide);
+        RefreshQuestGuideLabel();
+    }
+
+    private void ToggleQuestGuide()
+    {
+        QuestGuideState.SetVisible(!QuestGuideState.Visible);
+        RefreshQuestGuideLabel();
+    }
+
+    private void RefreshQuestGuideLabel()
+    {
+        var label = questGuideToggle == null ? null : questGuideToggle.GetComponentInChildren<Text>(true);
+        if (label != null) label.text = QuestGuideState.Visible ? "켜짐" : "꺼짐";
+    }
+
     private void ConfigureDialogueSpeedSlider()
     {
         dialogueSpeedSlider ??= Find("SettingsMenu/GeneralSettingsWindow/DialogueSpeedSlider")?.GetComponent<Slider>();
@@ -917,11 +966,21 @@ public sealed class MenuNavigationController : MonoBehaviour
         int row = selectedKeyBindingIndex / 3;
         int column = selectedKeyBindingIndex % 3;
         if (moveUp) row = (row + 2) % 3;
-        else if (moveDown) row = (row + 1) % 3;
+        else if (moveDown)
+        {
+            if (row == 2) { SelectSettingsBack(); return; }
+            row++;
+        }
         else if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame)
-            column = (column + 2) % 3;
+        {
+            if (column == 0) { ReturnToSettingsLeft(); return; }
+            column--;
+        }
         else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame)
-            column = (column + 1) % 3;
+        {
+            if (column == 2) { SelectSettingsBack(); return; }
+            column++;
+        }
         else return;
 
         SelectKeyBinding(row * 3 + column);
@@ -987,6 +1046,8 @@ public sealed class MenuNavigationController : MonoBehaviour
 
         bool moveUp = Keyboard.current.upArrowKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame;
         bool moveDown = Keyboard.current.downArrowKey.wasPressedThisFrame || Keyboard.current.sKey.wasPressedThisFrame;
+        bool moveLeft = Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame;
+        bool moveRight = Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame;
         bool confirm = GameplayInput.ConfirmPressed;
 
         if (waitingForKeyBinding)
@@ -1007,13 +1068,19 @@ public sealed class MenuNavigationController : MonoBehaviour
                 if (settingsLeftIndex == settingsLeftButtons.Count - 1) SelectSettingsBack();
                 else SelectSettingsCategory(settingsLeftIndex + 1);
             }
-            else if (confirm) EnterSettingsMiddle();
+            else if (moveRight || confirm) EnterSettingsMiddle();
             return;
         }
 
         if (settingsStage == SettingsStage.Back)
         {
-            if (moveUp) SelectSettingsCategory(settingsLeftButtons.Count - 1);
+            if (moveUp)
+            {
+                var items = settingsMiddleTexts[settingsLeftIndex];
+                if (items.Count > 0) SelectSettingsItem(settingsLeftIndex, items.Count - 1, true);
+                else ReturnToSettingsLeft();
+            }
+            else if (moveLeft) ReturnToSettingsLeft();
             else if (moveDown) SelectSettingsCategory(0);
             else if (confirm) ReturnToMenu();
             return;
@@ -1025,11 +1092,29 @@ public sealed class MenuNavigationController : MonoBehaviour
             if (middleTexts.Count == 0) return;
             if (moveUp) SelectSettingsItem(settingsLeftIndex, (settingsMiddleIndex - 1 + middleTexts.Count) % middleTexts.Count, false);
             else if (moveDown) SelectSettingsItem(settingsLeftIndex, (settingsMiddleIndex + 1) % middleTexts.Count, false);
-            else if (confirm) EnterSettingsRight();
+            else if (moveLeft) ReturnToSettingsLeft();
+            else if (moveRight || confirm) EnterSettingsRight();
             return;
         }
 
         List<UButton> rightButtons = settingsRightButtons[settingsLeftIndex][settingsMiddleIndex];
+        // 값 버튼에서도 위/아래로 다른 항목을 선택합니다. 키 지정 화면은 기존 슬롯 이동을 사용합니다.
+        if (!IsControlKeyBindingSelected() && (moveUp || moveDown) && middleTexts.Count > 0)
+        {
+            if (moveDown && settingsMiddleIndex == middleTexts.Count - 1)
+            {
+                SelectSettingsBack();
+                return;
+            }
+            int next = (settingsMiddleIndex + (moveDown ? 1 : -1) + middleTexts.Count) % middleTexts.Count;
+            SelectSettingsItem(settingsLeftIndex, next, true);
+            return;
+        }
+        if (!IsDialogueSpeedSelected() && !IsControlKeyBindingSelected() && moveLeft && settingsRightIndex == 0)
+        {
+            ReturnToSettingsMiddle();
+            return;
+        }
         if (IsDialogueSpeedSelected())
         {
             if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame)
@@ -1047,6 +1132,12 @@ public sealed class MenuNavigationController : MonoBehaviour
             return;
         }
 
+        if (settingsLeftIndex == 0 && settingsMiddleIndex == 2 && confirm)
+        {
+            ToggleQuestGuide();
+            return;
+        }
+
         if (IsScreenRatioSelected() && confirm)
         {
             if (settingsRightIndex == 0) ApplyAspect16By9();
@@ -1060,8 +1151,13 @@ public sealed class MenuNavigationController : MonoBehaviour
             return;
         }
 
-        // 오른쪽 값 버튼은 가로 배치이므로 좌/우 키만 사용합니다.
+        // 맨 오른쪽 값 버튼에서 오른쪽으로 이동하면 뒤로가기를 선택합니다.
         if (rightButtons.Count == 0) return;
+        if (moveRight && settingsRightIndex == rightButtons.Count - 1)
+        {
+            SelectSettingsBack();
+            return;
+        }
         if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame)
             SelectSettingsControl(settingsLeftIndex, settingsMiddleIndex, (settingsRightIndex - 1 + rightButtons.Count) % rightButtons.Count);
         else if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.dKey.wasPressedThisFrame)
@@ -1093,10 +1189,8 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (settingsLeftButtons.Count == 0) return;
         if (settingsMiddleTexts[settingsLeftIndex].Count == 0) return;
 
-        settingsStage = SettingsStage.Middle;
         settingsMiddleIndex = Mathf.Clamp(settingsMiddleIndex, 0, settingsMiddleTexts[settingsLeftIndex].Count - 1);
-        ShowSettingsPanels();
-        MoveSettingsPointerToText(settingsMiddleTexts[settingsLeftIndex][settingsMiddleIndex]);
+        EnterSettingsRight();
     }
 
     private void SelectSettingsItem(int categoryIndex, int itemIndex, bool moveToRight)
@@ -1109,8 +1203,8 @@ public sealed class MenuNavigationController : MonoBehaviour
         settingsMiddleIndex = Mathf.Clamp(itemIndex, 0, settingsMiddleTexts[categoryIndex].Count - 1);
         settingsRightIndex = 0;
         ShowSettingsPanels();
-        if (moveToRight) EnterSettingsRight();
-        else MoveSettingsPointerToText(settingsMiddleTexts[categoryIndex][settingsMiddleIndex]);
+        // 설명 글씨는 선택하지 않고 해당 조작 버튼/슬라이더로 바로 이동합니다.
+        EnterSettingsRight();
     }
 
     /// <summary>가운데 항목의 종류에 따라 슬라이더·키 슬롯·일반 버튼 중 알맞은 오른쪽 조작으로 진입합니다.</summary>
@@ -1158,12 +1252,10 @@ public sealed class MenuNavigationController : MonoBehaviour
         MoveSettingsPointerTo(rightButtons[settingsRightIndex]);
     }
 
-    /// <summary>슬라이더나 오른쪽 값 조작에서 Esc를 눌렀을 때 가운데 항목으로 한 단계 돌아갑니다.</summary>
+    /// <summary>설명 글씨를 건너뛰고 카테고리 버튼으로 돌아갑니다.</summary>
     private void ReturnToSettingsMiddle()
     {
-        settingsStage = SettingsStage.Middle;
-        ShowSettingsPanels();
-        MoveSettingsPointerToText(settingsMiddleTexts[settingsLeftIndex][settingsMiddleIndex]);
+        ReturnToSettingsLeft();
     }
 
     /// <summary>가운데 항목에서 Esc를 눌렀을 때 현재 카테고리를 유지한 채 왼쪽 열로 돌아갑니다.</summary>
@@ -1189,15 +1281,6 @@ public sealed class MenuNavigationController : MonoBehaviour
         MovePointerToTarget(settingsPointer, targetRect, GetPointerPadding(targetRect));
     }
 
-    /// <summary>가운데 열은 설명 Text 자체를 선택하므로 포인터 위치만 옮기고 크기는 유지합니다.</summary>
-    private void MoveSettingsPointerToText(RectTransform target)
-    {
-        if (target == null || settingsPointer == null) return;
-        EventSystem.current?.SetSelectedGameObject(null);
-        // 가운데 항목은 텍스트의 피벗이 바뀌어도 중앙에 정확히 오도록 월드 사각형의 중심을 사용합니다.
-        MovePointerToTarget(settingsPointer, target, null);
-    }
-
     private bool IsDialogueSpeedSelected() => settingsLeftIndex == 0 && settingsMiddleIndex == 0;
     private bool IsDialogueAutoAccelerationSelected() => settingsLeftIndex == 0 && settingsMiddleIndex == 1;
     private bool IsControlKeyBindingSelected() => settingsLeftIndex == 2;
@@ -1214,6 +1297,9 @@ public sealed class MenuNavigationController : MonoBehaviour
     /// <summary>슬라이더 1~5를 DialogueCanvas의 초당 글자 수 10~30으로 변환합니다.</summary>
     private void ApplyDialogueSpeed()
     {
+        // 마우스 드래그와 방향키 조절 모두 같은 현재 값을 표시합니다.
+        var valueLabel = Find("SettingsMenu/GeneralSettingsWindow/EtcNumber")?.GetComponent<Text>();
+        if (valueLabel != null) valueLabel.text = dialogueSpeedValue.ToString();
         dialogueSystem ??= FindFirstObjectByType<DialogueSystem>(FindObjectsInactive.Include);
         if (dialogueSystem != null)
             dialogueSystem.CharactersPerSecond = 5f * dialogueSpeedValue + 5f;
