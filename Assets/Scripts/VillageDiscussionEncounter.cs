@@ -15,7 +15,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
     [Header("청소 후 마을로 돌아가기")]
     [SerializeField] Vector2 missingChiefPosition = new Vector2(-1, 3);
     [SerializeField, Min(.1f)] float missingChiefDistance = 1.75f;
-    [SerializeField, TextArea] string missingChiefLine = "어? 촌장님이 안 계시잖아? 어디 가셨지?";
+    [SerializeField, TextArea] string missingChiefLine = "위에서 시끄러운 소리가 난다. 마을에 무슨 일이 생긴 것 같으니 올라가보자.";
     [SerializeField] float villageArrivalY = 24f;
     [SerializeField, TextArea] string villageArrivalLine = "마을에 올라와 보니 나쁜 어부들이 난리를 치고 있다.";
     [Header("토론 승리 후")]
@@ -29,13 +29,10 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         "나중엔 진짜 우리 땅이라는 증거를 가져올 테니 두고 보자."
     };
     [SerializeField, TextArea(2, 4)] string[] victoryDialogue = {
-        "나쁜 어부를 쫓아내 주어서 고맙구나.",
-        "집으로 가고 싶다고 했었지? 그렇다면 한 번 서도로 가보렴. 거기 뭔가 도움이 될 만한 게 있을 거다.",
-        "다만 서도로 넘어가려면 배를 타야 하는데... 지금 동도에는 탈 수 있는 배가 없을 텐데...",
-        "흠... 옳지! 그런 방법이 있었구나!",
-        "이 섬에는 강치가 많이 산단다. 여기 주민들과도 친하게 지내던 동물들이지.",
-        "강치라면 서도로 건너가도록 도와줄 수 있을 텐데… 요새 강치가 사람을 좀 무서워하는구나.",
-        "그럼에도 한번 가보겠니? 강치는 해변가에 있을 거야."
+        "도와줘서 고맙구나. 적절한 증거를 잘 찾아와주었어. ",
+        "너는 섬을 빠져나가고 싶다고 했지? 하지만 말했들이 우리 배들이 전부 서쪽 섬인 서도에 있단다.",
+        "저녁에야 돌아올텐데… 아! 강치라면 여기 동도에서 서도로 건너가는 방법을 알거야. 다만 요새 강치가 사람을 좀 무서워하는구나.",
+        "그래도 이맘 때면 해변에서 먹이활동을 하고 있을 테니 해변으로 찾아가보렴."
     };
     // 기존 저장과 호환: 0 토론 전, 1 어부 대사 대기, 2 모두 귀가, 3 어부 퇴장 후 촌장 대사 대기.
     public static int VictoryStage { get; private set; }

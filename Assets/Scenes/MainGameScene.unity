@@ -3924,7 +3924,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &109326909
 Rigidbody2D:
   serializedVersion: 5
@@ -4473,7 +4472,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &161281477
 Rigidbody2D:
   serializedVersion: 5
@@ -4776,7 +4774,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &199454964
 Rigidbody2D:
   serializedVersion: 5
@@ -4964,7 +4961,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &207013613
 Rigidbody2D:
   serializedVersion: 5
@@ -5268,8 +5264,9 @@ MonoBehaviour:
   discussionScene: Assets/Scenes/DiscussionScene.unity
   missingChiefPosition: {x: -1, y: 3}
   missingChiefDistance: 1.75
-  missingChiefLine: "\uC5B4? \uCD0C\uC7A5\uB2D8\uC774 \uC548 \uACC4\uC2DC\uC796\uC544?
-    \uC5B4\uB514 \uAC00\uC168\uC9C0?"
+  missingChiefLine: "(\uC704\uC5D0\uC11C \uC2DC\uB044\uB7EC\uC6B4 \uC18C\uB9AC\uAC00
+    \uB09C\uB2E4. \uB9C8\uC744\uC5D0 \uBB34\uC2A8 \uC77C\uC774 \uC0DD\uAE34 \uAC83
+    \uAC19\uB2E4. \uD55C\uBC88 \uBAB0\uB77C\uAC00\uBCF4\uC790.)"
   villageArrivalY: 24
   villageArrivalLine: "\uB9C8\uC744\uC5D0 \uC62C\uB77C\uC640 \uBCF4\uB2C8 \uB098\uC05C
     \uC5B4\uBD80\uB4E4\uC774 \uB09C\uB9AC\uB97C \uCE58\uACE0 \uC788\uB2E4."
@@ -5298,13 +5295,10 @@ MonoBehaviour:
   - "\uB098\uC911\uC5D4 \uC9C4\uC9DC \uC6B0\uB9AC \uB545\uC774\uB77C\uB294 \uC99D\uAC70\uB97C
     \uAC00\uC838\uC62C \uD14C\uB2C8 \uB450\uACE0 \uBCF4\uC790."
   victoryDialogue:
-  - "나쁜 어부를 쫓아내 주어서 고맙구나."
-  - "집으로 가고 싶다고 했었지? 그렇다면 한 번 서도로 가보렴. 거기 뭔가 도움이 될 만한 게 있을 거다."
-  - "다만 서도로 넘어가려면 배를 타야 하는데... 지금 동도에는 탈 수 있는 배가 없을 텐데..."
-  - "흠... 옳지! 그런 방법이 있었구나!"
-  - "이 섬에는 강치가 많이 산단다. 여기 주민들과도 친하게 지내던 동물들이지."
-  - "강치라면 서도로 건너가도록 도와줄 수 있을 텐데… 요새 강치가 사람을 좀 무서워하는구나."
-  - "그럼에도 한번 가보겠니? 강치는 해변가에 있을 거야."
+  - "\ub3c4\uc640\uc918\uc11c \uace0\ub9d9\uad6c\ub098. \uc801\uc808\ud55c \uc99d\uac70\ub97c \uc798 \ucc3e\uc544\uc640\uc8fc\uc5c8\uc5b4. "
+  - "\ub108\ub294 \uc12c\uc744 \ube60\uc838\ub098\uac00\uace0 \uc2f6\ub2e4\uace0 \ud588\uc9c0? \ud558\uc9c0\ub9cc \ub9d0\ud588\ub4e4\uc774 \uc6b0\ub9ac \ubc30\ub4e4\uc774 \uc804\ubd80 \uc11c\ucabd \uc12c\uc778 \uc11c\ub3c4\uc5d0 \uc788\ub2e8\ub2e4."
+  - "\uc800\ub141\uc5d0\uc57c \ub3cc\uc544\uc62c\ud150\ub370\u2026 \uc544! \uac15\uce58\ub77c\uba74 \uc5ec\uae30 \ub3d9\ub3c4\uc5d0\uc11c \uc11c\ub3c4\ub85c \uac74\ub108\uac00\ub294 \ubc29\ubc95\uc744 \uc54c\uac70\uc57c. \ub2e4\ub9cc \uc694\uc0c8 \uac15\uce58\uac00 \uc0ac\ub78c\uc744 \uc880 \ubb34\uc11c\uc6cc\ud558\ub294\uad6c\ub098."
+  - "\uadf8\ub798\ub3c4 \uc774\ub9d8 \ub54c\uba74 \ud574\ubcc0\uc5d0\uc11c \uba39\uc774\ud65c\ub3d9\uc744 \ud558\uace0 \uc788\uc744 \ud14c\ub2c8 \ud574\ubcc0\uc73c\ub85c \ucc3e\uc544\uac00\ubcf4\ub834."
 --- !u!4 &229603813
 Transform:
   m_ObjectHideFlags: 0
@@ -9315,7 +9309,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &355578037
 Rigidbody2D:
   serializedVersion: 5
@@ -9594,7 +9587,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &376487654
 Rigidbody2D:
   serializedVersion: 5
@@ -9948,7 +9940,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &388573257
 Rigidbody2D:
   serializedVersion: 5
@@ -16570,7 +16561,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &481981998
 Rigidbody2D:
   serializedVersion: 5
@@ -17305,7 +17295,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &535876062
 Rigidbody2D:
   serializedVersion: 5
@@ -51770,7 +51759,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &965515335
 Rigidbody2D:
   serializedVersion: 5
@@ -53367,7 +53355,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &1065645731
 Rigidbody2D:
   serializedVersion: 5
@@ -59866,7 +59853,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &1151812747
 Rigidbody2D:
   serializedVersion: 5
@@ -63382,7 +63368,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &1462343602
 Rigidbody2D:
   serializedVersion: 5
@@ -64471,7 +64456,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &1536679863
 Rigidbody2D:
   serializedVersion: 5
@@ -67849,7 +67833,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GloveRequiredNotice
   waitSeconds: 5
   narration: "\uC774\uACF3\uC740 \uC544\uC9C1 \uC9C0\uB098\uAC08 \uC218 \uC5C6\uB294
-    \uBAA8\uC591\uC774\uB2E4"
+    \uBAA8\uC591\uC774\uB2E4. \uC544\uB9C8 \uC800 \uACC4\uB2E8 \uC704\uC5D0 \uB3C4\uC6C0\uC744
+    \uC904 \uB9CC\uD55C \uC0AC\uB78C\uC774 \uC788\uC744 \uAC83\uC774\uB2E4."
 --- !u!61 &1665027682
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -67966,7 +67951,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &1666157575
 Rigidbody2D:
   serializedVersion: 5
@@ -76809,7 +76793,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &1706238219
 Rigidbody2D:
   serializedVersion: 5
@@ -81144,7 +81127,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &1844603449
 Rigidbody2D:
   serializedVersion: 5
@@ -82176,7 +82158,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &1977541405
 Rigidbody2D:
   serializedVersion: 5
@@ -82642,7 +82623,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &1992852153
 Rigidbody2D:
   serializedVersion: 5
@@ -83802,7 +83782,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &2090123691
 Rigidbody2D:
   serializedVersion: 5
@@ -84141,7 +84120,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   limitMinimumX: 1
   minimumX: -0.5
-  rollingStrength: 1
 --- !u!50 &2127575902
 Rigidbody2D:
   serializedVersion: 5

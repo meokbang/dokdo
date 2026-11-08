@@ -32,10 +32,12 @@ public class RatPuzzleManager : MonoBehaviour
     bool hasPaperCheckpoint;
     Vector2 paperCheckpoint;
 
+    Vector2 EntrancePosition => playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
+
     public Vector2 CurrentRespawnPosition => hasPaperCheckpoint &&
         QuestRegistry.GetState(ChiefDialogue.QuestId) != QuestState.Completed
             ? paperCheckpoint
-            : playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
+            : EntrancePosition;
 
     public void SetPaperCheckpoint(Vector2 position)
     {
@@ -183,14 +185,18 @@ public class RatPuzzleManager : MonoBehaviour
     }
 
     /// <summary>쥐의 돌진 또는 직접 상호작용이 끝나면 암전 중에 복귀시킵니다.</summary>
-    public void ReturnPlayerAfterCatch()
+    public void ReturnPlayerAfterCatch() => BeginReturn(resetPuzzle: true);
+
+    public void ReturnPlayerAfterCleanup() => BeginReturn(resetPuzzle: false);
+
+    void BeginReturn(bool resetPuzzle)
     {
         if (returningAfterCatch || player == null) return;
         returningAfterCatch = true;
-        StartCoroutine(ReturnAfterCatchRoutine());
+        StartCoroutine(ReturnWithFade(resetPuzzle));
     }
 
-    IEnumerator ReturnAfterCatchRoutine()
+    IEnumerator ReturnWithFade(bool resetPuzzle)
     {
         player.SetRatInteractionBlocked(true);
         PlayTimeManager.Instance?.SetPaused("RatCatch", true);
@@ -211,8 +217,17 @@ public class RatPuzzleManager : MonoBehaviour
         try
         {
             yield return FadeAfterCatch(0f, 1f);
-            // 화면이 완전히 검어진 뒤에만 플레이어와 돌·쥐의 위치를 바꿉니다.
-            ResetPuzzle();
+            // 청소를 마쳤을 때는 종이 체크포인트 대신 퍼즐 입구로 돌아갑니다.
+            if (resetPuzzle)
+                ResetPuzzle();
+            else
+            {
+                player.GetComponent<PlayerInteraction>()?.ResetPushInteraction();
+                player.ResetAfterTeleport(EntrancePosition);
+                Physics2D.SyncTransforms();
+                foreach (var camera in FindObjectsByType<CameraFollow>(FindObjectsSortMode.None))
+                    if (camera.gameObject.scene == gameObject.scene) camera.SetTarget(player.transform);
+            }
             // ResetAfterTeleport가 쥐 입력 잠금을 해제하므로 밝아지는 동안 다시 잠급니다.
             player.SetRatInteractionBlocked(true);
             yield return null;
