@@ -8078,11 +8078,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4661381411891349084, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -190
+      value: -168
       objectReference: {fileID: 0}
     - target: {fileID: 4661381411891349084, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 25
+      value: 19
       objectReference: {fileID: 0}
     - target: {fileID: 4664186634732184400, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_SizeDelta.x
