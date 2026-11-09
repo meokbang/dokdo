@@ -554,8 +554,8 @@ MonoBehaviour:
     \xB7 \uC774\uD558\uC724, \uC774\uC724\uB3D9\n\uD504\uB85C\uADF8\uB798\uBC0D \xB7
     \uC591\uD0DC\uC601, \uC774\uC120\uC6B0\n\uB3C4\uC640\uC900 \uC120\uBC30\uB2D8
     \xB7 \uBAA8\uC7AC\uD604 \uC120\uBC30\uB2D8, \uAE40\uAC74\uC6B0 \uC120\uBC30\uB2D8,
-    \uC720\uCC3D\uC6A9 \uC120\uBC30\uB2D8, \uAC15\uD638\uC900 \uC120\uBC30\uB2D8\n\uC9C0\uB3C4\uC790
-    \xB7 \uC5ED\uC0AC \uC120\uC0DD\uB2D8\n\nand... you"
+    \uC720\uCC3D\uC6A9 \uC120\uBC30\uB2D8, \uAC15\uD638\uC900 \uC120\uBC30\uB2D8\n\uC9C0\uB3C4\uAD50\uC0AC
+    \xB7 \uBBFC\uC138\uD604 \uC120\uC0DD\uB2D8\n\nand... you"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 27235dce5ac5fc64fac19f4845ca7221, type: 2}
   m_sharedMaterial: {fileID: -2113987133467669590, guid: 27235dce5ac5fc64fac19f4845ca7221, type: 2}
