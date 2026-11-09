@@ -85,9 +85,10 @@ public class DiscussionEvidenceView : MonoBehaviour
             .GetComponent<UnityEngine.UI.Image>();
         caption.transform.SetParent(card, false);
         caption.rectTransform.anchoredPosition = new Vector2(0f, -52f);
-        caption.rectTransform.sizeDelta = new Vector2(132f, 36f);
-        caption.sprite = bar.GetComponent<UnityEngine.UI.Image>().sprite;
+        caption.rectTransform.sizeDelta = new Vector2(136f, 42f);
+        caption.color = new Color(.34f, .34f, .34f, .5f);
         caption.raycastTarget = false;
+        caption.gameObject.AddComponent<DiscussionPanelBorder>();
 
         var label = new GameObject("Name", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
         label.transform.SetParent(caption.transform, false);
@@ -100,7 +101,7 @@ public class DiscussionEvidenceView : MonoBehaviour
         label.fontSizeMin = 13f;
         label.enableAutoSizing = true;
         label.alignment = TextAlignmentOptions.Center;
-        label.color = Color.black;
+        label.color = Color.white;
         label.raycastTarget = false;
         cards.Add(card);
     }
