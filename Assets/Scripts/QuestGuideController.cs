@@ -12,6 +12,7 @@ public sealed class QuestGuideController : MonoBehaviour
     [SerializeField] Transform storageDoor;
     [SerializeField] Transform disputeChief;
     [SerializeField] Transform disputeFisherman;
+    [SerializeField] SeaLionEncounter seaLionEncounter;
     [Header("32×32 배지와 기존 화살표")]
     [SerializeField] Sprite cleanupBadge;
     [SerializeField] Sprite conversationBadge;
@@ -108,6 +109,13 @@ public sealed class QuestGuideController : MonoBehaviour
             MapTransitionManager.IsTravelInProgress) return;
         if (worldCamera == null) worldCamera = Camera.main;
         if (worldCamera == null) return;
+
+        Transform seaLion = seaLionEncounter != null ? seaLionEncounter.GuideTarget : null;
+        if (seaLion != null)
+        {
+            ShowMarker(0, seaLion.position, conversationBadge);
+            return;
+        }
 
         bool bookQuest = QuestRegistry.GetState(StorageBookState.QuestId) != QuestState.NotStarted;
         if (bookQuest && !VillageDiscussionEncounter.HasEnteredDiscussion && VillageDiscussionEncounter.VictoryStage == 0)

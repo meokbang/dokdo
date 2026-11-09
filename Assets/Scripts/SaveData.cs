@@ -26,6 +26,7 @@ public class SaveData
     public int discussionVictoryStage;
     public int discussionCrowdMask;
     public bool discussionCrowdSelected;
+    public bool seaLionEncounterCompleted;
     public bool storageBookStateSaved;
     public int[] storageBookOrder;
     public int carriedStorageBook = -1;

@@ -57,6 +57,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
     {
         HasEnteredDiscussion = entered;
         VictoryStage = 0;
+        QuestRegistry.ResetQuest(SeaLionEncounter.QuestId);
         remainingSpectatorMask = 0;
         crowdSelected = false;
         returnPosition = default;
@@ -68,12 +69,16 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         data.discussionVictoryStage = VictoryStage;
         data.discussionCrowdMask = remainingSpectatorMask;
         data.discussionCrowdSelected = crowdSelected;
+        data.seaLionEncounterCompleted = QuestRegistry.GetState(SeaLionEncounter.QuestId) == QuestState.Completed;
     }
     public static void RestoreVictory(SaveData data)
     {
         VictoryStage = Mathf.Clamp(data.discussionVictoryStage, 0, 3);
         remainingSpectatorMask = data.discussionCrowdMask;
         crowdSelected = data.discussionCrowdSelected;
+        if (VictoryStage != 2) return;
+        QuestRegistry.StartQuest(SeaLionEncounter.QuestId);
+        if (data.seaLionEncounterCompleted) QuestRegistry.CompleteQuest(SeaLionEncounter.QuestId);
     }
     public static void CompleteVictory()
     {
@@ -298,6 +303,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
             if (!adviceDone) yield break;
             yield return Fade(black, 0, 1);
             VictoryStage = 2;
+            QuestRegistry.StartQuest(SeaLionEncounter.QuestId);
             RefreshParticipants();
             yield return null;
             yield return Fade(black, 1, 0);

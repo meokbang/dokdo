@@ -15,8 +15,15 @@ public class PushableRock : MonoBehaviour
     [Header("왼쪽 이동 한계")]
     public bool limitMinimumX;
     public float minimumX = 0.5f;
+    [Header("돌 밀기 효과음")]
+    [Tooltip("1이면 돌이 밀리는 시간에 자동으로 맞춥니다. 값을 높이면 더 빠르게 재생합니다.")]
+    [SerializeField, Min(0.1f)] float pushSoundSpeedMultiplier = 1f;
+
     public bool IsPushing { get; private set; }
     Rigidbody2D body;
+    static AudioClip pushClip;
+    AudioSource pushAudio;
+    bool pushSoundStarted;
     Vector2 direction;
     float remaining;
     Vector2 pushGoal;
@@ -26,6 +33,7 @@ public class PushableRock : MonoBehaviour
     public void ResetToPosition(Vector3 position, Quaternion rotation)
     {
         IsPushing = false;
+        StopPushSound();
         waitingRat = null;
         remaining = 0f;
         if (body == null) body = GetComponent<Rigidbody2D>();
@@ -79,6 +87,7 @@ public class PushableRock : MonoBehaviour
             float contactTolerance = Mathf.Max(Physics2D.defaultContactOffset, 0.005f);
             if (hit.distance < movementDistance - contactTolerance) return false;
         }
+        StopPushSound();
         direction = pushDirection;
         remaining = movementDistance;
         pushStart = body.position;
@@ -123,10 +132,19 @@ public class PushableRock : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!IsPushing) return;
-        if (waitingRat != null && waitingRat.IsAlive && waitingRat.IsBusy) return;
+        if (!IsPushing)
+        {
+            StopPushSound();
+            return;
+        }
+        if (waitingRat != null && waitingRat.IsAlive && waitingRat.IsBusy)
+        {
+            PausePushSound();
+            return;
+        }
         waitingRat = null;
-        float step = Mathf.Min(remaining, Mathf.Max(0.01f, pushSpeed) * Time.fixedDeltaTime);
+        float distancePerStep = Mathf.Max(0.01f, pushSpeed) * Time.fixedDeltaTime;
+        float step = Mathf.Min(remaining, distancePerStep);
         var filter = new ContactFilter2D();
         // Block 벽은 레이어 설정 및 Trigger 여부와 관계없이 밀기를 막는다.
         filter.SetLayerMask(~0);
@@ -143,7 +161,12 @@ public class PushableRock : MonoBehaviour
             if (rat == null || !rat.IsAlive || !fleeing.Add(rat)) continue;
             if (Vector2.Dot(hit.normal, direction) >= -0.001f) continue;
             rat.FleeFromPush(direction);
-            if (rat.IsBusy) { waitingRat = rat; return; }
+            if (rat.IsBusy)
+            {
+                waitingRat = rat;
+                PausePushSound();
+                return;
+            }
         }
         if (fleeing.Count > 0)
         {
@@ -170,6 +193,10 @@ public class PushableRock : MonoBehaviour
         // 누적 위치 대신 시작점과 이동 거리로 계산해 수직 축의 좌표를 고정한다.
         float travelled = Vector2.Distance(pushStart, pushGoal) - remaining + allowed;
         body.MovePosition(reachedGoal ? pushGoal : pushStart + direction * travelled);
+        if (allowed > 0f)
+            PlayPushSound(allowed < step ? allowed : remaining, distancePerStep);
+        else
+            StopPushSound();
         remaining -= allowed;
         if (allowed < step || remaining <= 0.0001f)
         {
@@ -178,5 +205,70 @@ public class PushableRock : MonoBehaviour
         }
     }
 
-    void OnDisable() { IsPushing = false; remaining = 0f; }
+    void PlayPushSound(float distance, float distancePerStep)
+    {
+        if (pushSoundStarted)
+        {
+            if (!pushAudio.isPlaying) pushAudio.UnPause();
+            return;
+        }
+
+        if (pushAudio == null)
+        {
+            if (pushClip == null) pushClip = LoadPushClip();
+            if (pushClip == null) return;
+
+            pushAudio = gameObject.AddComponent<AudioSource>();
+            pushAudio.playOnAwake = false;
+
+            pushAudio.spatialBlend = 0f;
+            pushAudio.volume = 1f;
+            pushAudio.clip = pushClip;
+        }
+
+        // The sound spans the same fixed updates as the movement.
+        int stepCount = Mathf.Max(1, Mathf.CeilToInt((distance - 0.0001f) / distancePerStep));
+        float duration = stepCount * Time.fixedUnscaledDeltaTime;
+        float speedMultiplier = Mathf.Max(0.1f, pushSoundSpeedMultiplier);
+        pushAudio.pitch = pushClip.length / duration * speedMultiplier;
+        pushAudio.loop = speedMultiplier > 1f;
+        pushSoundStarted = true;
+        pushAudio.Play();
+    }
+
+    void PausePushSound()
+    {
+        if (pushSoundStarted && pushAudio.isPlaying) pushAudio.Pause();
+    }
+
+    void StopPushSound()
+    {
+        if (!pushSoundStarted) return;
+        pushAudio.Stop();
+        pushSoundStarted = false;
+    }
+
+    static AudioClip LoadPushClip()
+    {
+        AudioClip original = Resources.Load<AudioClip>("돌 미는 소리");
+        if (original == null || !original.LoadAudioData()) return original;
+
+        var samples = new float[original.samples * original.channels];
+        if (!original.GetData(samples, 0)) return original;
+
+        // AudioSource.volume caps at 1. The remaining gain goes into the cached clip.
+        const float gain = 0.45f * 2.5f;
+        for (int i = 0; i < samples.Length; i++) samples[i] *= gain;
+
+        AudioClip amplified = AudioClip.Create(original.name, original.samples, original.channels, original.frequency, false);
+        amplified.SetData(samples, 0);
+        return amplified;
+    }
+
+    void OnDisable()
+    {
+        StopPushSound();
+        IsPushing = false;
+        remaining = 0f;
+    }
 }
