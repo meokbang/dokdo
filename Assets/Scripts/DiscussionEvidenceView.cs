@@ -81,11 +81,20 @@ public class DiscussionEvidenceView : MonoBehaviour
         icon.preserveAspect = true;
         icon.raycastTarget = false;
         icons.Add(icon);
+        var caption = new GameObject("Caption", typeof(RectTransform), typeof(UnityEngine.UI.Image))
+            .GetComponent<UnityEngine.UI.Image>();
+        caption.transform.SetParent(card, false);
+        caption.rectTransform.anchoredPosition = new Vector2(0f, -52f);
+        caption.rectTransform.sizeDelta = new Vector2(132f, 36f);
+        caption.sprite = bar.GetComponent<UnityEngine.UI.Image>().sprite;
+        caption.raycastTarget = false;
+
         var label = new GameObject("Name", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-        label.transform.SetParent(card, false);
-        label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-        label.rectTransform.anchoredPosition = new Vector2(0f, -52f);
-        label.rectTransform.sizeDelta = new Vector2(178f, 34f);
+        label.transform.SetParent(caption.transform, false);
+        label.rectTransform.anchorMin = Vector2.zero;
+        label.rectTransform.anchorMax = Vector2.one;
+        label.rectTransform.offsetMin = new Vector2(10f, 4f);
+        label.rectTransform.offsetMax = new Vector2(-10f, -4f);
         label.font = font;
         label.fontSize = label.fontSizeMax = 20f;
         label.fontSizeMin = 13f;
@@ -112,7 +121,7 @@ public class DiscussionEvidenceView : MonoBehaviour
 
     void Refresh()
     {
-        float gap = Mathf.Min(180f, bar.rect.width * 0.14f);
+        float gap = Mathf.Clamp(bar.rect.width * 0.14f, 155f, 180f);
         for (int i = 0; i < names.Length; i++)
         {
             cards[i].anchoredPosition = new Vector2((i - selected) * gap, 0f);

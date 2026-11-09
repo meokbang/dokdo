@@ -21,7 +21,7 @@ public class DiscussionController : MonoBehaviour
     Phase phase;
     int selectedEvidence;
     bool hintUnlocked;
-    TextMeshProUGUI historyHint;
+    [SerializeField] GameObject historyHint;
     public Phase CurrentPhase => phase;
 
     System.Collections.IEnumerator Start()
@@ -39,30 +39,11 @@ public class DiscussionController : MonoBehaviour
             yield break;
         }
         DialogueHistoryView.ClearConversation();
-        CreateHistoryHint();
         hintButton.onClick.AddListener(RequestHint);
         evidenceView.Hide();
         choiceHost.gameObject.SetActive(false);
         hintButton.gameObject.SetActive(false);
         Say(scenario.fishermanName, scenario.openingLines, ShowEvidence);
-    }
-
-    void CreateHistoryHint()
-    {
-        var canvas = choiceHost.GetComponentInParent<Canvas>();
-        historyHint = new GameObject("HistoryHint", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-        historyHint.transform.SetParent(canvas.transform, false);
-        var rt = historyHint.rectTransform;
-        rt.anchorMin = rt.anchorMax = Vector2.one;
-        rt.pivot = Vector2.one;
-        rt.sizeDelta = new Vector2(420f, 42f);
-        rt.anchoredPosition = new Vector2(-24f, -18f);
-        historyHint.font = font;
-        historyHint.fontSize = 20f;
-        historyHint.color = Color.black;
-        historyHint.alignment = TextAlignmentOptions.MidlineRight;
-        historyHint.raycastTarget = false;
-        historyHint.text = "V키를 누르면 대화 기록을 볼 수 있습니다";
     }
 
     void Update()
@@ -82,7 +63,7 @@ public class DiscussionController : MonoBehaviour
     void SetPhase(Phase value)
     {
         phase = value;
-        if (historyHint != null) historyHint.gameObject.SetActive(value != Phase.Finished);
+        if (historyHint != null) historyHint.SetActive(value != Phase.Finished);
         if (value == Phase.Finished) DialogueHistoryView.ClearConversation();
         hintButton.gameObject.SetActive(hintUnlocked && value != Phase.Finished);
         hintButton.interactable = hintUnlocked && value == Phase.Strategy;
