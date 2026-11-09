@@ -233,21 +233,15 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
             return false;
         }
         returnPosition = player.transform.position;
-        player.SetInputBlocked(true);
-        try
+        loading = true;
+        if (!MapTransitionManager.Instance.TransitionToScene(player, discussionScene, () =>
+            { loading = false; HasEnteredDiscussion = false; }))
         {
-            var operation = SceneManager.LoadSceneAsync(discussionScene);
-            if (operation == null) throw new System.InvalidOperationException("토론 씬 로딩 요청 실패");
-            loading = true;
-            HasEnteredDiscussion = true;
-            return true;
-        }
-        catch (System.Exception error)
-        {
-            player.SetInputBlocked(false);
-            Debug.LogException(error, this);
+            loading = false;
             return false;
         }
+        HasEnteredDiscussion = true;
+        return true;
     }
     public bool TryTalkAfterVictory(GameObject target, Move speakerPlayer)
     {

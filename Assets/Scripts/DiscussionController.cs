@@ -24,14 +24,19 @@ public class DiscussionController : MonoBehaviour
     TextMeshProUGUI historyHint;
     public Phase CurrentPhase => phase;
 
-    void Start()
+    System.Collections.IEnumerator Start()
     {
+        if (evidenceView != null) evidenceView.Hide();
+        if (choiceHost != null) choiceHost.gameObject.SetActive(false);
+        if (hintButton != null) hintButton.gameObject.SetActive(false);
+        // 암전이 걷힌 뒤에만 첫 대사와 토론 입력을 시작합니다.
+        while (MapTransitionManager.IsTravelInProgress) yield return null;
         if (scenario == null || !scenario.IsValid(out _) || dialogue == null || choiceView == null ||
             evidenceView == null || choiceHost == null || choiceTitle == null || font == null || hintButton == null)
         {
             Debug.LogError("DiscussionController의 토론 데이터와 UI 연결을 확인하세요.", this);
             enabled = false;
-            return;
+            yield break;
         }
         DialogueHistoryView.ClearConversation();
         CreateHistoryHint();
@@ -62,6 +67,7 @@ public class DiscussionController : MonoBehaviour
 
     void Update()
     {
+        if (MapTransitionManager.IsTravelInProgress) return;
         if (phase != Phase.Finished && !dialogue.IsOpen && GameplayInput.HistoryPressed)
         {
             dialogue.ToggleHistory();

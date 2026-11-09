@@ -25,8 +25,6 @@ public class MapTransitionManager : MonoBehaviour
     // 다른 스크립트는 읽을 수 있지만 값 변경은 관리자만 가능합니다.
     [Header("건물 출입 화면 전환")]
     [SerializeField, Min(0f)] float fadeDuration = .4f;
-    UnityEngine.UI.Image transitionBlack;
-    GameObject transitionCanvas;
 
     public bool IsTransitioning { get; private set; }
     public static bool IsTravelInProgress => instance != null && instance.IsTransitioning;
@@ -72,6 +70,47 @@ public class MapTransitionManager : MonoBehaviour
         // 씬이 바뀌어도 관리자를 유지합니다.
         // 관리자 안에 있는 복귀 기록도 함께 유지됩니다.
         DontDestroyOnLoad(gameObject);
+    }
+
+    // 별도 플레이어/입장 지점이 없는 토론 씬에도 같은 암전 효과를 사용합니다.
+    public bool TransitionToScene(Move player, string scene, Action onFailure = null)
+    {
+        if (!CanTravel(player, scene)) return false;
+        StartCoroutine(TransitionSceneWithFade(player, scene, onFailure));
+        return true;
+    }
+
+    IEnumerator TransitionSceneWithFade(Move oldPlayer, string scene, Action onFailure)
+    {
+        IsTransitioning = true;
+        oldPlayer.SetInputBlocked(true);
+        PlayTimeManager.Instance?.SetPaused("MapTransition", true);
+        UnityEngine.UI.Image black = null;
+        try
+        {
+            black = CreateTransitionOverlay(transform);
+            yield return FadeBlack(black, 0f, 1f);
+            AsyncOperation operation = null;
+            try { operation = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single); }
+            catch (Exception error) { Debug.LogException(error, this); }
+            if (operation == null)
+            {
+                onFailure?.Invoke();
+                yield return FadeBlack(black, 1f, 0f);
+                yield break;
+            }
+            yield return operation;
+            PlayTimeManager.Instance?.SetGameplayActive(false);
+            yield return null;
+            yield return FadeBlack(black, 1f, 0f);
+        }
+        finally
+        {
+            if (oldPlayer != null) oldPlayer.SetInputBlocked(false);
+            RemoveTransitionOverlay(black);
+            IsTransitioning = false;
+            PlayTimeManager.Instance?.SetPaused("MapTransition", false);
+        }
     }
 
     // 외부 문에서 호출하는 입장 함수입니다.
@@ -195,10 +234,11 @@ public class MapTransitionManager : MonoBehaviour
         SceneManager.sceneLoaded += BlockLoadedPlayers;
 
         // 중간에 오류가 발생해도 finally에서 입력과 상태를 정리합니다.
+        UnityEngine.UI.Image black = null;
         try
         {
-            CreateTransitionOverlay();
-            yield return FadeBlack(0f, 1f);
+            black = CreateTransitionOverlay(transform);
+            yield return FadeBlack(black, 0f, 1f);
 
             AsyncOperation loading = null;
 
@@ -219,7 +259,7 @@ public class MapTransitionManager : MonoBehaviour
 
             if (loading == null)
             {
-                yield return FadeBlack(1f, 0f);
+                yield return FadeBlack(black, 1f, 0f);
                 yield break;
             }
 
@@ -320,7 +360,7 @@ public class MapTransitionManager : MonoBehaviour
             // 잠깐 입력 차단 상태를 유지합니다.
             // Time.timeScale이 0이어도 실제 시간으로 기다립니다.
             yield return new WaitForSecondsRealtime(0.2f);
-            yield return FadeBlack(1f, 0f);
+            yield return FadeBlack(black, 1f, 0f);
         }
         finally
         {
@@ -338,46 +378,50 @@ public class MapTransitionManager : MonoBehaviour
                 player.SetInputBlocked(false);
             }
 
-            if (transitionCanvas != null) Destroy(transitionCanvas);
-            transitionCanvas = null;
-            transitionBlack = null;
+            RemoveTransitionOverlay(black);
             IsTransitioning = false;
             PlayTimeManager.Instance?.SetPaused("MapTransition", false);
             PlayTimeManager.Instance?.SetGameplayActive(true);
         }
     }
 
-    void CreateTransitionOverlay()
+    internal static UnityEngine.UI.Image CreateTransitionOverlay(Transform owner)
     {
-        transitionCanvas = new GameObject("BuildingTransitionFade", typeof(RectTransform),
+        var transitionCanvas = new GameObject("BuildingTransitionFade", typeof(RectTransform),
             typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster));
         // 관리자의 자식이므로 씬을 교체하는 동안에도 검정 화면을 유지합니다.
-        transitionCanvas.transform.SetParent(transform, false);
+        transitionCanvas.transform.SetParent(owner, false);
         var canvas = transitionCanvas.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 32760;
         var black = new GameObject("Black", typeof(RectTransform), typeof(UnityEngine.UI.Image));
         black.transform.SetParent(transitionCanvas.transform, false);
-        transitionBlack = black.GetComponent<UnityEngine.UI.Image>();
+        var transitionBlack = black.GetComponent<UnityEngine.UI.Image>();
         transitionBlack.rectTransform.anchorMin = Vector2.zero;
         transitionBlack.rectTransform.anchorMax = Vector2.one;
         transitionBlack.rectTransform.offsetMin = Vector2.zero;
         transitionBlack.rectTransform.offsetMax = Vector2.zero;
         transitionBlack.color = new Color(0f, 0f, 0f, 0f);
         transitionBlack.raycastTarget = true;
+        return transitionBlack;
     }
 
-    IEnumerator FadeBlack(float from, float to)
+    internal static void RemoveTransitionOverlay(UnityEngine.UI.Image black)
+    {
+        if (black != null) Destroy(black.transform.parent.gameObject);
+    }
+
+    internal IEnumerator FadeBlack(UnityEngine.UI.Image black, float from, float to)
     {
         float duration = Mathf.Max(0f, fadeDuration);
         for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
         {
-            if (transitionBlack == null) yield break;
+            if (black == null) yield break;
             float progress = Mathf.SmoothStep(0f, 1f, elapsed / duration);
-            transitionBlack.color = new Color(0f, 0f, 0f, Mathf.Lerp(from, to, progress));
+            black.color = new Color(0f, 0f, 0f, Mathf.Lerp(from, to, progress));
             yield return null;
         }
-        if (transitionBlack != null) transitionBlack.color = new Color(0f, 0f, 0f, to);
+        if (black != null) black.color = new Color(0f, 0f, 0f, to);
     }
 
     // 씬 로딩 직후 호출되는 이벤트 함수입니다.

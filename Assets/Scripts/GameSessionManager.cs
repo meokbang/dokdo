@@ -60,7 +60,6 @@ public class GameSessionManager : MonoBehaviour
         var player = FindPlayer(SceneManager.GetActiveScene());
         player?.SetInputBlocked(true);
         PlayTimeManager.Instance?.SetGameplayActive(false);
-        pendingData = null;
         AsyncOperation operation = null;
         try { operation = SceneManager.LoadSceneAsync(TitleScenePath); }
         catch (System.Exception exception) { Debug.LogError($"타이틀 이동 실패: {exception.Message}"); }
@@ -87,8 +86,6 @@ public class GameSessionManager : MonoBehaviour
         path == GameplayScenePath || path == "Assets/Scenes/MainGameScene.unity" ||
         path == "Assets/Scenes/ChiefHouseScene.unity" || path == StorageBookState.StorageScenePath;
 
-    // 씬을 이동하는 동안 보관할 저장 데이터입니다.
-    private SaveData pendingData;
     private const string TitleScenePath = "Assets/Scenes/StartScene.unity";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -140,7 +137,7 @@ public class GameSessionManager : MonoBehaviour
     // 게임 내 메뉴와 시작 화면에서 공통으로 사용할 불러오기 함수입니다.
     public void LoadSlot(int slot)
     {
-        if (IsLoading)
+        if (IsLoading || MapTransitionManager.IsTravelInProgress)
             return;
 
         SaveFileManager.LoadResult result =
@@ -184,46 +181,41 @@ public class GameSessionManager : MonoBehaviour
     private IEnumerator LoadRoutine(SaveData data)
     {
         IsLoading = true;
-        pendingData = data;
-        MapTransitionManager.Instance.ClearReturnHistory();
-
-        // 현재 씬의 플레이어를 멈춥니다.
-        Move oldPlayer = FindPlayer(SceneManager.GetActiveScene());
+        var transition = MapTransitionManager.Instance;
+        Scene previousScene = SceneManager.GetActiveScene();
+        Move oldPlayer = FindPlayer(previousScene);
         oldPlayer?.SetInputBlocked(true);
-
-        // 로딩 중에는 플레이 시간을 세지 않습니다.
         PlayTimeManager.Instance.SetGameplayActive(false);
 
-        AsyncOperation operation = null;
-
-        // 씬 로딩 요청 자체가 실패하는 경우를 처리합니다.
+        UnityEngine.UI.Image black = null;
         try
         {
-            operation = SceneManager.LoadSceneAsync(data.scenePath);
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogError($"씬 로딩 실패: {exception.Message}");
-        }
+            black = MapTransitionManager.CreateTransitionOverlay(transform);
+            yield return transition.FadeBlack(black, 0f, 1f);
 
-        if (operation == null)
+            AsyncOperation operation = null;
+            try { operation = SceneManager.LoadSceneAsync(data.scenePath); }
+            catch (System.Exception exception) { Debug.LogError($"씬 로딩 실패: {exception.Message}"); }
+
+            if (operation == null)
+            {
+                yield return transition.FadeBlack(black, 1f, 0f);
+                yield break;
+            }
+
+            transition.ClearReturnHistory();
+            MarkLoadedSession();
+            yield return operation;
+            yield return PrepareGameplay(SceneManager.GetActiveScene(), data, black);
+        }
+        finally
         {
-            pendingData = null;
+            MapTransitionManager.RemoveTransitionOverlay(black);
+            if (oldPlayer != null) oldPlayer.SetInputBlocked(false);
+            if (SceneManager.GetActiveScene() == previousScene)
+                PlayTimeManager.Instance?.SetGameplayActive(IsGameplayScene(previousScene.path));
             IsLoading = false;
-
-            oldPlayer?.SetInputBlocked(false);
-
-            // 기존 메뉴의 Menu 중단 상태는 그대로 유지합니다.
-            PlayTimeManager.Instance.SetGameplayActive(
-                IsGameplayScene(SceneManager.GetActiveScene().path));
-
-            yield break;
         }
-
-        MarkLoadedSession();
-        yield return operation;
-
-        // 위치·시간 복원은 OnSceneLoaded에서 이어서 진행합니다.
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -242,19 +234,17 @@ public class GameSessionManager : MonoBehaviour
         if (!IsGameplayScene(scene.path))
             return;
 
-        IsLoading = true;
-
         // 새 플레이어가 첫 Update를 실행하기 전에 입력을 차단합니다.
         Move player = FindPlayer(scene);
         player?.SetInputBlocked(true);
 
-        SaveData data = pendingData;
-        pendingData = null;
-
-        StartCoroutine(PrepareGameplay(scene, data));
+        // 저장 파일에서 진입할 때는 LoadRoutine이 위치 복원과 암전을 관리합니다.
+        if (IsLoading) return;
+        IsLoading = true;
+        StartCoroutine(PrepareGameplay(scene, null));
     }
 
-    private IEnumerator PrepareGameplay(Scene scene, SaveData data)
+    private IEnumerator PrepareGameplay(Scene scene, SaveData data, UnityEngine.UI.Image black = null)
     {
         // 일반적인 씬 오브젝트의 Start 초기화가 끝날 때까지 기다립니다.
         yield return null;
@@ -303,6 +293,17 @@ public class GameSessionManager : MonoBehaviour
         }
 
         Physics2D.SyncTransforms();
+
+        if (black != null)
+        {
+            foreach (CameraFollow camera in FindObjectsByType<CameraFollow>(FindObjectsSortMode.None))
+            {
+                if (camera.gameObject.scene == scene) camera.SetTarget(player.transform);
+            }
+
+            // 플레이어와 카메라가 모두 저장 위치에 도착한 뒤 화면을 밝힙니다.
+            yield return MapTransitionManager.Instance.FadeBlack(black, 1f, 0f);
+        }
 
         // 로딩과 복원이 모두 끝난 뒤에만 조작과 시간 측정을 시작합니다.
         player.SetInputBlocked(false);
