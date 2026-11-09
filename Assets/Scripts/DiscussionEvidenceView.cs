@@ -91,7 +91,7 @@ public class DiscussionEvidenceView : MonoBehaviour
         label.fontSizeMin = 13f;
         label.enableAutoSizing = true;
         label.alignment = TextAlignmentOptions.Center;
-        label.color = new Color(0.08f, 0.08f, 0.1f);
+        label.color = Color.black;
         label.raycastTarget = false;
         cards.Add(card);
     }

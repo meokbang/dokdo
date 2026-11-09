@@ -59,7 +59,7 @@ public class DiscussionController : MonoBehaviour
         rt.anchoredPosition = new Vector2(-24f, -18f);
         historyHint.font = font;
         historyHint.fontSize = 20f;
-        historyHint.color = Color.white;
+        historyHint.color = Color.black;
         historyHint.alignment = TextAlignmentOptions.MidlineRight;
         historyHint.raycastTarget = false;
         historyHint.text = "V키를 누르면 대화 기록을 볼 수 있습니다";
