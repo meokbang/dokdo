@@ -54,6 +54,7 @@ public static class QuestRegistry
     private static readonly List<QuestDefinition> QuestDefinitions = new()
     {
         new QuestDefinition("protect_samguksagi", "삼국사기 지키기", "", "위치: 마을 창고", "창고에 있는 삼국사기를 확보하자"),
+        new QuestDefinition(SeaLionEncounter.QuestId, "강치 찾아가기", "", "위치: 해변", "해변에 있는 강치를 찾아 서도로 가는 방법을 알아보자."),
         new QuestDefinition("chief_cleanup", "청소 도와주기", "", "위치: 전차바위", "마을 사람들을 도와 전차바위 주변 길을 뚫자", requiredCleanupCount: TrashCollection.Maximum),
         new QuestDefinition(
             id: "rocky_cleanup",

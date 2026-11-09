@@ -60,6 +60,8 @@ public class GameSessionManager : MonoBehaviour
         var player = FindPlayer(SceneManager.GetActiveScene());
         player?.SetInputBlocked(true);
         PlayTimeManager.Instance?.SetGameplayActive(false);
+        var ambience = FindFirstObjectByType<IslandAmbience>();
+        while (ambience != null && ambience.IsPlaying) yield return null;
         AsyncOperation operation = null;
         try { operation = SceneManager.LoadSceneAsync(TitleScenePath); }
         catch (System.Exception exception) { Debug.LogError($"타이틀 이동 실패: {exception.Message}"); }

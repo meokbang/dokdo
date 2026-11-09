@@ -167,7 +167,8 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (OpeningSequence.IsRunning || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || PaperNote.IsBlocking) return;
         // 포획 및 복귀 연출 중에는 암전 뒤에서 메뉴가 열리지 않도록 합니다.
         if (GameplayInput.MenuPressed && RatPuzzleManager.FindFor(gameObject)?.IsCatchingPlayer == true) return;
-        if (NotebookController.IsBlocking || DialogueHistoryView.IsBlocking) return;
+        if (NotebookController.IsBlocking || DialogueHistoryView.IsBlocking ||
+            SeaLionEncounter.IsEscaping || MapTransitionManager.IsTravelInProgress) return;
         // 불러오는 동안 Esc나 방향키로 메뉴를 조작하지 못하게 합니다.
         if (GameSessionManager.Instance != null &&
             GameSessionManager.Instance.IsLoading)
