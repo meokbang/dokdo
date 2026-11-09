@@ -34,10 +34,7 @@ public class RatPuzzleManager : MonoBehaviour
 
     Vector2 EntrancePosition => playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
 
-    public Vector2 CurrentRespawnPosition => hasPaperCheckpoint &&
-        QuestRegistry.GetState(ChiefDialogue.QuestId) != QuestState.Completed
-            ? paperCheckpoint
-            : EntrancePosition;
+    public Vector2 CurrentRespawnPosition => hasPaperCheckpoint ? paperCheckpoint : EntrancePosition;
 
     public void SetPaperCheckpoint(Vector2 position)
     {
@@ -225,9 +222,9 @@ public class RatPuzzleManager : MonoBehaviour
                 player.GetComponent<PlayerInteraction>()?.ResetPushInteraction();
                 player.ResetAfterTeleport(EntrancePosition);
                 Physics2D.SyncTransforms();
-                foreach (var camera in FindObjectsByType<CameraFollow>(FindObjectsSortMode.None))
-                    if (camera.gameObject.scene == gameObject.scene) camera.SetTarget(player.transform);
             }
+            foreach (var camera in FindObjectsByType<CameraFollow>(FindObjectsSortMode.None))
+                if (camera.gameObject.scene == gameObject.scene) camera.SetTarget(player.transform);
             // ResetAfterTeleport가 쥐 입력 잠금을 해제하므로 밝아지는 동안 다시 잠급니다.
             player.SetRatInteractionBlocked(true);
             yield return null;
