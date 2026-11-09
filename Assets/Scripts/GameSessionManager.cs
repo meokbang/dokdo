@@ -68,7 +68,12 @@ public class GameSessionManager : MonoBehaviour
             player?.SetInputBlocked(false);
             PlayTimeManager.Instance?.SetGameplayActive(IsGameplayScene(SceneManager.GetActiveScene().path));
         }
-        else yield return operation;
+        else
+        {
+            yield return operation;
+            // 타이틀에 도착하면 이전 게임 메뉴의 일시정지 상태를 해제합니다.
+            PlayTimeManager.Instance?.SetPaused("Menu", false);
+        }
         IsLoading = false;
     }
 
