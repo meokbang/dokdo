@@ -201,7 +201,7 @@ public class DialogueHistoryView : MonoBehaviour
         close.anchoredPosition = new Vector2(-18, -12);
         Image(close, new Color(0.12f, 0.12f, 0.12f, 0.8f));
         close.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(Hide);
-        var closeLabel = Text("Label", close, "닫기 · V / Esc", 17);
+        var closeLabel = Text("Label", close, "닫기 · 메뉴 키", 17);
         Fill(closeLabel.rectTransform, Vector2.zero, Vector2.one);
         closeLabel.alignment = TextAlignmentOptions.Center;
 

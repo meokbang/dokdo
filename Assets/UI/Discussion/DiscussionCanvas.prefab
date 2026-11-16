@@ -444,8 +444,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u2191 / \u2193 \uC120\uD0DD   Z / Enter / Space \uD655\uC815   \uC22B\uC790\uD0A4
-    / \uB9C8\uC6B0\uC2A4 \uC120\uD0DD   X \uC774\uC804"
+  m_text: "↑ / ↓ 선택   확인 키로 확정   숫자키 / 마우스 선택   메뉴 키로 이전"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2d7b26d1fda076348a9875d50a83ee02, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1490,7 +1489,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Z / Enter / Space \uC81C\uCD9C"
+  m_text: "확인 키로 제출"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2d7b26d1fda076348a9875d50a83ee02, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

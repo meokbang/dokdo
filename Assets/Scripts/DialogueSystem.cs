@@ -95,6 +95,7 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>대화창을 시작 시 숨기고, 화살표 애니메이션의 원래 위치를 기억합니다.</summary>
     void Awake()
     {
+        MenuNavigationController.ApplyDialogueSettings(this);
         // 모든 씬의 대사를 테두리 안쪽으로 옮기고 오른쪽 끝 위치는 유지합니다.
         if (bodyText != null)
         {

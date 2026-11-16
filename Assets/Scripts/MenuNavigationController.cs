@@ -51,9 +51,12 @@ public sealed class MenuNavigationController : MonoBehaviour
     private Slider dialogueSpeedSlider;
     private DialogueSystem dialogueSystem;
     private UButton dialogueAutoAccelerationButton;
-    private UButton aspect16By9Button;
-    private UButton aspect4By3Button;
-    private Camera gameplayCamera;
+    private Action closeTitleSettings;
+    private const int GraphicsCategoryIndex = 3;
+    private static readonly Vector2Int[] WindowResolutions =
+    {
+        new(1280, 720), new(1600, 900), new(1920, 1080)
+    };
     private Move playerMove;
     private UButton questBackButton;
     private UButton settingsBackButton;
@@ -86,9 +89,10 @@ public sealed class MenuNavigationController : MonoBehaviour
     private bool waitingForKeyBinding;
     private int keyBindingStartedFrame;
     // 대화 속도는 1~5의 정수이며, 새 게임에서 기본값 3으로 시작합니다.
-    private int dialogueSpeedValue = 3;
+    private static int dialogueSpeedValue = 3;
+    private static bool dialogueSpeedChanged;
     // 자동 가속은 기본적으로 꺼져 있으며, 켜면 X 키 없이도 빠른 대사 표시를 사용합니다.
-    private bool dialogueAutoAccelerationEnabled;
+    private static bool dialogueAutoAccelerationEnabled;
     private SettingsStage settingsStage;
     // 메뉴를 열지 않은 초기 상태에서 Awake/CloseAll이 이동 상태를 바꾸지 않게 합니다.
     private bool movementLocked;
@@ -104,6 +108,9 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void Awake()
     {
+        var scaler = GetComponent<CanvasScaler>();
+        if (scaler != null && scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize)
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         // 씬에 이미 배치된 오브젝트를 이름으로 한 번만 찾습니다.
         dimmer = Find("imagethatappearswhenthemenuisopen");
         menu = Find("Menu");
@@ -119,10 +126,13 @@ public sealed class MenuNavigationController : MonoBehaviour
         questCard = Find("QuestWindow/QuestFront")?.GetComponent<RectTransform>();
         dialogueSpeedSlider = Find("SettingsMenu/GeneralSettingsWindow/DialogueSpeedSlider")?.GetComponent<Slider>();
         dialogueAutoAccelerationButton = Find("SettingsMenu/GeneralSettingsWindow/OnOffbutton1")?.GetComponent<UButton>();
-        aspect16By9Button = Find("SettingsMenu/GraphicSettingsWindow/Key1")?.GetComponent<UButton>();
-        aspect4By3Button = Find("SettingsMenu/GraphicSettingsWindow/Key2")?.GetComponent<UButton>();
         dialogueSystem = FindFirstObjectByType<DialogueSystem>(FindObjectsInactive.Include);
-        gameplayCamera = Camera.main;
+        if (closeTitleSettings != null)
+        {
+            AddBackButton("SettingsMenu/GoBacktoInv(Esc)");
+            InitializeSettingsNavigation();
+            return;
+        }
 
         // 이동 컴포넌트를 끄지 않고 이동과 상호작용을 함께 잠급니다.
         GameObject player = GameObject.Find("Player");
@@ -163,6 +173,11 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void Update()
     {
+        if (closeTitleSettings != null)
+        {
+            if (Time.frameCount != ignoreMenuInputFrame) UpdateSettingsInput();
+            return;
+        }
         UpdateMenuSlide();
         if (OpeningSequence.IsRunning || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || PaperNote.IsBlocking) return;
         // 포획 및 복귀 연출 중에는 암전 뒤에서 메뉴가 열리지 않도록 합니다.
@@ -202,33 +217,16 @@ public sealed class MenuNavigationController : MonoBehaviour
 
         // 키를 새로 지정하는 동안에는 기존 메뉴 키도 단순한 '다음 입력'으로 받아야 합니다.
         // 이 처리가 없으면 Esc를 메뉴 키 슬롯에 지정하려 할 때 설정 창이 먼저 닫힙니다.
-        if (currentWindow == Window.Settings && waitingForKeyBinding)
+        if (currentWindow == Window.Settings)
         {
-            UpdateSettingsNavigation();
+            UpdateSettingsInput();
             return;
         }
 
         // Esc는 모든 창에서 보이는 뒤로가기/닫기 버튼과 같은 역할을 합니다.
         if (GameplayInput.MenuPressed)
         {
-            // 설정은 오른쪽 값 → 가운데 항목 → 왼쪽 카테고리 순으로 한 단계씩 돌아갑니다.
-            if (currentWindow == Window.Settings && settingsStage == SettingsStage.Right)
-            {
-                ReturnToSettingsMiddle();
-                return;
-            }
-            if (currentWindow == Window.Settings && settingsStage == SettingsStage.Middle)
-            {
-                ReturnToSettingsLeft();
-                return;
-            }
             GoBack();
-            return;
-        }
-
-        if (currentWindow == Window.Settings)
-        {
-            UpdateSettingsNavigation();
             return;
         }
 
@@ -305,8 +303,37 @@ public sealed class MenuNavigationController : MonoBehaviour
         SelectSettingsCategory(0);
     }
 
+    public void OpenTitleSettings(Action onClose)
+    {
+        closeTitleSettings = onClose;
+        gameObject.SetActive(true);
+        ignoreMenuInputFrame = Time.frameCount;
+        SetWindow(Window.Settings);
+        SelectSettingsCategory(0);
+    }
+
+    private void UpdateSettingsInput()
+    {
+        if (!waitingForKeyBinding && GameplayInput.MenuPressed)
+        {
+            if (settingsStage == SettingsStage.Right) ReturnToSettingsMiddle();
+            else if (settingsStage == SettingsStage.Middle) ReturnToSettingsLeft();
+            else GoBack();
+            return;
+        }
+        UpdateSettingsNavigation();
+    }
+
     private void GoBack()
     {
+        if (closeTitleSettings != null)
+        {
+            CloseAllImmediate();
+            EventSystem.current?.SetSelectedGameObject(null);
+            gameObject.SetActive(false);
+            closeTitleSettings();
+            return;
+        }
         // 하위 창에서는 Menu로 돌아가고, Menu에서는 전체 메뉴를 닫습니다.
         if (currentWindow == Window.None) OpenMenu();
         else if (currentWindow == Window.Menu) CloseAll();
@@ -704,6 +731,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         AddSettingsCategory("GeneralSettings", "GeneralSettingsWindow");
         AddSettingsCategory("SoundSettings", null);
         AddSettingsCategory("ControlSettings", "ControlSettingsWindow");
+        SetActive(Find("SettingsMenu/GraphicSettings"), true);
         AddSettingsCategory("GraphicSettings", "GraphicSettingsWindow");
         AddSettingsCategory("OtherSettings", null);
 
@@ -715,12 +743,55 @@ public sealed class MenuNavigationController : MonoBehaviour
         AddSettingsItem(2, "GeneralSettingsName1", "Key1", "Key2", "Key3");
         AddSettingsItem(2, "GeneralSettingsName1 (1)", "Key1 (1)", "Key2 (1)", "FastKey3");
         AddSettingsItem(2, "MenuSettingsName", "MenuKey1", "MenuKey2", "MenuKey3");
-        AddSettingsItem(3, "GeneralSettingsName1", "Key1", "Key2");
+        ConfigureResolutionOptions();
+        AddSettingsItem(GraphicsCategoryIndex, "GeneralSettingsName1", "Key1", "Key2", "Key3");
 
         ConfigureDialogueSpeedSlider();
         ConfigureDialogueAutoAccelerationButton();
         ConfigureKeyBindingButtons();
-        ConfigureAspectRatioButtons();
+    }
+
+    private void ConfigureResolutionOptions()
+    {
+        var panel = Find("SettingsMenu/GraphicSettingsWindow")?.transform;
+        if (panel == null) return;
+        var label = panel.Find("GeneralSettingsName1")?.GetComponent<Text>();
+        if (label != null)
+        {
+            label.text = "해상도";
+            label.rectTransform.sizeDelta = new Vector2(126f, label.rectTransform.sizeDelta.y);
+            label.rectTransform.anchoredPosition = new Vector2(-218f, label.rectTransform.anchoredPosition.y);
+        }
+        var first = panel.Find("Key1")?.GetComponent<UButton>();
+        var second = panel.Find("Key2")?.GetComponent<UButton>();
+        if (first == null || second == null || panel.Find("Key3") != null) return;
+
+        var third = Instantiate(first, panel);
+        third.name = "Key3";
+        var buttons = new[] { first, second, third };
+        // 그래픽 패널 너비 안에서 설명과 세 해상도 버튼이 겹치지 않도록 배치합니다.
+        const float left = -145f;
+        const float width = 134f;
+        const float height = 42f;
+        const float gap = 10f;
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            var button = buttons[i];
+            var resolution = WindowResolutions[i];
+            var rect = (RectTransform)button.transform;
+            rect.sizeDelta = new Vector2(width, height);
+            rect.anchoredPosition = new Vector2(left + width * 0.5f + i * (width + gap), rect.anchoredPosition.y);
+            var caption = button.GetComponentInChildren<Text>(true);
+            if (caption != null)
+            {
+                caption.text = $"{resolution.x}×{resolution.y}";
+                caption.resizeTextForBestFit = true;
+                caption.resizeTextMinSize = 12;
+                caption.resizeTextMaxSize = 20;
+            }
+            // 화면비에 맞춰 카메라를 자르는 대신 실제 출력 해상도를 바꿉니다.
+            button.onClick.AddListener(() => Screen.SetResolution(resolution.x, resolution.y, Screen.fullScreenMode));
+        }
     }
 
     /// <summary>대화 속도 슬라이더를 1~5 정수 범위로 초기화하고 마우스 드래그 값을 받습니다.</summary>
@@ -785,6 +856,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void OnDialogueSpeedSliderChanged(float value)
     {
         dialogueSpeedValue = Mathf.Clamp(Mathf.RoundToInt(value), 1, 5);
+        dialogueSpeedChanged = true;
         // wholeNumbers가 켜져 있어도 외부 코드가 소수 값을 넣을 수 있으므로 정수로 되돌립니다.
         if (!Mathf.Approximately(dialogueSpeedSlider.value, dialogueSpeedValue))
             dialogueSpeedSlider.SetValueWithoutNotify(dialogueSpeedValue);
@@ -799,7 +871,6 @@ public sealed class MenuNavigationController : MonoBehaviour
 
         dialogueAutoAccelerationButton.onClick.RemoveListener(ToggleDialogueAutoAcceleration);
         dialogueAutoAccelerationButton.onClick.AddListener(ToggleDialogueAutoAcceleration);
-        dialogueAutoAccelerationEnabled = false;
         ApplyDialogueAutoAcceleration();
         UpdateDialogueAutoAccelerationLabel();
     }
@@ -851,50 +922,6 @@ public sealed class MenuNavigationController : MonoBehaviour
             keyBindingButtons[i].onClick.AddListener(() => BeginKeyBinding(bindingIndex));
         }
         RefreshKeyBindingLabels();
-    }
-
-    /// <summary>그래픽 설정의 16:9·4:3 버튼을 메인 카메라 표시 비율과 연결합니다.</summary>
-    private void ConfigureAspectRatioButtons()
-    {
-        aspect16By9Button ??= Find("SettingsMenu/GraphicSettingsWindow/Key1")?.GetComponent<UButton>();
-        aspect4By3Button ??= Find("SettingsMenu/GraphicSettingsWindow/Key2")?.GetComponent<UButton>();
-        if (aspect16By9Button != null)
-        {
-            aspect16By9Button.onClick.RemoveListener(ApplyAspect16By9);
-            aspect16By9Button.onClick.AddListener(ApplyAspect16By9);
-        }
-        if (aspect4By3Button != null)
-        {
-            aspect4By3Button.onClick.RemoveListener(ApplyAspect4By3);
-            aspect4By3Button.onClick.AddListener(ApplyAspect4By3);
-        }
-
-        // 현재 프로젝트의 기본 화면이 16:9이므로 시작 시에도 같은 비율을 적용합니다.
-        ApplyAspect16By9();
-    }
-
-    private void ApplyAspect16By9() => ApplyAspectRatio(16f / 9f);
-    private void ApplyAspect4By3() => ApplyAspectRatio(4f / 3f);
-
-    /// <summary>화면을 늘리지 않고 대상 비율에 맞춰 메인 카메라에 여백을 적용합니다.</summary>
-    private void ApplyAspectRatio(float targetAspect)
-    {
-        gameplayCamera ??= Camera.main;
-        if (gameplayCamera == null || Screen.height <= 0) return;
-
-        float screenAspect = (float)Screen.width / Screen.height;
-        Rect viewport;
-        if (screenAspect > targetAspect)
-        {
-            float width = targetAspect / screenAspect;
-            viewport = new Rect((1f - width) * 0.5f, 0f, width, 1f);
-        }
-        else
-        {
-            float height = screenAspect / targetAspect;
-            viewport = new Rect(0f, (1f - height) * 0.5f, 1f, height);
-        }
-        gameplayCamera.rect = viewport;
     }
 
     /// <summary>선택한 슬롯의 다음 키보드 입력을 기다립니다. 마우스 클릭은 슬롯을 비웁니다.</summary>
@@ -1083,7 +1110,11 @@ public sealed class MenuNavigationController : MonoBehaviour
             }
             else if (moveLeft) ReturnToSettingsLeft();
             else if (moveDown) SelectSettingsCategory(0);
-            else if (confirm) ReturnToMenu();
+            else if (confirm)
+            {
+                if (closeTitleSettings != null) GoBack();
+                else ReturnToMenu();
+            }
             return;
         }
 
@@ -1139,13 +1170,6 @@ public sealed class MenuNavigationController : MonoBehaviour
             return;
         }
 
-        if (IsScreenRatioSelected() && confirm)
-        {
-            if (settingsRightIndex == 0) ApplyAspect16By9();
-            else ApplyAspect4By3();
-            return;
-        }
-
         if (IsControlKeyBindingSelected())
         {
             UpdateKeyBindingNavigation(moveUp, moveDown, confirm);
@@ -1154,6 +1178,11 @@ public sealed class MenuNavigationController : MonoBehaviour
 
         // 맨 오른쪽 값 버튼에서 오른쪽으로 이동하면 뒤로가기를 선택합니다.
         if (rightButtons.Count == 0) return;
+        if (settingsLeftIndex == GraphicsCategoryIndex && confirm)
+        {
+            rightButtons[settingsRightIndex].onClick.Invoke();
+            return;
+        }
         if (moveRight && settingsRightIndex == rightButtons.Count - 1)
         {
             SelectSettingsBack();
@@ -1285,14 +1314,20 @@ public sealed class MenuNavigationController : MonoBehaviour
     private bool IsDialogueSpeedSelected() => settingsLeftIndex == 0 && settingsMiddleIndex == 0;
     private bool IsDialogueAutoAccelerationSelected() => settingsLeftIndex == 0 && settingsMiddleIndex == 1;
     private bool IsControlKeyBindingSelected() => settingsLeftIndex == 2;
-    private bool IsScreenRatioSelected() => settingsLeftIndex == 3 && settingsMiddleIndex == 0;
 
     private void SetDialogueSpeed(int value)
     {
         dialogueSpeedValue = Mathf.Clamp(value, 1, 5);
+        dialogueSpeedChanged = true;
         if (dialogueSpeedSlider != null)
             dialogueSpeedSlider.SetValueWithoutNotify(dialogueSpeedValue);
         ApplyDialogueSpeed();
+    }
+
+    internal static void ApplyDialogueSettings(DialogueSystem dialogue)
+    {
+        if (dialogueSpeedChanged) dialogue.CharactersPerSecond = 5f * dialogueSpeedValue + 5f;
+        dialogue.AutoFastForward = dialogueAutoAccelerationEnabled;
     }
 
     /// <summary>슬라이더 1~5를 DialogueCanvas의 초당 글자 수 10~30으로 변환합니다.</summary>
