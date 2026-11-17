@@ -25,6 +25,11 @@ public sealed class IslandAmbience : MonoBehaviour
 
     internal bool IsPlaying => source != null && source.isPlaying;
 
+    internal void ReplacePlayer(Transform original, Transform replacement)
+    {
+        if (player == original) player = replacement;
+    }
+
     void Awake()
     {
         source = GetComponent<AudioSource>();
