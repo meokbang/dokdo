@@ -20,6 +20,11 @@ public sealed class OpeningSequence : MonoBehaviour
     [SerializeField] string mainScene = "Assets/Scenes/MainGameScene.unity";
     [Min(0.01f)] [SerializeField] float fadeSeconds = 1f;
     [Min(0f)] [SerializeField] float nightHoldSeconds = 1f;
+    [Header("독도 도착 시 플레이어 자세")]
+    [SerializeField] Sprite islandLyingSprite;
+    [SerializeField] Sprite islandSittingSprite;
+    [Min(0f)] [SerializeField] float islandLyingHoldSeconds = 0.5f;
+    PlayerSpriteAnimation islandPlayerAnimation;
     [SerializeField] Line[] schoolLines = {
         new Line("선생님", "내일은 독도 쪽지시험을 하는 날이에요"),
         new Line("선생님", "다들 공부해서 오도록 해요"),
@@ -71,8 +76,20 @@ public sealed class OpeningSequence : MonoBehaviour
         validation.text = "";
         nameConfirmed = false;
         namePanel.SetActive(true);
-        input.Select(); input.ActivateInputField();
-        while (!nameConfirmed) yield return null;
+        // 이름을 쓰는 동안 메뉴의 Z/Space 확인 이벤트를 전달하지 않습니다.
+        // TMP의 문자 입력과 Enter 제출, 마우스 버튼 클릭은 그대로 사용합니다.
+        var nameEventSystem = EventSystem.current;
+        bool navigationWasEnabled = nameEventSystem != null && nameEventSystem.sendNavigationEvents;
+        if (nameEventSystem != null) nameEventSystem.sendNavigationEvents = false;
+        try
+        {
+            input.Select(); input.ActivateInputField();
+            while (!nameConfirmed) yield return null;
+        }
+        finally
+        {
+            if (nameEventSystem != null) nameEventSystem.sendNavigationEvents = navigationWasEnabled;
+        }
         namePanel.SetActive(false);
         yield return SceneManager.LoadSceneAsync(schoolScene);
         yield return null;
@@ -101,17 +118,45 @@ public sealed class OpeningSequence : MonoBehaviour
         yield return SceneManager.LoadSceneAsync(mainScene);
         yield return null;
         dialogue = EnsureDialogue();
-        yield return Fade(1, 0);
-        var session = GameSessionManager.Instance;
-        if (session == null || session.ShouldPlayMainGameIntroduction)
-        {
-            yield return Speak(dialogue, islandLines);
-            session?.CompleteMainGameIntroduction();
-        }
+        yield return ShowIslandArrival(dialogue);
         DialogueHistoryView.ClearConversation();
         IsRunning = false;
         PlayTimeManager.Instance?.SetPaused("OpeningSequence", false);
         if (overlay != null) Destroy(overlay.gameObject);
+    }
+
+    /// <summary>학교에서 독도로 처음 도착한 경우에만 누운 자세 → 앉은 대화 → 일반 자세로 전환합니다.</summary>
+    IEnumerator ShowIslandArrival(DialogueSystem dialogue)
+    {
+        var session = GameSessionManager.Instance;
+        bool playIntroduction = session == null || session.ShouldPlayMainGameIntroduction;
+        if (playIntroduction)
+        {
+            foreach (var move in FindObjectsByType<Move>(FindObjectsSortMode.None))
+                if (move.gameObject.scene == SceneManager.GetActiveScene())
+                {
+                    islandPlayerAnimation = move.GetComponent<PlayerSpriteAnimation>();
+                    break;
+                }
+        }
+        try
+        {
+            if (playIntroduction) islandPlayerAnimation?.SetPoseOverride(islandLyingSprite);
+            yield return Fade(1, 0);
+            if (playIntroduction)
+            {
+                yield return new WaitForSecondsRealtime(islandLyingHoldSeconds);
+                islandPlayerAnimation?.SetPoseOverride(islandSittingSprite);
+                yield return Speak(dialogue, islandLines);
+                session?.CompleteMainGameIntroduction();
+            }
+        }
+        finally
+        {
+            // 연출이 취소되거나 종료돼도 일반 플레이어 자세를 복원합니다.
+            islandPlayerAnimation?.ClearPoseOverride();
+            islandPlayerAnimation = null;
+        }
     }
     DialogueSystem EnsureDialogue()
     {
@@ -197,5 +242,12 @@ public sealed class OpeningSequence : MonoBehaviour
         text.text=words; text.fontSize=28; text.color=Color.white; text.alignment=TextAlignmentOptions.Center; text.raycastTarget=false;
         return text;
     }
-    void OnDestroy() { if(instance != this)return; instance=null; IsRunning=false; PlayTimeManager.Instance?.SetPaused("OpeningSequence",false); }
+    void OnDestroy()
+    {
+        if (instance != this) return;
+        islandPlayerAnimation?.ClearPoseOverride();
+        instance = null;
+        IsRunning = false;
+        PlayTimeManager.Instance?.SetPaused("OpeningSequence", false);
+    }
 }

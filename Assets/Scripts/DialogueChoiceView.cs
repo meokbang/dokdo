@@ -13,6 +13,7 @@ public class DialogueChoiceView : MonoBehaviour
     [Min(24f)] [SerializeField] float rowHeight = 55f;
     [Min(0f)] [SerializeField] float spacing = 6f;
     [SerializeField] float fontSize = 20f;
+    [Min(0f)] [SerializeField] float centeredTextLeftPadding = 36f;
     [SerializeField] Color textColor = new Color(0.16f, 0.1f, 0.06f);
     RectTransform root;
     readonly List<UnityEngine.UI.Image> backgrounds = new List<UnityEngine.UI.Image>();
@@ -70,7 +71,8 @@ public class DialogueChoiceView : MonoBehaviour
             labels[i].fontSizeMin = Mathf.Min(centered ? 18f : 10f, labels[i].fontSizeMax);
             labels[i].fontSize = labels[i].fontSizeMax;
             labels[i].text = (i < 9 ? (i + 1) + ". " : "") + PlayerIdentity.ResolveText(choices[i]?.text);
-            labels[i].color = textColor;
+            labels[i].rectTransform.offsetMin = new Vector2(centered ? centeredTextLeftPadding : 24f, 4f);
+            labels[i].color = centered ? Color.black : textColor;
             labels[i].overflowMode = centered ? TextOverflowModes.Overflow : TextOverflowModes.Ellipsis;
         }
         root.gameObject.SetActive(true);

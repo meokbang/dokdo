@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 // 책 배치와 가져온 책은 씬 이동 동안 유지하고 저장 파일에도 기록합니다.
@@ -88,6 +88,8 @@ public static class StorageBookState
     {
         EnsureOrder();
         data.ownedEvidenceIndices = RelicInventoryController.GetOwnedIndices();
+        data.evidenceTutorialShown = DialogueSystem.EvidenceTutorialShown;
+        QuestGuideState.Capture(data);
         VillageDiscussionEncounter.CaptureVictory(data);
         data.villageDiscussionEntered = VillageDiscussionEncounter.HasEnteredDiscussion;
         data.storageBookStateSaved = true;
@@ -99,6 +101,8 @@ public static class StorageBookState
     public static void Restore(SaveData data)
     {
         RelicInventoryController.RestoreOwnedIndices(data.ownedEvidenceIndices);
+        DialogueSystem.RestoreEvidenceTutorial(data.evidenceTutorialShown);
+        QuestGuideState.Restore(data);
         VillageDiscussionEncounter.RestoreProgress(data.villageDiscussionEntered);
         VillageDiscussionEncounter.RestoreVictory(data);
         bookOrder = IsPermutation(data.storageBookOrder) ? (int[])data.storageBookOrder.Clone() : null;

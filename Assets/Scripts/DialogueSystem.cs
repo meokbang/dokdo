@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -17,6 +17,7 @@ public class DialogueSystem : MonoBehaviour
     [SerializeField] TextMeshProUGUI speakerText;
     [SerializeField] GameObject speakerPlate;
     [SerializeField] TextMeshProUGUI bodyText;
+    [Min(0f)] [SerializeField] float additionalTextLeftPadding = 12f;
     [SerializeField] RectTransform nextArrow;
     public Sprite ContinueArrowSprite => nextArrow != null
         ? nextArrow.GetComponent<UnityEngine.UI.Image>()?.sprite : null;
@@ -60,6 +61,12 @@ public class DialogueSystem : MonoBehaviour
     Move player;
     int lineIndex;
     bool showingGlovesTutorial;
+    bool showingEvidenceTutorial;
+    public static bool EvidenceTutorialShown { get; private set; }
+    public static void RestoreEvidenceTutorial(bool shown) => EvidenceTutorialShown = shown;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetEvidenceTutorial() => EvidenceTutorialShown = false;
     int openedFrame;
     int lastAdvancedFrame = -1;
     Vector2 arrowBasePosition;
@@ -88,6 +95,13 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>대화창을 시작 시 숨기고, 화살표 애니메이션의 원래 위치를 기억합니다.</summary>
     void Awake()
     {
+        // 모든 씬의 대사를 테두리 안쪽으로 옮기고 오른쪽 끝 위치는 유지합니다.
+        if (bodyText != null)
+        {
+            var margin = bodyText.margin;
+            margin.x += additionalTextLeftPadding;
+            bodyText.margin = margin;
+        }
         historyView = GetComponent<DialogueHistoryView>();
         if (historyView == null) historyView = gameObject.AddComponent<DialogueHistoryView>();
         if (speakerPlate == null && speakerText != null && speakerText.transform.parent != null &&
@@ -95,6 +109,36 @@ public class DialogueSystem : MonoBehaviour
             speakerPlate = speakerText.transform.parent.gameObject;
         if (nextArrow != null) arrowBasePosition = nextArrow.anchoredPosition;
         if (panel != null) panel.SetActive(false);
+    }
+
+    // 획득 후 숨기는 증거품은 오브젝트 활성 상태 대신 보유 기록을 기준으로 유지합니다.
+    readonly System.Collections.Generic.Dictionary<GameObject, int> evidenceTargets =
+        new System.Collections.Generic.Dictionary<GameObject, int>();
+
+    void Start()
+    {
+        if (database == null || database.entries == null) return;
+        // 획득 설정은 첫 대사가 아닌 마지막 분기 대사에 있을 수 있습니다.
+        var pickups = database.entries.Where(entry => entry != null &&
+            entry.hideInteractionTargetOnFinish && entry.rewardRelicIndex >= 0).ToArray();
+        foreach (var root in gameObject.scene.GetRootGameObjects())
+            foreach (var target in root.GetComponentsInChildren<Transform>(true))
+                foreach (var entry in pickups)
+                    if (target.name == entry.objectName)
+                    {
+                        evidenceTargets[target.gameObject] = entry.rewardRelicIndex;
+                        break;
+                    }
+        HideOwnedEvidence();
+    }
+
+    void LateUpdate() => HideOwnedEvidence();
+
+    void HideOwnedEvidence()
+    {
+        foreach (var target in evidenceTargets)
+            if (target.Key != null && target.Key.activeSelf && RelicInventoryController.IsOwned(target.Value))
+                target.Key.SetActive(false);
     }
 
     public bool TryStart(GameObject target, Move speakerPlayer, DialogueDatabase overrideDatabase = null, string entryId = null)
@@ -107,6 +151,17 @@ public class DialogueSystem : MonoBehaviour
         DialogueDatabase.Entry entry = activeDatabase == null ? null :
             string.IsNullOrWhiteSpace(entryId) ? activeDatabase.Find(target.name, progress) : activeDatabase.FindById(entryId);
         if (entry == null || entry.lines == null || entry.lines.Length == 0) return false;
+        // 첫 대사에는 보상이 없을 수 있으므로 대상 이름의 획득 대사도 확인합니다.
+        var pickup = activeDatabase.entries?.FirstOrDefault(candidate => candidate != null &&
+            candidate.objectName == target.name && candidate.hideInteractionTargetOnFinish &&
+            candidate.rewardRelicIndex >= 0);
+        if (pickup != null) evidenceTargets[target] = pickup.rewardRelicIndex;
+        if (evidenceTargets.TryGetValue(target, out int evidenceIndex) &&
+            RelicInventoryController.IsOwned(evidenceIndex))
+        {
+            target.SetActive(false);
+            return false;
+        }
         if (panel == null || speakerText == null || bodyText == null)
         {
             Debug.LogError("DialogueSystem의 대화창 UI 연결이 비어 있습니다.", this);
@@ -277,6 +332,23 @@ public class DialogueSystem : MonoBehaviour
             return;
         }
         showingGlovesTutorial = false;
+        // 첫 일반 증거품의 획득 대사가 끝난 뒤, 같은 대화창에서 안내합니다.
+        if (!showingEvidenceTutorial && !EvidenceTutorialShown &&
+            lineIndex == current.lines.Length - 1 && current.rewardRelicIndex >= 0 &&
+            current.rewardRelicIndex != StorageBookState.SamguksagiRelicIndex &&
+            !RelicInventoryController.IsOwned(current.rewardRelicIndex))
+        {
+            ApplyCompletionReward();
+            EvidenceTutorialShown = true;
+            showingEvidenceTutorial = true;
+            SetSpeaker("");
+            bodyText.text = "ESC를 눌러서 증거품을 확인할 수 있습니다";
+            bodyText.pageToDisplay = 1;
+            historyEntry = DialogueHistoryView.Begin("", false);
+            BeginPage();
+            return;
+        }
+        showingEvidenceTutorial = false;
         lineIndex++;
         if (lineIndex >= current.lines.Length && !string.IsNullOrWhiteSpace(current.nextDialogueIdOnFinish))
         {
@@ -295,7 +367,7 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>현재 줄 뒤에 설정된 선택지가 있으면 한 번만 표시하고 일반 대사 넘김을 멈춥니다.</summary>
     bool TryShowChoices()
     {
-        if (!IsOpen || IsTyping || pendingChoice != null || choiceView == null) return false;
+        if (!IsOpen || IsTyping || showingEvidenceTutorial || pendingChoice != null || choiceView == null) return false;
         if (activeChoices != null) return true;
         if (bodyText.pageToDisplay < bodyText.textInfo.pageCount || current.choicePoints == null) return false;
         foreach (var point in current.choicePoints)
@@ -320,7 +392,11 @@ public class DialogueSystem : MonoBehaviour
         // 대사를 끝까지 본 경우에만 DialogueDatabase에 설정된 유물을 보유 처리합니다.
         // -1은 보상 없음이며, 유물 번호는 RelicInventoryController의 목록 순서를 사용합니다.
         if (current != null && current.rewardRelicIndex >= 0)
+        {
+            if (current.hideInteractionTargetOnFinish && interactionTarget != null)
+                evidenceTargets[interactionTarget] = current.rewardRelicIndex;
             RelicInventoryController.SetOwned(current.rewardRelicIndex, true);
+        }
     }
 
     /// <summary>대화 항목에 설정한 퀘스트 ID에 따라 수락 또는 완료 처리를 요청합니다.</summary>
@@ -407,6 +483,7 @@ public class DialogueSystem : MonoBehaviour
             ApplyEntryQuestChanges();
         }
         showingGlovesTutorial = false;
+        showingEvidenceTutorial = false;
         activeChoices = null;
         pendingChoice = null;
         pendingNext = null;

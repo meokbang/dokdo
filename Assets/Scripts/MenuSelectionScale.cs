@@ -3,11 +3,13 @@ using UnityEngine.EventSystems;
 
 /// <summary>키보드 선택 또는 마우스가 가리키는 UI 하나만 부드럽게 확대합니다.</summary>
 [DisallowMultipleComponent]
-public sealed class MenuSelectionScale : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
+public sealed class MenuSelectionScale : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerMoveHandler,
     ISelectHandler, IDeselectHandler
 {
     private static MenuSelectionScale keyboardSelection;
     private static MenuSelectionScale hoveredSelection;
+    private static Vector2 pointerPositionAtSelection;
+    private static bool waitForPointerMovement;
     private RectTransform rect;
     private UnityEngine.UI.Selectable selectable;
     private Vector3 originalScale;
@@ -33,6 +35,9 @@ public sealed class MenuSelectionScale : MonoBehaviour, IPointerEnterHandler, IP
     public static void Select(RectTransform target)
     {
         hoveredSelection = null;
+        var mouse = UnityEngine.InputSystem.Mouse.current;
+        waitForPointerMovement = mouse != null;
+        if (mouse != null) pointerPositionAtSelection = mouse.position.ReadValue();
         if (target == null) { keyboardSelection = null; return; }
         var effect = target.GetComponent<MenuSelectionScale>();
         if (effect == null) effect = target.gameObject.AddComponent<MenuSelectionScale>();
@@ -60,7 +65,20 @@ public sealed class MenuSelectionScale : MonoBehaviour, IPointerEnterHandler, IP
         if (hoveredSelection == this) hoveredSelection = null;
     }
 
-    public void OnPointerEnter(PointerEventData eventData) { if (Available) hoveredSelection = this; }
+    private void UpdatePointerSelection(PointerEventData eventData)
+    {
+        if (!Available) return;
+        // 창의 등장/슬라이드로 생긴 Enter는 키보드의 초기 선택을 덮어쓰지 않습니다.
+        if (waitForPointerMovement)
+        {
+            if ((eventData.position - pointerPositionAtSelection).sqrMagnitude < 1f) return;
+            waitForPointerMovement = false;
+        }
+        hoveredSelection = this;
+    }
+
+    public void OnPointerEnter(PointerEventData eventData) => UpdatePointerSelection(eventData);
+    public void OnPointerMove(PointerEventData eventData) => UpdatePointerSelection(eventData);
     public void OnPointerExit(PointerEventData eventData) { if (hoveredSelection == this) hoveredSelection = null; }
     public void OnSelect(BaseEventData eventData) => Select(GetComponent<RectTransform>());
     public void OnDeselect(BaseEventData eventData) { if (keyboardSelection == this) keyboardSelection = null; }

@@ -26,21 +26,46 @@ public class PlayerSpriteAnimation : MonoBehaviour
     [SerializeField] DirectionalFrames idleFrames = new DirectionalFrames();
     [SerializeField] DirectionalFrames walkFrames = new DirectionalFrames();
     [SerializeField] DirectionalFrames runFrames = new DirectionalFrames();
+    [Header("돌 밀기 스프라이트 (앞 / 뒤 / 왼쪽 / 오른쪽)")]
+    [SerializeField] DirectionalFrames pushFrames = new DirectionalFrames();
     [Header("초당 프레임 수")]
     [Min(0.1f)] [SerializeField] float idleFramesPerSecond = 6f;
     [Min(0.1f)] [SerializeField] float walkFramesPerSecond = 8f;
     [Min(0.1f)] [SerializeField] float runFramesPerSecond = 12f;
+    [Min(0.1f)] [SerializeField] float pushFramesPerSecond = 12f;
 
     Move movement;
+    PlayerInteraction interaction;
     Sprite originalSprite;
     bool hasOriginalSprite;
     Sprite[] currentFrames;
     int frame;
     float elapsed;
+    int lastPushSequence;
+    float pushElapsed;
+    bool pushPlaybackActive;
+    // 도입 연출처럼 걷기/밀기보다 우선해야 하는 일시적인 자세입니다.
+    Sprite poseOverride;
+
+    public void SetPoseOverride(Sprite sprite)
+    {
+        poseOverride = sprite;
+        if (targetRenderer != null && sprite != null) targetRenderer.sprite = sprite;
+    }
+
+    public void ClearPoseOverride()
+    {
+        poseOverride = null;
+        currentFrames = null;
+        frame = 0;
+        elapsed = 0f;
+        if (targetRenderer != null && hasOriginalSprite) targetRenderer.sprite = originalSprite;
+    }
 
     void Awake()
     {
         movement = GetComponent<Move>();
+        interaction = GetComponent<PlayerInteraction>();
         if (targetRenderer == null) targetRenderer = GetComponentInChildren<SpriteRenderer>();
         if (targetRenderer != null) { originalSprite = targetRenderer.sprite; hasOriginalSprite = true; }
     }
@@ -55,9 +80,18 @@ public class PlayerSpriteAnimation : MonoBehaviour
     void LateUpdate()
     {
         if (movement == null || targetRenderer == null) return;
-        Vector2 direction = movement.FacingDirection;
+        // 도입부 대화 중에는 일반 정지 애니메이션이 누운/앉은 이미지를 덮어쓰지 않습니다.
+        if (poseOverride != null)
+        {
+            targetRenderer.sprite = poseOverride;
+            return;
+        }
+        Vector2 direction = interaction != null && interaction.IsPushing
+            ? interaction.PushDirection : movement.FacingDirection;
         Sprite[] frames = null;
         float fps = idleFramesPerSecond;
+        // 밀기마다 한 차례만 재생한 뒤 해당 방향의 정지/이동 모습으로 돌아갑니다.
+        if (TryPlayPushAnimation(Time.deltaTime)) return;
         if (movement.IsRunning)
         {
             frames = runFrames?.ForDirection(direction);
@@ -98,8 +132,42 @@ public class PlayerSpriteAnimation : MonoBehaviour
         targetRenderer.sprite = frames[frame];
     }
 
+    bool TryPlayPushAnimation(float deltaTime)
+    {
+        if (interaction == null) return false;
+        if (lastPushSequence != interaction.PushSequenceId)
+        {
+            lastPushSequence = interaction.PushSequenceId;
+            pushElapsed = 0f;
+            pushPlaybackActive = true;
+        }
+        if (!pushPlaybackActive) return false;
+        var frames = pushFrames?.ForDirection(interaction.PushDirection);
+        if (!HasFrames(frames)) { pushPlaybackActive = false; return false; }
+        float fps = Mathf.Max(.1f, pushFramesPerSecond);
+        int index = Mathf.Min(Mathf.FloorToInt(pushElapsed * fps), frames.Length - 1);
+        // 빈 프레임 때문에 첫 프레임으로 되돌아가지 않도록 가까운 유효 프레임을 사용합니다.
+        int visible = index;
+        while (visible >= 0 && frames[visible] == null) visible--;
+        if (visible < 0)
+        {
+            visible = index;
+            while (visible < frames.Length && frames[visible] == null) visible++;
+        }
+        if (visible < frames.Length) targetRenderer.sprite = frames[visible];
+        pushElapsed += Mathf.Max(0f, deltaTime);
+        pushPlaybackActive = pushElapsed < frames.Length / fps;
+        currentFrames = null;
+        frame = 0;
+        elapsed = 0f;
+        return true;
+    }
+
     void OnDisable()
     {
+        pushPlaybackActive = false;
+        pushElapsed = 0f;
+        lastPushSequence = interaction != null ? interaction.PushSequenceId : 0;
         if (targetRenderer != null && hasOriginalSprite) targetRenderer.sprite = originalSprite;
         currentFrames = null;
         frame = 0;

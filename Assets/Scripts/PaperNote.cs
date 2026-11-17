@@ -6,6 +6,7 @@ public sealed class PaperNote : MonoBehaviour
     [TextArea(4, 10)] [SerializeField] string noteText = "경비대가 보관하고 있는 책 중에서는 우산도가 저녀석들의 땅이라는 기록이 적혀져있는 책이 있다 그걸 찾아서 바다에 버려야 해";
     [TextArea(2, 5)] [SerializeField] string thought = "이건…! 나쁜 어부들이 남획만 하러 온 건 아니었어. 이 사실을 촌장님께 알려야 해.";
     [SerializeField] string pickupId;
+    [SerializeField] Sprite noteBackground;
     bool collected;
     static PaperNote active;
     public static bool IsBlocking => active != null;
@@ -62,7 +63,7 @@ public sealed class PaperNote : MonoBehaviour
     {
         if (!reading || Time.frameCount <= openedFrame) return;
         if (continueArrow != null)
-            continueArrow.anchoredPosition = new Vector2(-32, 24 + Mathf.Sin(Time.unscaledTime * 4f) * 2f);
+            continueArrow.anchoredPosition = new Vector2(-58, 46 + Mathf.Sin(Time.unscaledTime * 4f) * 2f);
         if (GameplayInput.DialoguePressed || GameplayInput.ConfirmPressed)
             ShowThought();
     }
@@ -90,10 +91,16 @@ public sealed class PaperNote : MonoBehaviour
         scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1366, 768); scaler.matchWidthOrHeight = .5f;
         var page = new GameObject("A4Page", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<RectTransform>();
         page.SetParent(screen.transform, false); page.anchorMin = page.anchorMax = new Vector2(.5f,.5f); page.sizeDelta = new Vector2(420,594);
-        page.GetComponent<UnityEngine.UI.Image>().color = Color.white;
+        var background = page.GetComponent<UnityEngine.UI.Image>();
+        if (noteBackground == null) noteBackground = Resources.Load<Sprite>("PaperNoteBackground");
+        background.sprite = noteBackground;
+        var paperMaterial = Resources.Load<Material>("PaperNoteBackgroundMaterial");
+        if (paperMaterial != null) background.material = paperMaterial;
+        background.color = Color.white;
+        background.preserveAspect = false;
         var text = new GameObject("NoteText", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
         text.rectTransform.SetParent(page,false); text.rectTransform.anchorMin = Vector2.zero; text.rectTransform.anchorMax = Vector2.one;
-        text.rectTransform.offsetMin = new Vector2(32,36); text.rectTransform.offsetMax = new Vector2(-32,-36);
+        text.rectTransform.offsetMin = new Vector2(52,68); text.rectTransform.offsetMax = new Vector2(-52,-60);
         foreach (var sample in dialogue.GetComponentsInChildren<TMP_Text>(true))
             if(sample.font != null) { text.font = sample.font; text.fontSharedMaterial = sample.font.material; break; }
         text.color = Color.black; text.fontSize = 26; text.enableAutoSizing = true; text.fontSizeMin = 18; text.fontSizeMax = 26;
@@ -103,7 +110,7 @@ public sealed class PaperNote : MonoBehaviour
         continueArrow = (RectTransform)arrow.transform;
         continueArrow.SetParent(page, false);
         continueArrow.anchorMin = continueArrow.anchorMax = new Vector2(1, 0);
-        continueArrow.anchoredPosition = new Vector2(-32, 24);
+        continueArrow.anchoredPosition = new Vector2(-58, 46);
         continueArrow.sizeDelta = new Vector2(26, 20);
         var image = arrow.GetComponent<UnityEngine.UI.Image>();
         image.sprite = dialogue.ContinueArrowSprite;

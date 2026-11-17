@@ -21,20 +21,24 @@ public class DiscussionController : MonoBehaviour
     Phase phase;
     int selectedEvidence;
     bool hintUnlocked;
-    TextMeshProUGUI historyHint;
+    [SerializeField] GameObject historyHint;
     public Phase CurrentPhase => phase;
 
-    void Start()
+    System.Collections.IEnumerator Start()
     {
+        if (evidenceView != null) evidenceView.Hide();
+        if (choiceHost != null) choiceHost.gameObject.SetActive(false);
+        if (hintButton != null) hintButton.gameObject.SetActive(false);
+        // 암전이 걷힌 뒤에만 첫 대사와 토론 입력을 시작합니다.
+        while (MapTransitionManager.IsTravelInProgress) yield return null;
         if (scenario == null || !scenario.IsValid(out _) || dialogue == null || choiceView == null ||
             evidenceView == null || choiceHost == null || choiceTitle == null || font == null || hintButton == null)
         {
             Debug.LogError("DiscussionController의 토론 데이터와 UI 연결을 확인하세요.", this);
             enabled = false;
-            return;
+            yield break;
         }
         DialogueHistoryView.ClearConversation();
-        CreateHistoryHint();
         hintButton.onClick.AddListener(RequestHint);
         evidenceView.Hide();
         choiceHost.gameObject.SetActive(false);
@@ -42,26 +46,9 @@ public class DiscussionController : MonoBehaviour
         Say(scenario.fishermanName, scenario.openingLines, ShowEvidence);
     }
 
-    void CreateHistoryHint()
-    {
-        var canvas = choiceHost.GetComponentInParent<Canvas>();
-        historyHint = new GameObject("HistoryHint", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-        historyHint.transform.SetParent(canvas.transform, false);
-        var rt = historyHint.rectTransform;
-        rt.anchorMin = rt.anchorMax = Vector2.one;
-        rt.pivot = Vector2.one;
-        rt.sizeDelta = new Vector2(420f, 42f);
-        rt.anchoredPosition = new Vector2(-24f, -18f);
-        historyHint.font = font;
-        historyHint.fontSize = 20f;
-        historyHint.color = Color.white;
-        historyHint.alignment = TextAlignmentOptions.MidlineRight;
-        historyHint.raycastTarget = false;
-        historyHint.text = "V키를 누르면 대화 기록을 볼 수 있습니다";
-    }
-
     void Update()
     {
+        if (MapTransitionManager.IsTravelInProgress) return;
         if (phase != Phase.Finished && !dialogue.IsOpen && GameplayInput.HistoryPressed)
         {
             dialogue.ToggleHistory();
@@ -76,7 +63,7 @@ public class DiscussionController : MonoBehaviour
     void SetPhase(Phase value)
     {
         phase = value;
-        if (historyHint != null) historyHint.gameObject.SetActive(value != Phase.Finished);
+        if (historyHint != null) historyHint.SetActive(value != Phase.Finished);
         if (value == Phase.Finished) DialogueHistoryView.ClearConversation();
         hintButton.gameObject.SetActive(hintUnlocked && value != Phase.Finished);
         hintButton.interactable = hintUnlocked && value == Phase.Strategy;
@@ -101,15 +88,18 @@ public class DiscussionController : MonoBehaviour
     {
         available.Clear();
         var names = new List<string>();
+        var icons = new List<Sprite>();
         for (int i = 0; i < scenario.evidence.Length; i++)
         {
             var item = scenario.evidence[i];
             if (!RelicInventoryController.IsOwned(item.relicIndex)) continue;
             available.Add(i);
             names.Add((i + 1) + ". " + item.displayName);
+            // 미보유 증거품을 제외한 뒤 이름과 이미지가 같은 순서를 유지하게 합니다.
+            icons.Add(item.icon);
         }
         SetPhase(Phase.Evidence);
-        evidenceView.Show(names.ToArray(), ChooseEvidence);
+        evidenceView.Show(names.ToArray(), ChooseEvidence, icons.ToArray());
         int previous = available.IndexOf(selectedEvidence);
         if (previous >= 0) evidenceView.MoveSelection(previous);
     }

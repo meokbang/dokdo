@@ -67,10 +67,16 @@ public sealed class SchoolSleepSequence : MonoBehaviour
                 renderer.sortingOrder = protagonist.sortingOrder + 10;
                 symbols[i] = text;
             }
+            bool skipWaiting = false;
+            int startedFrame = Time.frameCount;
             for (float elapsed = 0f; ; elapsed += Time.unscaledDeltaTime)
             {
+                // 설정에서 바꾼 상호작용 키로 수면 대기를 넘기되 암전은 정상 진행합니다.
+                // 직전 대화를 넘긴 같은 프레임의 입력은 사용하지 않습니다.
+                if (Time.frameCount > startedFrame && GameplayInput.InteractPressed)
+                    skipWaiting = true;
                 // 잠든 모습을 보여준 뒤에도 마지막 암전이 끝날 때까지 Z를 갱신합니다.
-                bool holding = elapsed < sleepViewSeconds;
+                bool holding = !skipWaiting && elapsed < sleepViewSeconds;
                 if (!holding && (fadeOut == null || !fadeOut.MoveNext())) break;
                 for (int i = 0; i < symbols.Length; i++)
                 {

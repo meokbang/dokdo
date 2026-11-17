@@ -16,7 +16,7 @@ public class Move : MonoBehaviour
     public bool IsMoving => !InputBlocked && input.sqrMagnitude > 0.0001f;
     public bool IsRunning => IsMoving && GameplayInput.RunHeld;
 
-    [Header("Z 입력 후 방향 전환 잠금")]
+    [Header("돌 상호작용 후 방향 전환 잠금")]
     [Min(0f)] [SerializeField] float interactionFacingLockDuration = 0.5f;
     float facingLockedUntil = float.NegativeInfinity;
     public bool FacingLocked => Time.unscaledTime < facingLockedUntil;
@@ -47,7 +47,6 @@ public class Move : MonoBehaviour
             FacingDirection = interactionDirection;
             facingChanges.Clear();
             interactionFrame = Time.frameCount;
-            LockFacingForInteraction();
         }
         return interactionDirection;
     }

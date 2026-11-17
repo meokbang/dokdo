@@ -14,6 +14,12 @@ public sealed class RelicInventoryController : MonoBehaviour
     private const int Columns = 8;
     private const int Rows = 2;
     private const int SlotsPerPage = Columns * Rows;
+    // 저장 데이터와 획득 번호를 유지하면서 태극기를 세 번째 칸에 표시합니다.
+    private static int RelicAtDisplayIndex(int index) =>
+        index == 2 ? 9 : index >= 3 && index <= 9 ? index - 1 : index;
+    private static int DisplayIndexOfRelic(int index) =>
+        index == 9 ? 2 : index >= 2 && index <= 8 ? index + 1 : index;
+
     private static int PageCount => (Relics.Length + SlotsPerPage - 1) / SlotsPerPage;
     private int AvailableSlots => Mathf.Min(slotButtons.Count, Relics.Length - page * SlotsPerPage);
 
@@ -80,6 +86,7 @@ public sealed class RelicInventoryController : MonoBehaviour
 
     [SerializeField, Tooltip("유물 번호(item0~item29)와 같은 순서로 연결할 아이콘 스프라이트입니다.")]
     private Sprite[] relicSprites = new Sprite[0];
+    private static Sprite unknownRelicSprite;
 
     private readonly List<UButton> slotButtons = new();
     private readonly List<Image> slotImages = new();
@@ -276,7 +283,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         if (slot < 0 || slot >= AvailableSlots) return;
         SelectSlot(slot);
 
-        int relicIndex = page * SlotsPerPage + selectedSlot;
+        int relicIndex = RelicAtDisplayIndex(page * SlotsPerPage + selectedSlot);
         ShowDetailForRelic(relicIndex);
 
         if (inventoryWindow != null) inventoryWindow.SetActive(false);
@@ -311,33 +318,37 @@ public sealed class RelicInventoryController : MonoBehaviour
     private void ShowAdjacentDetail(int direction)
     {
         // 상세 창에서는 페이지 경계를 넘어도 전체 30개 유물을 연속해서 살펴볼 수 있습니다.
-        int relicIndex = (detailRelicIndex + direction + Relics.Length) % Relics.Length;
+        int displayIndex = (DisplayIndexOfRelic(detailRelicIndex) + direction + Relics.Length) % Relics.Length;
+        int relicIndex = RelicAtDisplayIndex(displayIndex);
         ShowDetailForRelic(relicIndex);
     }
 
     private void ShowDetailForRelic(int relicIndex)
     {
         detailRelicIndex = relicIndex;
-        page = relicIndex / SlotsPerPage;
-        selectedSlot = relicIndex % SlotsPerPage;
+        int displayIndex = DisplayIndexOfRelic(relicIndex);
+        page = displayIndex / SlotsPerPage;
+        selectedSlot = displayIndex % SlotsPerPage;
         selection = Selection.Slot;
         RefreshPage();
 
         RelicData relic = Relics[relicIndex];
         bool isOwned = IsOwned(relicIndex);
-        if (detailCounter != null) detailCounter.text = $"도감 {relicIndex + 1:00} / {Relics.Length:00}";
-        // 미보유 유물은 목록에서는 이미지로 구분하되, 상세 정보는 숨겨 수집 동기를 유지합니다.
+        if (detailCounter != null) detailCounter.text = $"도감 {displayIndex + 1:00} / {Relics.Length:00}";
+        // 미보유 유물은 이름·설명뿐 아니라 이미지도 숨깁니다.
         if (detailName != null) detailName.text = isOwned ? relic.Name : "???";
         if (detailDescription != null)
             detailDescription.text = isOwned ? relic.Description : "아직 발견하지 못한 유물입니다.\n독도를 탐험하며 수집해 보세요.";
         if (detailImage != null)
         {
-            // 목록에서 선택한 유물의 이미지를 상세창에도 같은 순서로 표시합니다.
-            Sprite relicSprite = relicIndex < relicSprites.Length ? relicSprites[relicIndex] : null;
+            // 미획득 상태에서는 상세창에서도 원래 이미지 대신 물음표를 사용합니다.
+            Sprite relicSprite = isOwned
+                ? (relicIndex < relicSprites.Length ? relicSprites[relicIndex] : null)
+                : GetUnknownRelicSprite();
             detailImage.sprite = relicSprite;
             detailImage.enabled = relicSprite != null;
             detailImage.preserveAspect = true;
-            detailImage.color = new Color(1f, 1f, 1f, isOwned ? 1f : 0.35f);
+            detailImage.color = Color.white;
         }
         if (detailOwned != null)
         {
@@ -476,7 +487,7 @@ public sealed class RelicInventoryController : MonoBehaviour
 
         for (int slot = 0; slot < slotImages.Count; slot++)
         {
-            int relicIndex = page * SlotsPerPage + slot;
+            int relicIndex = RelicAtDisplayIndex(page * SlotsPerPage + slot);
             bool hasRelic = relicIndex < Relics.Length;
             slotButtons[slot].interactable = hasRelic;
             var background = slotButtons[slot].GetComponent<Image>();
@@ -485,14 +496,44 @@ public sealed class RelicInventoryController : MonoBehaviour
             Image icon = slotImages[slot];
             if (icon == null) continue;
 
-            Sprite relicSprite = hasRelic && relicIndex < relicSprites.Length ? relicSprites[relicIndex] : null;
+            Sprite relicSprite = !hasRelic ? null : IsOwned(relicIndex)
+                ? (relicIndex < relicSprites.Length ? relicSprites[relicIndex] : null)
+                : GetUnknownRelicSprite();
             icon.sprite = relicSprite;
             icon.enabled = relicSprite != null;
-
-            // 아직 얻지 못한 유물은 같은 이미지에 낮은 알파를 적용해 흐리게 보이도록 합니다.
-            float alpha = IsOwned(relicIndex) ? 1f : 0.35f;
-            icon.color = new Color(1f, 1f, 1f, alpha);
+            icon.preserveAspect = true;
+            icon.color = Color.white;
         }
+    }
+
+    /// <summary>미획득 아이콘으로 사용할 픽셀 물음표를 한 번 생성해 목록과 상세창에서 공유합니다.</summary>
+    private static Sprite GetUnknownRelicSprite()
+    {
+        if (unknownRelicSprite != null) return unknownRelicSprite;
+        string[] pixels = {
+            "0000000",
+            "0011100",
+            "0110110",
+            "0000110",
+            "0001100",
+            "0011000",
+            "0000000",
+            "0011000",
+            "0000000"
+        };
+        var texture = new Texture2D(7, 9, TextureFormat.RGBA32, false)
+        {
+            name = "UnknownRelicQuestionMark",
+            filterMode = FilterMode.Point,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        for (int y = 0; y < pixels.Length; y++)
+            for (int x = 0; x < pixels[y].Length; x++)
+                texture.SetPixel(x, pixels.Length - 1 - y, pixels[y][x] == '1' ? Color.white : Color.clear);
+        texture.Apply();
+        unknownRelicSprite = Sprite.Create(texture, new Rect(0, 0, 7, 9), new Vector2(.5f, .5f), 9);
+        unknownRelicSprite.name = "UnknownRelicQuestionMark";
+        return unknownRelicSprite;
     }
 
     /// <summary>다른 게임 시스템에서 유물을 얻었을 때 현재 실행의 보유 상태를 갱신합니다.</summary>

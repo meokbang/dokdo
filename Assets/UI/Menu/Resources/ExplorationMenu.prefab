@@ -328,8 +328,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 276, y: -25.000015}
-  m_SizeDelta: {x: 170, y: 32}
+  m_AnchoredPosition: {x: 226, y: -25.000015}
+  m_SizeDelta: {x: 270, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &826736485174262889
 CanvasRenderer:
@@ -1299,6 +1299,7 @@ GameObject:
   - component: {fileID: 7689601358491275848}
   - component: {fileID: 7913103442070709998}
   - component: {fileID: 7673536545704891968}
+  - component: {fileID: 4436782323210230618}
   m_Layer: 5
   m_Name: Save3
   m_TagString: Untagged
@@ -1410,6 +1411,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &4436782323210230618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 797030261076049625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8cb9d5e7cb3c984baf36fff2b165930, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveSlotDisplay
+  slot: 3
+  slotNameTMP: {fileID: 0}
+  slotInfoTMP: {fileID: 0}
+  slotNameText: {fileID: 0}
+  slotInfoText: {fileID: 3053035507380609705}
 --- !u!1 &803339981069819700
 GameObject:
   m_ObjectHideFlags: 0
@@ -3206,8 +3224,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 276, y: -25}
-  m_SizeDelta: {x: 170, y: 32}
+  m_AnchoredPosition: {x: 226, y: -25}
+  m_SizeDelta: {x: 270, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5675629581822422631
 CanvasRenderer:
@@ -4327,6 +4345,7 @@ GameObject:
   - component: {fileID: 4067694725214377635}
   - component: {fileID: 8922977595750253409}
   - component: {fileID: 5760395503644281187}
+  - component: {fileID: 7578647301075361900}
   m_Layer: 5
   m_Name: Save1
   m_TagString: Untagged
@@ -4438,6 +4457,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7578647301075361900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2311510385884681693}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8cb9d5e7cb3c984baf36fff2b165930, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveSlotDisplay
+  slot: 1
+  slotNameTMP: {fileID: 0}
+  slotInfoTMP: {fileID: 0}
+  slotNameText: {fileID: 0}
+  slotInfoText: {fileID: 4058166819172185720}
 --- !u!1 &2513242741514862772
 GameObject:
   m_ObjectHideFlags: 0
@@ -6269,8 +6305,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 276, y: -25}
-  m_SizeDelta: {x: 170, y: 32}
+  m_AnchoredPosition: {x: 226, y: -25}
+  m_SizeDelta: {x: 270, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1108321070562964255
 CanvasRenderer:
@@ -9947,6 +9983,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuNavigationController
   menuSlideDuration: 0.25
+  menuSlideOffset: 28
 --- !u!114 &5279540910418748354
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11985,6 +12022,7 @@ GameObject:
   - component: {fileID: 8779946715641831181}
   - component: {fileID: 4044455894505117020}
   - component: {fileID: 1822298018566399607}
+  - component: {fileID: 6024460671006929803}
   m_Layer: 5
   m_Name: Save2
   m_TagString: Untagged
@@ -12096,6 +12134,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6024460671006929803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7830054755428669005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8cb9d5e7cb3c984baf36fff2b165930, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveSlotDisplay
+  slot: 2
+  slotNameTMP: {fileID: 0}
+  slotInfoTMP: {fileID: 0}
+  slotNameText: {fileID: 0}
+  slotInfoText: {fileID: 3841942898196880151}
 --- !u!1 &8019256926906382114
 GameObject:
   m_ObjectHideFlags: 0

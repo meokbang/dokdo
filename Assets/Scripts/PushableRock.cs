@@ -15,26 +15,25 @@ public class PushableRock : MonoBehaviour
     [Header("왼쪽 이동 한계")]
     public bool limitMinimumX;
     public float minimumX = 0.5f;
-    [Header("굴러가는 시각 효과")]
-    [Min(0f)] [SerializeField] float rollingStrength = 1f;
+    [Header("돌 밀기 효과음")]
+    [Tooltip("1이면 돌이 밀리는 시간에 자동으로 맞춥니다. 값을 높이면 더 빠르게 재생합니다.")]
+    [SerializeField, Min(0.1f)] float pushSoundSpeedMultiplier = 1f;
+
     public bool IsPushing { get; private set; }
     Rigidbody2D body;
+    static AudioClip pushClip;
+    AudioSource pushAudio;
+    bool pushSoundStarted;
     Vector2 direction;
     float remaining;
     Vector2 pushGoal;
     Vector2 pushStart;
     RatController waitingRat;
     readonly List<RaycastHit2D> hits = new List<RaycastHit2D>();
-    SpriteRenderer sourceRenderer;
-    SpriteRenderer rollingRenderer;
-    Vector2 lastRollPosition;
-    float rollAngle;
-    float rollRadius;
-    bool sourceWasHidden;
-
     public void ResetToPosition(Vector3 position, Quaternion rotation)
     {
         IsPushing = false;
+        StopPushSound();
         waitingRat = null;
         remaining = 0f;
         if (body == null) body = GetComponent<Rigidbody2D>();
@@ -46,63 +45,9 @@ public class PushableRock : MonoBehaviour
             body.linearVelocity = Vector2.zero;
             body.angularVelocity = 0f;
         }
-        lastRollPosition = position;
-        rollAngle = 0f;
-        if (rollingRenderer != null) rollingRenderer.transform.localRotation = Quaternion.identity;
     }
 
-    void Awake()
-    {
-        body = GetComponent<Rigidbody2D>();
-        sourceRenderer = GetComponent<SpriteRenderer>();
-        lastRollPosition = transform.position;
-        if (sourceRenderer == null || sourceRenderer.sprite == null) return;
-        // 그림만 별도로 회전시켜 본체의 BoxCollider2D와 물리 회전은 유지합니다.
-        rollRadius = Mathf.Max(0.05f, Mathf.Max(sourceRenderer.bounds.extents.x, sourceRenderer.bounds.extents.y));
-        var visual = new GameObject("RollingVisual", typeof(SpriteRenderer));
-        visual.layer = gameObject.layer;
-        visual.transform.SetParent(transform, false);
-        rollingRenderer = visual.GetComponent<SpriteRenderer>();
-        rollingRenderer.sharedMaterials = sourceRenderer.sharedMaterials;
-        rollingRenderer.sortingLayerID = sourceRenderer.sortingLayerID;
-        rollingRenderer.sortingOrder = sourceRenderer.sortingOrder;
-        rollingRenderer.maskInteraction = sourceRenderer.maskInteraction;
-        rollingRenderer.spriteSortPoint = sourceRenderer.spriteSortPoint;
-        rollingRenderer.renderingLayerMask = sourceRenderer.renderingLayerMask;
-        sourceWasHidden = sourceRenderer.forceRenderingOff;
-        sourceRenderer.forceRenderingOff = true;
-        UpdateRollingVisual();
-    }
-
-    void OnEnable() { lastRollPosition = transform.position; }
-
-    void LateUpdate() { UpdateRollingVisual(); }
-
-    void UpdateRollingVisual()
-    {
-        if (sourceRenderer == null || rollingRenderer == null) return;
-        Vector2 position = transform.position;
-        Vector2 movement = position - lastRollPosition;
-        lastRollPosition = position;
-        if (movement.sqrMagnitude > 0.00000001f)
-        {
-            // 오른쪽은 시계 방향, 위쪽은 반시계 방향으로 실제 이동 거리에 맞춰 회전합니다.
-            float sign = Mathf.Abs(movement.x) >= Mathf.Abs(movement.y) ? -Mathf.Sign(movement.x) : Mathf.Sign(movement.y);
-            rollAngle = Mathf.Repeat(rollAngle + sign * movement.magnitude / rollRadius * Mathf.Rad2Deg * rollingStrength, 360f);
-            rollingRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, rollAngle);
-        }
-        rollingRenderer.sprite = sourceRenderer.sprite;
-        rollingRenderer.color = sourceRenderer.color;
-        rollingRenderer.flipX = sourceRenderer.flipX;
-        rollingRenderer.flipY = sourceRenderer.flipY;
-        rollingRenderer.enabled = sourceRenderer.enabled && !sourceWasHidden;
-    }
-
-    void OnDestroy()
-    {
-        if (sourceRenderer != null) sourceRenderer.forceRenderingOff = sourceWasHidden;
-        if (rollingRenderer != null) Destroy(rollingRenderer.gameObject);
-    }
+    void Awake() { body = GetComponent<Rigidbody2D>(); }
 
     public bool TryPush(Vector2 facingDirection)
     {
@@ -142,6 +87,7 @@ public class PushableRock : MonoBehaviour
             float contactTolerance = Mathf.Max(Physics2D.defaultContactOffset, 0.005f);
             if (hit.distance < movementDistance - contactTolerance) return false;
         }
+        StopPushSound();
         direction = pushDirection;
         remaining = movementDistance;
         pushStart = body.position;
@@ -154,6 +100,7 @@ public class PushableRock : MonoBehaviour
     {
         // Block 벽과 경계선 잔디는 플레이어 통과 여부와 관계없이 돌을 막는다.
         if (collider.GetComponentInParent<BoundaryGrass>() != null ||
+            collider.GetComponentInParent<RockPushBlocker>() != null ||
             collider.GetComponentInParent<TrashPickup>() != null) return true;
         // 벽의 자식에 콜라이더가 있어도 부모의 Block 태그를 확인한다.
         for (Transform owner = collider.transform; owner != null; owner = owner.parent)
@@ -185,10 +132,19 @@ public class PushableRock : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!IsPushing) return;
-        if (waitingRat != null && waitingRat.IsAlive && waitingRat.IsBusy) return;
+        if (!IsPushing)
+        {
+            StopPushSound();
+            return;
+        }
+        if (waitingRat != null && waitingRat.IsAlive && waitingRat.IsBusy)
+        {
+            PausePushSound();
+            return;
+        }
         waitingRat = null;
-        float step = Mathf.Min(remaining, Mathf.Max(0.01f, pushSpeed) * Time.fixedDeltaTime);
+        float distancePerStep = Mathf.Max(0.01f, pushSpeed) * Time.fixedDeltaTime;
+        float step = Mathf.Min(remaining, distancePerStep);
         var filter = new ContactFilter2D();
         // Block 벽은 레이어 설정 및 Trigger 여부와 관계없이 밀기를 막는다.
         filter.SetLayerMask(~0);
@@ -205,7 +161,12 @@ public class PushableRock : MonoBehaviour
             if (rat == null || !rat.IsAlive || !fleeing.Add(rat)) continue;
             if (Vector2.Dot(hit.normal, direction) >= -0.001f) continue;
             rat.FleeFromPush(direction);
-            if (rat.IsBusy) { waitingRat = rat; return; }
+            if (rat.IsBusy)
+            {
+                waitingRat = rat;
+                PausePushSound();
+                return;
+            }
         }
         if (fleeing.Count > 0)
         {
@@ -232,6 +193,10 @@ public class PushableRock : MonoBehaviour
         // 누적 위치 대신 시작점과 이동 거리로 계산해 수직 축의 좌표를 고정한다.
         float travelled = Vector2.Distance(pushStart, pushGoal) - remaining + allowed;
         body.MovePosition(reachedGoal ? pushGoal : pushStart + direction * travelled);
+        if (allowed > 0f)
+            PlayPushSound(allowed < step ? allowed : remaining, distancePerStep);
+        else
+            StopPushSound();
         remaining -= allowed;
         if (allowed < step || remaining <= 0.0001f)
         {
@@ -240,5 +205,70 @@ public class PushableRock : MonoBehaviour
         }
     }
 
-    void OnDisable() { IsPushing = false; remaining = 0f; }
+    void PlayPushSound(float distance, float distancePerStep)
+    {
+        if (pushSoundStarted)
+        {
+            if (!pushAudio.isPlaying) pushAudio.UnPause();
+            return;
+        }
+
+        if (pushAudio == null)
+        {
+            if (pushClip == null) pushClip = LoadPushClip();
+            if (pushClip == null) return;
+
+            pushAudio = gameObject.AddComponent<AudioSource>();
+            pushAudio.playOnAwake = false;
+
+            pushAudio.spatialBlend = 0f;
+            pushAudio.volume = 1f;
+            pushAudio.clip = pushClip;
+        }
+
+        // The sound spans the same fixed updates as the movement.
+        int stepCount = Mathf.Max(1, Mathf.CeilToInt((distance - 0.0001f) / distancePerStep));
+        float duration = stepCount * Time.fixedUnscaledDeltaTime;
+        float speedMultiplier = Mathf.Max(0.1f, pushSoundSpeedMultiplier);
+        pushAudio.pitch = pushClip.length / duration * speedMultiplier;
+        pushAudio.loop = speedMultiplier > 1f;
+        pushSoundStarted = true;
+        pushAudio.Play();
+    }
+
+    void PausePushSound()
+    {
+        if (pushSoundStarted && pushAudio.isPlaying) pushAudio.Pause();
+    }
+
+    void StopPushSound()
+    {
+        if (!pushSoundStarted) return;
+        pushAudio.Stop();
+        pushSoundStarted = false;
+    }
+
+    static AudioClip LoadPushClip()
+    {
+        AudioClip original = Resources.Load<AudioClip>("돌 미는 소리");
+        if (original == null || !original.LoadAudioData()) return original;
+
+        var samples = new float[original.samples * original.channels];
+        if (!original.GetData(samples, 0)) return original;
+
+        // AudioSource.volume caps at 1. The remaining gain goes into the cached clip.
+        const float gain = 0.45f * 2.5f;
+        for (int i = 0; i < samples.Length; i++) samples[i] *= gain;
+
+        AudioClip amplified = AudioClip.Create(original.name, original.samples, original.channels, original.frequency, false);
+        amplified.SetData(samples, 0);
+        return amplified;
+    }
+
+    void OnDisable()
+    {
+        StopPushSound();
+        IsPushing = false;
+        remaining = 0f;
+    }
 }

@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 928f2586fb207c94f985c75c3dc2b069, type: 3}
+  m_Name: ChiefHouseDialogueDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueDatabase
+  entries:
+  - objectName: "\uCD0C\uC7A5\uC9D1_\uD0DC\uADF9\uAE30"
+    dialogueId: chief_house_flag_intro
+    branchOnly: 0
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 1
+    nextDialogueIdOnFinish: chief_house_flag_thought
+    speakerName: 
+    lines:
+    - "\uB9CE\uC740 \uD0DC\uADF9\uAE30\uAC00 \uAF42\uD600\uC788\uB2E4"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5\uC9D1_\uD0DC\uADF9\uAE30"
+    dialogueId: chief_house_flag_thought
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: chief_house_flag_reward
+    speakerName: "\uD50C\uB808\uC774\uC5B4"
+    lines:
+    - "\uC6B0\uB9AC\uB098\uB77C \uAD6D\uAE30\uC796\uC544?"
+    - "\uC774\uAC8C \uC65C \uC5EC\uAE30\uC5D0 \uC788\uC9C0?"
+    - "\uB0B4 \uAD6D\uC801\uC744 \uC54C\uB824\uC904 \uB54C \uC720\uC6A9\uD560 \uAC83
+      \uAC19\uC544"
+    - "(\uD558\uB098 \uAC00\uC838\uAC00\uB3C4 \uBAA8\uB974\uACA0\uC9C0?)"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uCD0C\uC7A5\uC9D1_\uD0DC\uADF9\uAE30"
+    dialogueId: chief_house_flag_reward
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 1
+    nextDialogueIdOnFinish: 
+    speakerName: 
+    lines:
+    - "\uD0DC\uADF9\uAE30\uB97C \uD68D\uB4DD\uD588\uB2E4!"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: 9
+    hideInteractionTargetOnFinish: 1
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 

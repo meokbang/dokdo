@@ -15,7 +15,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
     [Header("청소 후 마을로 돌아가기")]
     [SerializeField] Vector2 missingChiefPosition = new Vector2(-1, 3);
     [SerializeField, Min(.1f)] float missingChiefDistance = 1.75f;
-    [SerializeField, TextArea] string missingChiefLine = "어? 촌장님이 안 계시잖아? 어디 가셨지?";
+    [SerializeField, TextArea] string missingChiefLine = "위에서 시끄러운 소리가 난다. 마을에 무슨 일이 생긴 것 같으니 올라가보자.";
     [SerializeField] float villageArrivalY = 24f;
     [SerializeField, TextArea] string villageArrivalLine = "마을에 올라와 보니 나쁜 어부들이 난리를 치고 있다.";
     [Header("토론 승리 후")]
@@ -29,8 +29,10 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         "나중엔 진짜 우리 땅이라는 증거를 가져올 테니 두고 보자."
     };
     [SerializeField, TextArea(2, 4)] string[] victoryDialogue = {
-        "강치라면 동도에서 서도로 건너가는 방법을 알 텐데… 요새 강치가 사람을 좀 무서워하는구나.",
-        "그럼에도 한번 가보겠니? 강치는 해변가에 있을 거야."
+        "도와줘서 고맙구나. 적절한 증거를 잘 찾아와주었어. ",
+        "너는 섬을 빠져나가고 싶다고 했지? 하지만 말했들이 우리 배들이 전부 서쪽 섬인 서도에 있단다.",
+        "저녁에야 돌아올텐데… 아! 강치라면 여기 동도에서 서도로 건너가는 방법을 알거야. 다만 요새 강치가 사람을 좀 무서워하는구나.",
+        "그래도 이맘 때면 해변에서 먹이활동을 하고 있을 테니 해변으로 찾아가보렴."
     };
     // 기존 저장과 호환: 0 토론 전, 1 어부 대사 대기, 2 모두 귀가, 3 어부 퇴장 후 촌장 대사 대기.
     public static int VictoryStage { get; private set; }
@@ -55,6 +57,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
     {
         HasEnteredDiscussion = entered;
         VictoryStage = 0;
+        QuestRegistry.ResetQuest(SeaLionEncounter.QuestId);
         remainingSpectatorMask = 0;
         crowdSelected = false;
         returnPosition = default;
@@ -66,12 +69,16 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         data.discussionVictoryStage = VictoryStage;
         data.discussionCrowdMask = remainingSpectatorMask;
         data.discussionCrowdSelected = crowdSelected;
+        data.seaLionEncounterCompleted = QuestRegistry.GetState(SeaLionEncounter.QuestId) == QuestState.Completed;
     }
     public static void RestoreVictory(SaveData data)
     {
         VictoryStage = Mathf.Clamp(data.discussionVictoryStage, 0, 3);
         remainingSpectatorMask = data.discussionCrowdMask;
         crowdSelected = data.discussionCrowdSelected;
+        if (VictoryStage != 2) return;
+        QuestRegistry.StartQuest(SeaLionEncounter.QuestId);
+        if (data.seaLionEncounterCompleted) QuestRegistry.CompleteQuest(SeaLionEncounter.QuestId);
     }
     public static void CompleteVictory()
     {
@@ -105,7 +112,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
             if (candidate.gameObject.scene == gameObject.scene) { player = candidate; break; }
     }
     bool CleanupReady => ChiefDialogue.Progress == ChiefDialogue.Stage.GlovesGiven &&
-        QuestRegistry.GetState(ChiefDialogue.QuestId) == QuestState.Active &&
+        QuestGuideState.CleanupNoticeCompleted &&
         QuestRegistry.GetRemainingCleanupCount(ChiefDialogue.QuestId) == 0;
     public bool StoryReady => CleanupReady || ChiefDialogue.Progress == ChiefDialogue.Stage.CleanupCompleted ||
         QuestRegistry.GetState(StorageBookState.QuestId) != QuestState.NotStarted;
@@ -231,21 +238,15 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
             return false;
         }
         returnPosition = player.transform.position;
-        player.SetInputBlocked(true);
-        try
+        loading = true;
+        if (!MapTransitionManager.Instance.TransitionToScene(player, discussionScene, () =>
+            { loading = false; HasEnteredDiscussion = false; }))
         {
-            var operation = SceneManager.LoadSceneAsync(discussionScene);
-            if (operation == null) throw new System.InvalidOperationException("토론 씬 로딩 요청 실패");
-            loading = true;
-            HasEnteredDiscussion = true;
-            return true;
-        }
-        catch (System.Exception error)
-        {
-            player.SetInputBlocked(false);
-            Debug.LogException(error, this);
+            loading = false;
             return false;
         }
+        HasEnteredDiscussion = true;
+        return true;
     }
     public bool TryTalkAfterVictory(GameObject target, Move speakerPlayer)
     {
@@ -302,6 +303,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
             if (!adviceDone) yield break;
             yield return Fade(black, 0, 1);
             VictoryStage = 2;
+            QuestRegistry.StartQuest(SeaLionEncounter.QuestId);
             RefreshParticipants();
             yield return null;
             yield return Fade(black, 1, 0);

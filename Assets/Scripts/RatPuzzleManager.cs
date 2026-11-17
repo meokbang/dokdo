@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,6 +13,11 @@ public class RatPuzzleManager : MonoBehaviour
     [Header("쥐 도망 한 칸 크기")]
     [Min(0.01f)] public float cellSize = 1f;
     [Min(0f)] public float detectionCooldown = 0.5f;
+    [Header("잡혔을 때 암전")]
+    [SerializeField, Min(0f)] float catchFadeDuration = 0.4f;
+    bool returningAfterCatch;
+    GameObject catchFadeCanvas;
+    UnityEngine.UI.Image catchBlack;
 
     class RockState { public PushableRock rock; public Vector3 position; public Quaternion rotation; }
     class RatState { public RatController rat; public Vector3 position; public RatController.Facing facing; public bool active; }
@@ -22,14 +28,13 @@ public class RatPuzzleManager : MonoBehaviour
     float nextDetectionTime;
     bool initialized;
     /// <summary>한 쥐가 포획 연출 중이면 다른 쥐의 중복 발견을 막습니다.</summary>
-    public bool IsCatchingPlayer => rats.Exists(state => state.rat != null && state.rat.IsCatchingPlayer);
+    public bool IsCatchingPlayer => returningAfterCatch || rats.Exists(state => state.rat != null && state.rat.IsCatchingPlayer);
     bool hasPaperCheckpoint;
     Vector2 paperCheckpoint;
 
-    public Vector2 CurrentRespawnPosition => hasPaperCheckpoint &&
-        QuestRegistry.GetState(ChiefDialogue.QuestId) != QuestState.Completed
-            ? paperCheckpoint
-            : playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
+    Vector2 EntrancePosition => playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
+
+    public Vector2 CurrentRespawnPosition => hasPaperCheckpoint ? paperCheckpoint : EntrancePosition;
 
     public void SetPaperCheckpoint(Vector2 position)
     {
@@ -174,6 +179,91 @@ public class RatPuzzleManager : MonoBehaviour
             if (state.rat != null && state.rat.IsAlive && state.rat.gameObject.activeInHierarchy &&
                 state.rat.CanSeePlayer(player))
             { state.rat.CatchPlayer(player); break; }
+    }
+
+    /// <summary>쥐의 돌진 또는 직접 상호작용이 끝나면 암전 중에 복귀시킵니다.</summary>
+    public void ReturnPlayerAfterCatch() => BeginReturn(resetPuzzle: true);
+
+    public void ReturnPlayerAfterCleanup() => BeginReturn(resetPuzzle: false);
+
+    void BeginReturn(bool resetPuzzle)
+    {
+        if (returningAfterCatch || player == null) return;
+        returningAfterCatch = true;
+        StartCoroutine(ReturnWithFade(resetPuzzle));
+    }
+
+    IEnumerator ReturnWithFade(bool resetPuzzle)
+    {
+        player.SetRatInteractionBlocked(true);
+        PlayTimeManager.Instance?.SetPaused("RatCatch", true);
+        catchFadeCanvas = new GameObject("RatCatchFade", typeof(RectTransform), typeof(Canvas),
+            typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster));
+        catchFadeCanvas.transform.SetParent(transform, false);
+        var canvas = catchFadeCanvas.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 32760;
+        var black = new GameObject("Black", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        black.transform.SetParent(catchFadeCanvas.transform, false);
+        catchBlack = black.GetComponent<UnityEngine.UI.Image>();
+        catchBlack.rectTransform.anchorMin = Vector2.zero;
+        catchBlack.rectTransform.anchorMax = Vector2.one;
+        catchBlack.rectTransform.offsetMin = catchBlack.rectTransform.offsetMax = Vector2.zero;
+        catchBlack.color = Color.clear;
+        catchBlack.raycastTarget = true;
+        try
+        {
+            yield return FadeAfterCatch(0f, 1f);
+            // 청소를 마쳤을 때는 종이 체크포인트 대신 퍼즐 입구로 돌아갑니다.
+            if (resetPuzzle)
+                ResetPuzzle();
+            else
+            {
+                player.GetComponent<PlayerInteraction>()?.ResetPushInteraction();
+                player.ResetAfterTeleport(EntrancePosition);
+                Physics2D.SyncTransforms();
+            }
+            foreach (var camera in FindObjectsByType<CameraFollow>(FindObjectsSortMode.None))
+                if (camera.gameObject.scene == gameObject.scene) camera.SetTarget(player.transform);
+            // ResetAfterTeleport가 쥐 입력 잠금을 해제하므로 밝아지는 동안 다시 잠급니다.
+            player.SetRatInteractionBlocked(true);
+            yield return null;
+            yield return FadeAfterCatch(1f, 0f);
+        }
+        finally { ClearCatchFade(); }
+    }
+
+    IEnumerator FadeAfterCatch(float from, float to)
+    {
+        // 건물 입장과 같은 0.4초 SmoothStep 암전을 사용합니다.
+        for (float elapsed = 0f; elapsed < catchFadeDuration; elapsed += Time.unscaledDeltaTime)
+        {
+            if (catchBlack == null) yield break;
+            float progress = Mathf.SmoothStep(0f, 1f, elapsed / catchFadeDuration);
+            catchBlack.color = new Color(0f, 0f, 0f, Mathf.Lerp(from, to, progress));
+            yield return null;
+        }
+        if (catchBlack != null) catchBlack.color = new Color(0f, 0f, 0f, to);
+    }
+
+    void ClearCatchFade()
+    {
+        if (returningAfterCatch)
+        {
+            if (player != null) player.SetRatInteractionBlocked(false);
+            nextDetectionTime = Time.unscaledTime + detectionCooldown;
+        }
+        returningAfterCatch = false;
+        PlayTimeManager.Instance?.SetPaused("RatCatch", false);
+        if (catchFadeCanvas != null) Destroy(catchFadeCanvas);
+        catchFadeCanvas = null;
+        catchBlack = null;
+    }
+
+    void OnDisable()
+    {
+        StopAllCoroutines();
+        ClearCatchFade();
     }
 
     public void ResetPuzzle(bool resetPlayer = true)
