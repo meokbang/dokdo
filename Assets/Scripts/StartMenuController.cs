@@ -109,10 +109,10 @@ public class StartMenuController : MonoBehaviour
         if (titleSettings == null)
         {
             var prefab = Resources.Load<GameObject>("ExplorationMenu");
-            var settingsPanel = prefab != null ? prefab.transform.Find("SettingsMenu") : null;
-            if (settingsPanel == null)
+            var settingsPanel = Resources.Load<GameObject>("MainGameSettings");
+            if (prefab == null || settingsPanel == null)
             {
-                Debug.LogError("공통 설정 창을 찾을 수 없습니다.", this);
+                Debug.LogError("메인게임 설정 창을 찾을 수 없습니다.", this);
                 return;
             }
 
@@ -128,7 +128,7 @@ public class StartMenuController : MonoBehaviour
             root.AddComponent<GraphicRaycaster>();
             var dimmer = prefab.transform.Find("imagethatappearswhenthemenuisopen");
             if (dimmer != null) Instantiate(dimmer, root.transform).name = dimmer.name;
-            Instantiate(settingsPanel, root.transform).name = settingsPanel.name;
+            Instantiate(settingsPanel, root.transform).name = "SettingsMenu";
             titleSettings = root.AddComponent<MenuNavigationController>();
         }
         EventSystem.current?.SetSelectedGameObject(null);

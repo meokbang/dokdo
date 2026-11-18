@@ -87,6 +87,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private int settingsRightIndex;
     private int selectedKeyBindingIndex;
     private bool waitingForKeyBinding;
+    private int keyBindingFinishedFrame = -1;
     private int keyBindingStartedFrame;
     // 대화 속도는 1~5의 정수이며, 새 게임에서 기본값 3으로 시작합니다.
     private static int dialogueSpeedValue = 3;
@@ -113,6 +114,15 @@ public sealed class MenuNavigationController : MonoBehaviour
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         // 씬에 이미 배치된 오브젝트를 이름으로 한 번만 찾습니다.
         dimmer = Find("imagethatappearswhenthemenuisopen");
+        if (dimmer?.transform is RectTransform background)
+        {
+            // Canvas 크기가 바뀌어도 반투명 배경이 화면 끝까지 닿도록 합니다.
+            background.anchorMin = Vector2.zero;
+            background.anchorMax = Vector2.one;
+            background.offsetMin = background.offsetMax = Vector2.zero;
+            background.localScale = Vector3.one;
+            background.localRotation = Quaternion.identity;
+        }
         menu = Find("Menu");
         saveLoadWindow = Find("SaveLoadWindow");
         relicWindow = Find("RelicInventoryWindow");
@@ -326,6 +336,7 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void GoBack()
     {
+        if (waitingForKeyBinding || Time.frameCount == keyBindingFinishedFrame) return;
         if (closeTitleSettings != null)
         {
             CloseAllImmediate();
@@ -743,6 +754,11 @@ public sealed class MenuNavigationController : MonoBehaviour
         AddSettingsItem(2, "GeneralSettingsName1", "Key1", "Key2", "Key3");
         AddSettingsItem(2, "GeneralSettingsName1 (1)", "Key1 (1)", "Key2 (1)", "FastKey3");
         AddSettingsItem(2, "MenuSettingsName", "MenuKey1", "MenuKey2", "MenuKey3");
+        // 프리팹에 남은 이전 행이 실제 키 설정 행 위에 겹치지 않도록 숨깁니다.
+        SetActive(Find("SettingsMenu/ControlSettingsWindow/GeneralSettingsName1 (2)"), false);
+        SetActive(Find("SettingsMenu/ControlSettingsWindow/Key1 (2)"), false);
+        SetActive(Find("SettingsMenu/ControlSettingsWindow/Key2 (2)"), false);
+        SetActive(Find("SettingsMenu/ControlSettingsWindow/Key3 (2)"), false);
         ConfigureResolutionOptions();
         AddSettingsItem(GraphicsCategoryIndex, "GeneralSettingsName1", "Key1", "Key2", "Key3");
 
@@ -756,12 +772,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         var panel = Find("SettingsMenu/GraphicSettingsWindow")?.transform;
         if (panel == null) return;
         var label = panel.Find("GeneralSettingsName1")?.GetComponent<Text>();
-        if (label != null)
-        {
-            label.text = "해상도";
-            label.rectTransform.sizeDelta = new Vector2(126f, label.rectTransform.sizeDelta.y);
-            label.rectTransform.anchoredPosition = new Vector2(-218f, label.rectTransform.anchoredPosition.y);
-        }
+        if (label != null) label.text = "해상도";
         var first = panel.Find("Key1")?.GetComponent<UButton>();
         var second = panel.Find("Key2")?.GetComponent<UButton>();
         if (first == null || second == null || panel.Find("Key3") != null) return;
@@ -769,29 +780,58 @@ public sealed class MenuNavigationController : MonoBehaviour
         var third = Instantiate(first, panel);
         third.name = "Key3";
         var buttons = new[] { first, second, third };
-        // 그래픽 패널 너비 안에서 설명과 세 해상도 버튼이 겹치지 않도록 배치합니다.
-        const float left = -145f;
-        const float width = 134f;
-        const float height = 42f;
-        const float gap = 10f;
         for (int i = 0; i < buttons.Length; i++)
         {
             var button = buttons[i];
             var resolution = WindowResolutions[i];
-            var rect = (RectTransform)button.transform;
-            rect.sizeDelta = new Vector2(width, height);
-            rect.anchoredPosition = new Vector2(left + width * 0.5f + i * (width + gap), rect.anchoredPosition.y);
             var caption = button.GetComponentInChildren<Text>(true);
-            if (caption != null)
-            {
-                caption.text = $"{resolution.x}×{resolution.y}";
-                caption.resizeTextForBestFit = true;
-                caption.resizeTextMinSize = 12;
-                caption.resizeTextMaxSize = 20;
-            }
+            if (caption != null) caption.text = $"{resolution.x}×{resolution.y}";
             // 화면비에 맞춰 카메라를 자르는 대신 실제 출력 해상도를 바꿉니다.
             button.onClick.AddListener(() => Screen.SetResolution(resolution.x, resolution.y, Screen.fullScreenMode));
         }
+    }
+
+    // 해상도와 키 설정의 세 버튼을 같은 열에 놓고 행 사이 여백을 유지합니다.
+    private static void LayoutThreeButtonRow(RectTransform panel, RectTransform label, List<UButton> buttons, int captionSize)
+    {
+        const float padding = 6f;
+        const float gap = 8f;
+        const float labelWidth = 104f;
+        const float buttonHeight = 56f;
+        float width = (panel.rect.width - padding * 2 - labelWidth - gap * 3) / buttons.Count;
+        float left = -panel.rect.width * 0.5f + padding;
+        float y = label.anchoredPosition.y;
+        label.anchorMin = label.anchorMax = label.pivot = new Vector2(0.5f, 0.5f);
+        label.sizeDelta = new Vector2(labelWidth, label.sizeDelta.y);
+        label.anchoredPosition = new Vector2(left + labelWidth * 0.5f, y);
+        FitSettingsText(label.GetComponent<Text>(), 18);
+
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            var rect = (RectTransform)buttons[i].transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(width, buttonHeight);
+            rect.anchoredPosition = new Vector2(left + labelWidth + gap + width * 0.5f + i * (width + gap), y);
+            var caption = buttons[i].GetComponentInChildren<Text>(true);
+            if (caption == null) continue;
+            var captionRect = caption.rectTransform;
+            captionRect.anchorMin = Vector2.zero;
+            captionRect.anchorMax = Vector2.one;
+            captionRect.offsetMin = new Vector2(8f, 6f);
+            captionRect.offsetMax = new Vector2(-8f, -6f);
+            FitSettingsText(caption, captionSize);
+        }
+    }
+
+    private static void FitSettingsText(Text label, int maxSize)
+    {
+        if (label == null) return;
+        label.fontSize = maxSize;
+        label.resizeTextForBestFit = true;
+        label.resizeTextMinSize = 10;
+        label.resizeTextMaxSize = maxSize;
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.verticalOverflow = VerticalWrapMode.Truncate;
     }
 
     /// <summary>대화 속도 슬라이더를 1~5 정수 범위로 초기화하고 마우스 드래그 값을 받습니다.</summary>
@@ -912,14 +952,15 @@ public sealed class MenuNavigationController : MonoBehaviour
         foreach (string name in names)
         {
             UButton button = Find("SettingsMenu/ControlSettingsWindow/" + name)?.GetComponent<UButton>();
-            if (button != null) keyBindingButtons.Add(button);
+            // 버튼이 누락돼도 나머지 슬롯의 동작과 번호가 밀리지 않아야 합니다.
+            keyBindingButtons.Add(button);
         }
 
         for (int i = 0; i < keyBindingButtons.Count; i++)
         {
             int bindingIndex = i;
-            keyBindingButtons[i].onClick.RemoveListener(() => BeginKeyBinding(bindingIndex));
-            keyBindingButtons[i].onClick.AddListener(() => BeginKeyBinding(bindingIndex));
+            var button = keyBindingButtons[i];
+            if (button != null) button.onClick.AddListener(() => BeginKeyBinding(bindingIndex));
         }
         RefreshKeyBindingLabels();
     }
@@ -927,8 +968,9 @@ public sealed class MenuNavigationController : MonoBehaviour
     /// <summary>선택한 슬롯의 다음 키보드 입력을 기다립니다. 마우스 클릭은 슬롯을 비웁니다.</summary>
     private void BeginKeyBinding(int bindingIndex)
     {
-        if (bindingIndex < 0 || bindingIndex >= keyBindingButtons.Count) return;
-        selectedKeyBindingIndex = bindingIndex;
+        if (waitingForKeyBinding || Time.frameCount == keyBindingFinishedFrame ||
+            bindingIndex < 0 || bindingIndex >= keyBindingButtons.Count || keyBindingButtons[bindingIndex] == null) return;
+        SelectKeyBinding(bindingIndex);
         waitingForKeyBinding = true;
         keyBindingStartedFrame = Time.frameCount;
         SetKeyBindingLabel(bindingIndex, "입력 대기...");
@@ -941,7 +983,8 @@ public sealed class MenuNavigationController : MonoBehaviour
 
         GameplayInput.ConfigurableAction action = (GameplayInput.ConfigurableAction)(selectedKeyBindingIndex / 3);
         int slot = selectedKeyBindingIndex % 3;
-        if (GameplayInput.AnyMouseButtonPressedThisFrame)
+        // 버튼 클릭도 마우스를 뗄 때 발생하므로 같은 클릭으로 다른 슬롯이 열리지 않게 합니다.
+        if (Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame)
         {
             GameplayInput.SetBinding(action, slot, null);
             FinishKeyBindingCapture();
@@ -960,6 +1003,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void FinishKeyBindingCapture()
     {
         waitingForKeyBinding = false;
+        keyBindingFinishedFrame = Time.frameCount;
         RefreshKeyBindingLabels();
         SelectKeyBinding(selectedKeyBindingIndex);
     }
@@ -977,7 +1021,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void SetKeyBindingLabel(int bindingIndex, string label)
     {
         if (bindingIndex < 0 || bindingIndex >= keyBindingButtons.Count) return;
-        Text text = keyBindingButtons[bindingIndex].GetComponentInChildren<Text>(true);
+        Text text = keyBindingButtons[bindingIndex]?.GetComponentInChildren<Text>(true);
         if (text != null) text.text = label;
     }
 
@@ -1016,7 +1060,7 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void SelectKeyBinding(int bindingIndex)
     {
-        if (bindingIndex < 0 || bindingIndex >= keyBindingButtons.Count) return;
+        if (bindingIndex < 0 || bindingIndex >= keyBindingButtons.Count || keyBindingButtons[bindingIndex] == null) return;
         selectedKeyBindingIndex = bindingIndex;
         settingsStage = SettingsStage.Right;
         settingsMiddleIndex = bindingIndex / 3;
@@ -1057,10 +1101,14 @@ public sealed class MenuNavigationController : MonoBehaviour
             UButton rightButton = panel.transform.Find(buttonName)?.GetComponent<UButton>();
             if (rightButton != null) rightButtons.Add(rightButton);
         }
+        if (rightButtons.Count == 3)
+            LayoutThreeButtonRow((RectTransform)panel.transform, middleText, rightButtons,
+                categoryIndex == GraphicsCategoryIndex ? 13 : 16);
         for (int i = 0; i < rightButtons.Count; i++)
         {
             int controlIndex = i;
-            rightButtons[i].onClick.AddListener(() => SelectSettingsControl(categoryIndex, itemIndex, controlIndex));
+            if (categoryIndex != 2)
+                rightButtons[i].onClick.AddListener(() => SelectSettingsControl(categoryIndex, itemIndex, controlIndex));
         }
 
         settingsMiddleTexts[categoryIndex].Add(middleText);
@@ -1204,6 +1252,7 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void SelectSettingsCategory(int categoryIndex)
     {
+        if (waitingForKeyBinding || Time.frameCount == keyBindingFinishedFrame) return;
         if (settingsLeftButtons.Count == 0) return;
         settingsLeftIndex = Mathf.Clamp(categoryIndex, 0, settingsLeftButtons.Count - 1);
         settingsMiddleIndex = 0;
@@ -1369,6 +1418,16 @@ public sealed class MenuNavigationController : MonoBehaviour
     {
         UButton button = Find("SaveLoadWindow/" + name)?.GetComponent<UButton>();
         if (button == null) return;
+        var rect = (RectTransform)button.transform;
+        var originalSize = rect.sizeDelta;
+        var size = Vector2.Max(originalSize, new Vector2(120f, 44f));
+        // 가장자리에서 버튼이 바깥으로 커지지 않도록 안쪽으로 확장합니다.
+        var position = rect.anchoredPosition;
+        position.x -= Mathf.Sign(position.x) * (size.x - originalSize.x) * 0.5f;
+        position.y += (size.y - originalSize.y) * 0.5f;
+        rect.sizeDelta = size;
+        rect.anchoredPosition = position;
+        FitSettingsText(button.GetComponentInChildren<Text>(true), 15);
         // 저장/불러오기 창의 뒤로가기는 항상 메인 메뉴로 이동합니다.
         button.onClick.AddListener(OpenMenu);
         saveLoadButtons.Add(button);

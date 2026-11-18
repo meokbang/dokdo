@@ -23358,7 +23358,7 @@ MonoBehaviour:
   playerSpeakerName: "\uD50C\uB808\uC774\uC5B4"
   allowZ: 1
   allowClick: 1
-  charactersPerSecond: 25
+  charactersPerSecond: 20
   fastForwardMultiplier: 10
 --- !u!114 &681710052
 MonoBehaviour:
@@ -51644,7 +51644,6 @@ MonoBehaviour:
   destinationScene: Assets/Scenes/StorageScene.unity
   destinationSpawnId: Entrance
   returnPoint: {fileID: 1608958082}
-  interactionKey: 101
   exitOnContact: 0
   fallbackReturnScene: 
   fallbackReturnPosition: {x: 0, y: 0, z: 0}
@@ -68241,7 +68240,6 @@ MonoBehaviour:
   destinationScene: Assets/Scenes/ChiefHouseScene.unity
   destinationSpawnId: Entrance
   returnPoint: {fileID: 288305636}
-  interactionKey: 101
   exitOnContact: 0
   fallbackReturnScene: 
   fallbackReturnPosition: {x: 0, y: 0, z: 0}
@@ -76662,6 +76660,10 @@ PrefabInstance:
     - target: {fileID: 8342937912509087804, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 65
+      objectReference: {fileID: 0}
+    - target: {fileID: 8354087049007781336, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8409714878274417285, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_TargetGraphic

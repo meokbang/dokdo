@@ -122,8 +122,6 @@ public static class GameplayInput
         return false;
     }
 
-    // 키 변경 대기 중 마우스 클릭은 새 키가 아니라 해당 슬롯을 비우라는 입력으로 사용합니다.
-    public static bool AnyMouseButtonPressedThisFrame => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
     public static bool GrantAllToolsPressed
     {
         get

@@ -67,10 +67,13 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
     public static void CaptureVictory(SaveData data)
     {
         data.discussionVictoryStage = VictoryStage;
+        data.chapter = ChapterForVictoryStage(VictoryStage);
         data.discussionCrowdMask = remainingSpectatorMask;
         data.discussionCrowdSelected = crowdSelected;
         data.seaLionEncounterCompleted = QuestRegistry.GetState(SeaLionEncounter.QuestId) == QuestState.Completed;
     }
+
+    internal static int ChapterForVictoryStage(int stage) => stage == 2 ? 2 : 1;
     public static void RestoreVictory(SaveData data)
     {
         VictoryStage = Mathf.Clamp(data.discussionVictoryStage, 0, 3);

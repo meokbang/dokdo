@@ -24,6 +24,9 @@ public class SaveData
     public bool cleanupNoticeCompleted;
     public bool villageDiscussionEntered;
     public int discussionVictoryStage;
+    public int chapter;
+    // 챕터가 저장되기 전의 파일은 강치 안내 완료 여부로 표시합니다.
+    public int SavedChapter => chapter > 0 ? chapter : VillageDiscussionEncounter.ChapterForVictoryStage(discussionVictoryStage);
     public int discussionCrowdMask;
     public bool discussionCrowdSelected;
     public bool seaLionEncounterCompleted;
