@@ -238,6 +238,11 @@ public class NotebookController : MonoBehaviour
         circleSprite = Sprite.Create(circleTexture, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 128);
         var image = circle.gameObject.AddComponent<UnityEngine.UI.Image>();
         image.sprite = circleSprite; image.raycastTarget = false;
+        var islandIcon = Rect("DokdoIcon", circle, new Vector2(100, 100), Vector2.zero)
+            .gameObject.AddComponent<UnityEngine.UI.Image>();
+        islandIcon.sprite = Resources.Load<Sprite>("Notebook/Dokdo");
+        islandIcon.preserveAspect = true;
+        islandIcon.raycastTarget = false;
         counter = Label("KnownCount", paper, new Vector2(130, 46), new Vector2(0, 88), 27);
         counter.alignment = TextAlignmentOptions.Center;
         details = Rect("NoteDetails", paper, Vector2.zero, Vector2.zero);
