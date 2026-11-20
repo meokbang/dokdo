@@ -1420,10 +1420,11 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (button == null) return;
         var rect = (RectTransform)button.transform;
         var originalSize = rect.sizeDelta;
-        var size = Vector2.Max(originalSize, new Vector2(120f, 44f));
+        var size = new Vector2(168f, 61.6f);
         // 가장자리에서 버튼이 바깥으로 커지지 않도록 안쪽으로 확장합니다.
         var position = rect.anchoredPosition;
         position.x -= Mathf.Sign(position.x) * (size.x - originalSize.x) * 0.5f;
+        position.x += 20f;
         position.y += (size.y - originalSize.y) * 0.5f;
         rect.sizeDelta = size;
         rect.anchoredPosition = position;
