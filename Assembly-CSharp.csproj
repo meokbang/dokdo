@@ -68,11 +68,14 @@
     <Compile Include="Assets\Scripts\ChiefDialogue.cs" />
     <Compile Include="Assets\Scripts\PlayerSpriteAnimation.cs" />
     <Compile Include="Assets\Scripts\TrashPickup.cs" />
+    <Compile Include="Assets\Scripts\ClimbingEntrance.cs" />
     <Compile Include="Assets\Scripts\StartMenuController.cs" />
     <Compile Include="Assets\Scripts\RatSoulEffect.cs" />
     <Compile Include="Assets\Scripts\RelicInventoryController.cs" />
     <Compile Include="Assets\Scripts\SaveFileManager.cs" />
+    <Compile Include="Assets\Scripts\ClimbingTile.cs" />
     <Compile Include="Assets\Scripts\VillageDiscussionEncounter.cs" />
+    <Compile Include="Assets\Scripts\IslandAmbience.cs" />
     <Compile Include="Assets\Scripts\enums.cs" />
     <Compile Include="Assets\Scripts\DialogueDatabase.cs" />
     <Compile Include="Assets\Scripts\DataManager.cs" />
@@ -99,11 +102,13 @@
     <Compile Include="Assets\Scripts\ItemCode.cs" />
     <Compile Include="Assets\Scripts\DialogueHistoryView.cs" />
     <Compile Include="Assets\Scripts\PaperNote.cs" />
+    <Compile Include="Assets\Scripts\RockClimbingBoard.cs" />
     <Compile Include="Assets\Scripts\SlopePassage.cs" />
     <Compile Include="Assets\Scripts\SchoolSleepSequence.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionPointer.cs" />
     <Compile Include="Assets\Scripts\SceneTransition.cs" />
     <Compile Include="Assets\Scripts\PlayerTools.cs" />
+    <Compile Include="Assets\Scripts\SeaLionEncounter.cs" />
     <Compile Include="Assets\Scripts\bottomUIappear.cs" />
     <Compile Include="Assets\Scripts\TrashCollection.cs" />
     <Compile Include="Assets\Scripts\PlayerIdentity.cs" />
@@ -113,6 +118,7 @@
     <Compile Include="Assets\Scripts\GloveRequiredNotice.cs" />
     <Compile Include="Assets\Scripts\GameplayInput.cs" />
     <Compile Include="Assets\Scripts\StorageBookState.cs" />
+    <Compile Include="Assets\Scripts\DiscussionPanelBorder.cs" />
     <Compile Include="Assets\Scripts\HillPassageDepth.cs" />
     <Compile Include="Assets\Scripts\PlayerInteraction.cs" />
     <Compile Include="Assets\Scripts\ItemAcquisitionManager.cs" />
@@ -120,6 +126,7 @@
     <Compile Include="Assets\Scripts\PushableRock.cs" />
     <Compile Include="Assets\Scripts\RatController.cs" />
     <Compile Include="Assets\Scripts\RockPushBlocker.cs" />
+    <Compile Include="Assets\Scripts\EndingCredits.cs" />
     <Compile Include="Assets\Scripts\QuestGuideState.cs" />
     <Compile Include="Assets\Scripts\BoundaryGrass.cs" />
     <Compile Include="Assets\Scripts\Move.cs" />
@@ -136,6 +143,7 @@
     <None Include="Assets\UI\Fonts\GowunDodum\OFL.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Surface-Mobile.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\SDFFunctions.hlsl" />
+    <None Include="Assets\UI\Notes\PaperNoteBackground.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Surface.shader" />
     <None Include="Assets\TextMesh Pro\Sprites\EmojiOne Attribution.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_Bitmap-Custom-Atlas.shader" />
@@ -1383,6 +1391,10 @@
       <HintPath>Library\ScriptAssemblies\Unity.2D.Psdimporter.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="MCPForUnity.Runtime">
+      <HintPath>Library\ScriptAssemblies\MCPForUnity.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Unity.RenderPipelines.Core.Runtime">
       <HintPath>Library\ScriptAssemblies\Unity.RenderPipelines.Core.Runtime.dll</HintPath>
       <Private>False</Private>
@@ -1445,6 +1457,10 @@
     </Reference>
     <Reference Include="Unity.RenderPipelines.GPUDriven.Runtime">
       <HintPath>Library\ScriptAssemblies\Unity.RenderPipelines.GPUDriven.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="MCPForUnity.Editor">
+      <HintPath>Library\ScriptAssemblies\MCPForUnity.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Unity.Timeline.Editor">

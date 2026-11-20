@@ -83,6 +83,8 @@ public static class GameplayInput
             return pressed;
         }
     }
+    public static Vector2 MovementAxes => new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+
     public static bool ConfirmPressed => WasPressed(ConfigurableAction.Confirm);
     public static bool ConfirmHeld => IsHeld(ConfigurableAction.Confirm);
     public static bool MenuPressed => WasPressed(ConfigurableAction.MenuBack);

@@ -81,13 +81,26 @@ public class Move : MonoBehaviour
     // 외부에서는 입력 차단 상태를 읽을 수 있지만,
     // 값을 직접 변경하는 것은 이 클래스 내부에서만 가능
     bool externalInputBlocked;
+    bool climbingInputBlocked;
     bool pushMovementBlocked;
     bool ratInteractionBlocked;
     bool dialogueInputBlocked;
     bool menuInputBlocked;
-    public bool InputBlocked => PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || OpeningSequence.IsRunning || NotebookController.BlocksPlayer || externalInputBlocked || pushMovementBlocked || ratInteractionBlocked || dialogueInputBlocked || menuInputBlocked;
+    public bool InputBlocked => climbingInputBlocked || OtherInputBlocked;
+    public bool CanControlClimbing => climbingInputBlocked && !OtherInputBlocked;
+    bool OtherInputBlocked => PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || OpeningSequence.IsRunning || NotebookController.BlocksPlayer || externalInputBlocked || pushMovementBlocked || ratInteractionBlocked || dialogueInputBlocked || menuInputBlocked;
 
     // 메뉴 잠금은 대화/돌 밀기의 잠금과 별개로 해제한다.
+    public void SetClimbingInputBlocked(bool blocked)
+    {
+        climbingInputBlocked = blocked;
+        if (blocked)
+        {
+            input = Vector2.zero;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+        }
+    }
+
     public void SetMenuInputBlocked(bool blocked)
     {
         menuInputBlocked = blocked;
@@ -178,10 +191,10 @@ public class Move : MonoBehaviour
         if (InputBlocked) { input = Vector2.zero; return; }
 
         // 수평 입력을 읽음: 기본 설정에서 왼쪽 -1, 오른쪽 1, 입력 없음 0
-        float x = Input.GetAxisRaw("Horizontal");
+        float x = GameplayInput.MovementAxes.x;
 
         // 수직 입력을 읽음: 기본 설정에서 아래쪽 -1, 위쪽 1, 입력 없음 0
-        float y = Input.GetAxisRaw("Vertical");
+        float y = GameplayInput.MovementAxes.y;
 
         // 수평·수직 입력으로 이동 방향을 만들고 길이를 1로 정규화
         // 대각선으로 이동할 때 직선 이동보다 빨라지는 것을 방지

@@ -25,11 +25,6 @@ public sealed class SeaLionEncounter : MonoBehaviour
     public Transform GuideTarget => seaLion != null && !IsEscaping &&
         QuestRegistry.GetState(QuestId) == QuestState.Active ? seaLion.transform : null;
 
-    internal void ReplacePlayer(Transform original, Move replacement)
-    {
-        if (player != null && player.transform == original) player = replacement;
-    }
-
     void Awake()
     {
         if (seaLion == null || alert == null || player == null)

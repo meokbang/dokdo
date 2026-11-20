@@ -23,6 +23,7 @@ public class NotebookController : MonoBehaviour
     };
     const string PrototypeScenePath = "Assets/Scenes/a.unity";
     const string MainScenePath = "Assets/Scenes/MainGameScene.unity";
+    const string TestScenePath = "Assets/Scenes/b.unity";
 
     static NotebookController current;
     static int blockedFrame = -1;
@@ -56,7 +57,7 @@ public class NotebookController : MonoBehaviour
     static void SceneLoaded(Scene scene, LoadSceneMode mode) { Install(scene); }
     static void Install(Scene scene)
     {
-        if (scene.path != PrototypeScenePath && scene.path != MainScenePath) return;
+        if (scene.path != PrototypeScenePath && scene.path != MainScenePath && scene.path != TestScenePath) return;
         foreach (var root in scene.GetRootGameObjects())
             if (root.GetComponentInChildren<NotebookController>(true) != null) return;
         var owner = new GameObject("Notebook");
@@ -86,7 +87,7 @@ public class NotebookController : MonoBehaviour
             if (text.font != null) { font = text.font; break; }
         Build();
 
-        if (gameObject.scene.path == MainScenePath)
+        if (gameObject.scene.path == MainScenePath || gameObject.scene.path == TestScenePath)
         {
             // 새 게임은 기존 섬 도착 연출이 끝난 뒤 해금합니다. 불러오기와 씬 복귀는 바로 표시합니다.
             while (OpeningSequence.IsRunning) yield return null;
@@ -117,7 +118,7 @@ public class NotebookController : MonoBehaviour
         if (GameplayInput.NotebookPressed)
         {
             // The two modal windows cannot compete for the same dialogue inputs.
-            if (DialogueHistoryView.IsBlocking && !isOpen) return;
+            if ((DialogueHistoryView.IsBlocking || RockClimbingBoard.IsTransitioning) && !isOpen) return;
             SetOpen(!isOpen);
         }
         if (!isOpen) return;
