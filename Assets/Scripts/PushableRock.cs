@@ -222,6 +222,8 @@ public class PushableRock : MonoBehaviour
             pushAudio.playOnAwake = false;
 
             pushAudio.spatialBlend = 0f;
+            // 실행 중 생성하는 소스도 효과음 그룹에 연결하면 슬라이더가 함께 적용됩니다.
+            pushAudio.outputAudioMixerGroup = GameAudioSettings.EffectsGroup;
             pushAudio.volume = 1f;
             pushAudio.clip = pushClip;
         }

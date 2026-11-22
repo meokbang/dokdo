@@ -20,6 +20,7 @@ public sealed class IslandAmbience : MonoBehaviour
     AudioSource source;
     AudioClip areaClip;
     float fullVolume;
+    float volumeEnvelope;
     float nextCheck;
     bool fadingOut;
 
@@ -33,11 +34,13 @@ public sealed class IslandAmbience : MonoBehaviour
 
     void OnEnable()
     {
+        ApplyVolume();
         ScheduleNextCheck();
     }
 
     void OnDisable()
     {
+        volumeEnvelope = 0f;
         source.volume = 0f;
         source.Stop();
         source.clip = null;
@@ -72,6 +75,10 @@ public sealed class IslandAmbience : MonoBehaviour
 
         fadingOut = false;
         source.clip = areaClip;
+        // 기존 분류를 유지합니다. 새소리는 효과음, 파도는 전체음향 그룹을 사용합니다.
+        source.outputAudioMixerGroup = areaClip == gullClip
+            ? GameAudioSettings.EffectsGroup : GameAudioSettings.MasterGroup;
+        volumeEnvelope = 0f;
         source.volume = 0f;
         source.Play();
     }
@@ -92,9 +99,9 @@ public sealed class IslandAmbience : MonoBehaviour
     {
         if (fadingOut)
         {
-            float volumeStep = fullVolume * Time.unscaledDeltaTime / InterruptedFadeSeconds;
-            source.volume = Mathf.MoveTowards(source.volume, 0f, volumeStep);
-            if (source.volume == 0f) source.Stop();
+            volumeEnvelope = Mathf.MoveTowards(volumeEnvelope, 0f, Time.unscaledDeltaTime / InterruptedFadeSeconds);
+            ApplyVolume();
+            if (volumeEnvelope == 0f) source.Stop();
             return;
         }
 
@@ -102,7 +109,15 @@ public sealed class IslandAmbience : MonoBehaviour
         float remaining = source.clip.length - elapsed - SilentTailSeconds;
         float fadeIn = Mathf.Clamp01(elapsed / fadeInSeconds);
         float fadeOut = Mathf.Clamp01(remaining / fadeOutSeconds);
-        source.volume = fullVolume * Mathf.Min(fadeIn, fadeOut);
+        volumeEnvelope = Mathf.Min(fadeIn, fadeOut);
+        ApplyVolume();
+    }
+
+    void ApplyVolume()
+    {
+        if (source == null) return;
+        // 소스에서는 원래 음량과 페이드만 처리하고 설정 음량은 믹서에서 적용합니다.
+        source.volume = fullVolume * volumeEnvelope;
     }
 
     void ScheduleNextCheck()

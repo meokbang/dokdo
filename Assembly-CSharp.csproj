@@ -87,9 +87,11 @@
     <Compile Include="Assets\Scripts\StorageBookInteraction.cs" />
     <Compile Include="Assets\Scripts\ItemCode.cs" />
     <Compile Include="Assets\Scripts\DialogueHistoryView.cs" />
+    <Compile Include="Assets\Scripts\GameAudioSettings.cs" />
     <Compile Include="Assets\Scripts\PaperNote.cs" />
     <Compile Include="Assets\Scripts\SlopePassage.cs" />
     <Compile Include="Assets\Scripts\SchoolSleepSequence.cs" />
+    <Compile Include="Assets\Scripts\SceneBackgroundMusic.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionPointer.cs" />
     <Compile Include="Assets\Scripts\SceneTransition.cs" />
     <Compile Include="Assets\Scripts\PlayerTools.cs" />

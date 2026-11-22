@@ -49,6 +49,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private RectTransform questPointer;
     private RectTransform questCard;
     private Slider dialogueSpeedSlider;
+    private readonly Slider[] soundSliders = new Slider[3];
     private DialogueSystem dialogueSystem;
     private UButton dialogueAutoAccelerationButton;
     private Action closeTitleSettings;
@@ -740,7 +741,8 @@ public sealed class MenuNavigationController : MonoBehaviour
         // 기존 화면 패널을 그대로 사용합니다. 왼쪽 카테고리를 선택하는 즉시
         // 해당 패널(가운데 설명과 오른쪽 값 버튼)을 미리 표시합니다.
         AddSettingsCategory("GeneralSettings", "GeneralSettingsWindow");
-        AddSettingsCategory("SoundSettings", null);
+        EnsureSoundSettings();
+        AddSettingsCategory("SoundSettings", "SoundSettingsWindow");
         AddSettingsCategory("ControlSettings", "ControlSettingsWindow");
         SetActive(Find("SettingsMenu/GraphicSettings"), true);
         AddSettingsCategory("GraphicSettings", "GraphicSettingsWindow");
@@ -751,6 +753,8 @@ public sealed class MenuNavigationController : MonoBehaviour
         AddSettingsItem(0, "GeneralSettingsName1 (1)", "OnOffbutton1");
         EnsureQuestGuideSetting();
         AddSettingsItem(0, "QuestGuideLabel", "QuestGuideToggle");
+        for (int i = 0; i < soundSliders.Length; i++)
+            AddSettingsItem(1, "SoundLabel" + i);
         AddSettingsItem(2, "GeneralSettingsName1", "Key1", "Key2", "Key3");
         AddSettingsItem(2, "GeneralSettingsName1 (1)", "Key1 (1)", "Key2 (1)", "FastKey3");
         AddSettingsItem(2, "MenuSettingsName", "MenuKey1", "MenuKey2", "MenuKey3");
@@ -765,6 +769,73 @@ public sealed class MenuNavigationController : MonoBehaviour
         ConfigureDialogueSpeedSlider();
         ConfigureDialogueAutoAccelerationButton();
         ConfigureKeyBindingButtons();
+    }
+
+    private void EnsureSoundSettings()
+    {
+        var general = Find("SettingsMenu/GeneralSettingsWindow")?.GetComponent<RectTransform>();
+        var template = general?.Find("DialogueSpeedSlider")?.GetComponent<Slider>();
+        var textTemplate = general?.Find("GeneralSettingsName1")?.GetComponent<Text>();
+        if (template == null || textTemplate == null) return;
+        var panel = Find("SettingsMenu/SoundSettingsWindow")?.GetComponent<RectTransform>();
+        if (panel == null)
+        {
+            panel = Instantiate(general, general.parent);
+            panel.name = "SoundSettingsWindow";
+            foreach (Transform child in panel)
+            {
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
+            }
+        }
+        var names = new[] { "전체음향", "배경음악", "효과음" };
+        for (int i = 0; i < names.Length; i++)
+        {
+            float y = 85f - i * 80f;
+            var label = panel.Find("SoundLabel" + i)?.GetComponent<Text>();
+            if (label == null)
+            {
+                label = Instantiate(textTemplate, panel);
+                label.name = "SoundLabel" + i;
+            }
+            label.text = names[i];
+            label.rectTransform.anchoredPosition = new Vector2(-150f, y);
+            label.rectTransform.sizeDelta = new Vector2(120f, 36f);
+            FitSettingsText(label, 18);
+            var valueLabel = panel.Find("SoundValue" + i)?.GetComponent<Text>();
+            if (valueLabel == null)
+            {
+                valueLabel = Instantiate(textTemplate, panel);
+                valueLabel.name = "SoundValue" + i;
+            }
+            valueLabel.rectTransform.anchoredPosition = new Vector2(180f, y);
+            valueLabel.rectTransform.sizeDelta = new Vector2(65f, 36f);
+            FitSettingsText(valueLabel, 16);
+            var slider = panel.Find("SoundSlider" + i)?.GetComponent<Slider>();
+            if (slider == null)
+            {
+                slider = Instantiate(template, panel);
+                slider.name = "SoundSlider" + i;
+            }
+            slider.GetComponent<RectTransform>().anchoredPosition = new Vector2(30f, y);
+            slider.GetComponent<RectTransform>().sizeDelta = new Vector2(210f, 36f);
+            slider.navigation = new Navigation { mode = Navigation.Mode.None };
+            slider.onValueChanged = new Slider.SliderEvent();
+            slider.minValue = 0;
+            slider.maxValue = 100;
+            slider.wholeNumbers = true;
+            slider.SetValueWithoutNotify(GameAudioSettings.GetPercentage(i));
+            valueLabel.text = GameAudioSettings.GetPercentage(i) + "%";
+            int index = i;
+            // 같은 실행의 모든 효과음에 설정값 변경을 알립니다.
+            slider.onValueChanged.AddListener(value =>
+            {
+                GameAudioSettings.SetPercentage(index, Mathf.RoundToInt(value));
+                valueLabel.text = GameAudioSettings.GetPercentage(index) + "%";
+                SelectSettingsItem(1, index, true);
+            });
+            soundSliders[i] = slider;
+        }
     }
 
     private void ConfigureResolutionOptions()
@@ -883,6 +954,18 @@ public sealed class MenuNavigationController : MonoBehaviour
         dialogueSpeedSlider ??= Find("SettingsMenu/GeneralSettingsWindow/DialogueSpeedSlider")?.GetComponent<Slider>();
         if (dialogueSpeedSlider == null) return;
 
+        var rowLabel = Find("SettingsMenu/GeneralSettingsWindow/GeneralSettingsName1")?.GetComponent<RectTransform>();
+        float rowY = rowLabel != null ? rowLabel.anchoredPosition.y : 85f;
+        var sliderRect = dialogueSpeedSlider.GetComponent<RectTransform>();
+        sliderRect.anchoredPosition = new Vector2(30f, rowY);
+        sliderRect.sizeDelta = new Vector2(210f, 36f);
+        var valueLabel = Find("SettingsMenu/GeneralSettingsWindow/EtcNumber")?.GetComponent<Text>();
+        if (valueLabel != null)
+        {
+            valueLabel.rectTransform.anchoredPosition = new Vector2(180f, rowY);
+            valueLabel.rectTransform.sizeDelta = new Vector2(65f, 36f);
+            FitSettingsText(valueLabel, 16);
+        }
         dialogueSpeedSlider.wholeNumbers = true;
         dialogueSpeedSlider.minValue = 1;
         dialogueSpeedSlider.maxValue = 5;
@@ -1190,7 +1273,7 @@ public sealed class MenuNavigationController : MonoBehaviour
             SelectSettingsItem(settingsLeftIndex, next, true);
             return;
         }
-        if (!IsDialogueSpeedSelected() && !IsControlKeyBindingSelected() && moveLeft && settingsRightIndex == 0)
+        if (!IsSettingsSliderSelected() && !IsControlKeyBindingSelected() && moveLeft && settingsRightIndex == 0)
         {
             ReturnToSettingsMiddle();
             return;
@@ -1203,6 +1286,14 @@ public sealed class MenuNavigationController : MonoBehaviour
                 SetDialogueSpeed(dialogueSpeedValue + 1);
             else if (confirm)
                 ReturnToSettingsMiddle();
+            return;
+        }
+        if (settingsLeftIndex == 1 && soundSliders[settingsMiddleIndex] != null)
+        {
+            var slider = soundSliders[settingsMiddleIndex];
+            if (moveLeft) slider.value -= 1;
+            else if (moveRight) slider.value += 1;
+            else if (confirm) ReturnToSettingsMiddle();
             return;
         }
 
@@ -1289,7 +1380,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     /// <summary>가운데 항목의 종류에 따라 슬라이더·키 슬롯·일반 버튼 중 알맞은 오른쪽 조작으로 진입합니다.</summary>
     private void EnterSettingsRight()
     {
-        if (IsDialogueSpeedSelected() && dialogueSpeedSlider != null)
+        if (IsSettingsSliderSelected())
         {
             settingsStage = SettingsStage.Right;
             ShowSettingsPanels();
@@ -1361,6 +1452,9 @@ public sealed class MenuNavigationController : MonoBehaviour
     }
 
     private bool IsDialogueSpeedSelected() => settingsLeftIndex == 0 && settingsMiddleIndex == 0;
+    private bool IsSettingsSliderSelected() => IsDialogueSpeedSelected() ||
+        (settingsLeftIndex == 1 && settingsMiddleIndex >= 0 && settingsMiddleIndex < soundSliders.Length &&
+         soundSliders[settingsMiddleIndex] != null);
     private bool IsDialogueAutoAccelerationSelected() => settingsLeftIndex == 0 && settingsMiddleIndex == 1;
     private bool IsControlKeyBindingSelected() => settingsLeftIndex == 2;
 
@@ -1392,9 +1486,10 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void MoveSettingsPointerToSlider()
     {
-        if (dialogueSpeedSlider == null || settingsPointer == null) return;
+        var slider = settingsLeftIndex == 1 ? soundSliders[settingsMiddleIndex] : dialogueSpeedSlider;
+        if (slider == null || settingsPointer == null) return;
         EventSystem.current?.SetSelectedGameObject(null);
-        RectTransform sliderRect = dialogueSpeedSlider.GetComponent<RectTransform>();
+        RectTransform sliderRect = slider.GetComponent<RectTransform>();
         MovePointerToTarget(settingsPointer, sliderRect, GetPointerPadding(sliderRect));
     }
 
