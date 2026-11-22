@@ -27,7 +27,7 @@ public class DialogueChoiceView : MonoBehaviour
     Camera eventCamera;
     public bool IsVisible => root != null && root.gameObject.activeSelf;
 
-    public void Show(RectTransform panel, TMP_FontAsset font, DialogueDatabase.Choice[] choices, Action<int> choose, bool centered = false)
+    public void Show(RectTransform panel, TMP_FontAsset font, DialogueDatabase.Choice[] choices, Action<int> choose, bool centered = false, Vector2 centeredInsets = default)
     {
         if (root == null)
         {
@@ -54,6 +54,14 @@ public class DialogueChoiceView : MonoBehaviour
         float available = canvasRect != null ? Mathf.Max(70f, canvasRect.rect.height - panel.rect.height - 60f) : 450f;
         float height = Mathf.Min(rowHeight, Mathf.Max(20f, (available - spacing * (count - 1)) / Mathf.Max(1, count)));
         if (centered) height = Mathf.Min(120f, (panel.rect.height * 0.7f - spacing * (count - 1)) / Mathf.Max(1, count));
+        // 토론은 제목과 하단 안내를 제외한 영역 안에 선택지를 배치한다.
+        // 별도 여백을 전달하지 않은 일반 대화 선택지는 기존 배치를 유지한다.
+        if (centered && centeredInsets != Vector2.zero)
+        {
+            available = Mathf.Max(1f, panel.rect.height - centeredInsets.x - centeredInsets.y);
+            height = Mathf.Min(120f, Mathf.Max(1f, (available - spacing * (count - 1)) / Mathf.Max(1, count)));
+            root.anchoredPosition = new Vector2(0f, (centeredInsets.y - centeredInsets.x) * 0.5f);
+        }
         root.sizeDelta = new Vector2(centered ? Mathf.Min(1040f, panel.rect.width * 0.84f) : Mathf.Min(width, Mathf.Max(100f, panel.rect.width - 16f)), count * (height + spacing) - spacing);
         while (backgrounds.Count < count) CreateRow();
         for (int i = 0; i < backgrounds.Count; i++)

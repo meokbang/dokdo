@@ -26,6 +26,7 @@ public class DiscussionController : MonoBehaviour
 
     System.Collections.IEnumerator Start()
     {
+        LayoutSelectionUI();
         if (evidenceView != null) evidenceView.Hide();
         if (choiceHost != null) choiceHost.gameObject.SetActive(false);
         if (hintButton != null) hintButton.gameObject.SetActive(false);
@@ -137,7 +138,35 @@ public class DiscussionController : MonoBehaviour
         choiceHost.gameObject.SetActive(true);
         choiceTitle.text = title;
         var choices = Array.ConvertAll(options, s => new DialogueDatabase.Choice { text = s });
-        choiceView.Show(choiceHost, font, choices, choose, true);
+        choiceView.Show(choiceHost, font, choices, choose, true, new Vector2(160f, 80f));
+    }
+
+    void LayoutSelectionUI()
+    {
+        // 위에서부터 기록 안내, 질문, 선택지, 조작 안내의 공간을 구분한다.
+        if (evidenceView != null)
+            PlaceHeader(evidenceView.transform.Find("SelectedEvidence Background") as RectTransform);
+        if (choiceTitle != null)
+            PlaceHeader(choiceTitle.transform.parent as RectTransform);
+        var help = choiceHost != null ? choiceHost.Find("ChoiceHelp Background") as RectTransform : null;
+        if (help != null)
+        {
+            help.anchorMin = new Vector2(.08f, 0f);
+            help.anchorMax = new Vector2(.92f, 0f);
+            help.pivot = new Vector2(.5f, 0f);
+            help.anchoredPosition = new Vector2(0f, 20f);
+            help.sizeDelta = new Vector2(0f, 42f);
+        }
+    }
+
+    static void PlaceHeader(RectTransform header)
+    {
+        if (header == null) return;
+        header.anchorMin = new Vector2(.06f, 1f);
+        header.anchorMax = new Vector2(.94f, 1f);
+        header.pivot = new Vector2(.5f, 1f);
+        header.anchoredPosition = new Vector2(0f, -84f);
+        header.sizeDelta = new Vector2(0f, 56f);
     }
 
     public void ChooseStatement(int index)

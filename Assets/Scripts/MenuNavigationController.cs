@@ -54,6 +54,8 @@ public sealed class MenuNavigationController : MonoBehaviour
     private UButton aspect16By9Button;
     private UButton aspect4By3Button;
     private Camera gameplayCamera;
+    private float selectedAspectRatio = 16f / 9f;
+    private Vector2Int lastAspectScreenSize;
     private Move playerMove;
     private UButton questBackButton;
     private UButton settingsBackButton;
@@ -163,7 +165,10 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void Update()
     {
+        if (lastAspectScreenSize.x != Screen.width || lastAspectScreenSize.y != Screen.height)
+            ApplyAspectRatio(selectedAspectRatio);
         UpdateMenuSlide();
+        FitQuestWindow();
         if (OpeningSequence.IsRunning || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || PaperNote.IsBlocking) return;
         // 포획 및 복귀 연출 중에는 암전 뒤에서 메뉴가 열리지 않도록 합니다.
         if (GameplayInput.MenuPressed && RatPuzzleManager.FindFor(gameObject)?.IsCatchingPlayer == true) return;
@@ -549,6 +554,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         questNextPageButton = Find("QuestWindow/PageRight(RightArrow)")?.GetComponent<UButton>();
         noQuestMessage = Find("QuestWindow/NoQuestMessage")?.GetComponent<Text>();
         questPageNumber = Find("QuestWindow/PageNumber")?.GetComponent<Text>();
+        LayoutQuestFooter();
         questName = Find("QuestWindow/QuestName")?.GetComponent<Text>();
         questPrize = Find("QuestWindow/QuestPrize")?.GetComponent<Text>();
         questLocation = Find("QuestWindow/QuestLocation")?.GetComponent<Text>();
@@ -576,6 +582,52 @@ public sealed class MenuNavigationController : MonoBehaviour
         }
 
         RefreshQuestPage();
+    }
+
+    private void LayoutQuestFooter()
+    {
+        PlaceQuestFooter(questPreviousPageButton, -180f);
+        PlaceQuestFooter(questNextPageButton, 0f);
+        if (questPageNumber != null)
+        {
+            var rect = questPageNumber.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0f);
+            rect.pivot = new Vector2(.5f, .5f);
+            rect.anchoredPosition = new Vector2(-90f, 46f);
+        }
+        if (questBackButton != null)
+        {
+            var rect = questBackButton.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(-36f, 20f);
+            rect.sizeDelta = new Vector2(140f, 52f);
+            // Sliced 이미지의 최소 테두리 크기가 버튼 영역 밖으로 번지는 것을 방지한다.
+            var image = questBackButton.GetComponent<UnityEngine.UI.Image>();
+            if (image != null) image.type = UnityEngine.UI.Image.Type.Simple;
+        }
+    }
+
+    private void FitQuestWindow()
+    {
+        if (questWindow == null || !questWindow.activeInHierarchy) return;
+        var rect = questWindow.GetComponent<RectTransform>();
+        var parent = rect.parent as RectTransform;
+        if (parent == null || rect.rect.width <= 0f || rect.rect.height <= 0f) return;
+        // 폭 기준 CanvasScaler를 쓰는 낮은 창에서도 하단 조작부가 잘리지 않게 한다.
+        float scale = Mathf.Min(1f, Mathf.Max(1f, parent.rect.width - 24f) / rect.rect.width,
+            Mathf.Max(1f, parent.rect.height - 24f) / rect.rect.height);
+        rect.localScale = Vector3.one * scale;
+    }
+
+    private static void PlaceQuestFooter(UButton button, float x)
+    {
+        if (button == null) return;
+        var rect = button.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0f);
+        rect.pivot = new Vector2(.5f, .5f);
+        rect.anchoredPosition = new Vector2(x, 46f);
+        rect.sizeDelta = new Vector2(75f, 42f);
     }
 
     /// <summary>현재 진행 중인 퀘스트 수는 QuestRegistry의 목록을 기준으로 계산합니다.</summary>
@@ -879,6 +931,8 @@ public sealed class MenuNavigationController : MonoBehaviour
     /// <summary>화면을 늘리지 않고 대상 비율에 맞춰 메인 카메라에 여백을 적용합니다.</summary>
     private void ApplyAspectRatio(float targetAspect)
     {
+        selectedAspectRatio = targetAspect;
+        lastAspectScreenSize = new Vector2Int(Screen.width, Screen.height);
         gameplayCamera ??= Camera.main;
         if (gameplayCamera == null || Screen.height <= 0) return;
 
