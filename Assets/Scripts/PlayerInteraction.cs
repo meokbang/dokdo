@@ -154,6 +154,8 @@ public class PlayerInteraction : MonoBehaviour
         GameObject target = FindBestTarget(pushDirection);
         if (target == null) { lastInteractionStatus = "앞쪽에 대상이 없습니다. 방향과 거리를 확인하세요."; return; }
         lastInteractionStatus = "대상: " + target.name;
+        var climbingEntrance = target.GetComponent<ClimbingEntrance>();
+        if (climbingEntrance != null) { climbingEntrance.TryInteract(movement); return; }
         var door = target.GetComponent<SceneTransition>();
         if (door != null) { door.TryInteract(movement); return; }
         var book = target.GetComponent<StorageBookInteraction>();

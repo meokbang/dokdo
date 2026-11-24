@@ -136,6 +136,8 @@ public static class GameplayInput
             return pressed;
         }
     }
+    public static Vector2 MovementAxes => new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+
     public static bool ConfirmPressed => WasPressed(ConfigurableAction.Confirm);
     public static bool ConfirmHeld => IsHeld(ConfigurableAction.Confirm);
     public static bool MenuPressed => WasPressed(ConfigurableAction.MenuBack);
@@ -287,13 +289,14 @@ public static class GameplayInput
     {
         get
         {
+            bool useB = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path == "Assets/Scenes/MainGameScene.unity";
             bool pressed = false;
 #if ENABLE_INPUT_SYSTEM
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            pressed = keyboard != null && keyboard.cKey.wasPressedThisFrame;
+            pressed = keyboard != null && (useB ? keyboard.bKey.wasPressedThisFrame : keyboard.cKey.wasPressedThisFrame);
 #endif
 #if ENABLE_LEGACY_INPUT_MANAGER
-            pressed |= Input.GetKeyDown(KeyCode.C);
+            pressed |= Input.GetKeyDown(useB ? KeyCode.B : KeyCode.C);
 #endif
             return pressed;
         }
@@ -344,6 +347,21 @@ public static class GameplayInput
             pressed |= Input.GetMouseButtonDown(0);
 #endif
             return pressed;
+        }
+    }
+
+    public static bool ClickHeld
+    {
+        get
+        {
+            bool held = false;
+#if ENABLE_INPUT_SYSTEM
+            held = Mouse.current != null && Mouse.current.leftButton.isPressed;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            held |= Input.GetMouseButton(0);
+#endif
+            return held;
         }
     }
 

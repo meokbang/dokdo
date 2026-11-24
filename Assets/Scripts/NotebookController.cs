@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Only the exploration scene owns this UI. Unlocks reset whenever that scene starts.
+// Each supported scene owns its own notebook UI.
 [DefaultExecutionOrder(-300)]
 public class NotebookController : MonoBehaviour
 {
@@ -21,6 +21,10 @@ public class NotebookController : MonoBehaviour
         new Note { title = "아마도 독도?", description = "일어나 보니 어떤 섬에 있다.\n오늘 학교에서 배운 ‘독도’랑 같은데..." },
         new Note(), new Note(), new Note()
     };
+    const string PrototypeScenePath = "Assets/Scenes/a.unity";
+    const string MainScenePath = "Assets/Scenes/MainGameScene.unity";
+    const string TestScenePath = "Assets/Scenes/b.unity";
+
     static NotebookController current;
     static int blockedFrame = -1;
     public static bool IsBlocking => (current != null && current.isOpen) || blockedFrame == Time.frameCount;
@@ -29,7 +33,9 @@ public class NotebookController : MonoBehaviour
     public int KnownCount { get { int n = 0; foreach (var note in notes) if (note.unlocked) n++; return n; } }
     bool isOpen, introRunning;
     Canvas canvas;
-    RectTransform circle, details;
+    RectTransform viewport, paper, circle, details;
+    bool dragging;
+    Vector2 previousPointer;
     TextMeshProUGUI counter;
     TextMeshProUGUI[] labels;
     TMP_FontAsset font;
@@ -51,7 +57,7 @@ public class NotebookController : MonoBehaviour
     static void SceneLoaded(Scene scene, LoadSceneMode mode) { Install(scene); }
     static void Install(Scene scene)
     {
-        if (scene.path != "Assets/Scenes/a.unity") return;
+        if (scene.path != PrototypeScenePath && scene.path != MainScenePath && scene.path != TestScenePath) return;
         foreach (var root in scene.GetRootGameObjects())
             if (root.GetComponentInChildren<NotebookController>(true) != null) return;
         var owner = new GameObject("Notebook");
@@ -59,7 +65,11 @@ public class NotebookController : MonoBehaviour
         owner.AddComponent<NotebookController>();
     }
 
-    void Awake() { current = this; introRunning = true; }
+    void Awake()
+    {
+        current = this;
+        introRunning = gameObject.scene.path == PrototypeScenePath;
+    }
 
     IEnumerator Start()
     {
@@ -68,7 +78,7 @@ public class NotebookController : MonoBehaviour
         dialogue = DialogueSystem.FindFor(gameObject);
         if (dialogue == null)
         {
-            Debug.LogError("a씬의 DialogueSystem을 찾을 수 없습니다.", this);
+            Debug.LogError("메모장에서 현재 씬의 DialogueSystem을 찾을 수 없습니다.", this);
             introRunning = false;
             enabled = false;
             yield break;
@@ -76,6 +86,15 @@ public class NotebookController : MonoBehaviour
         foreach (var text in dialogue.GetComponentsInChildren<TextMeshProUGUI>(true))
             if (text.font != null) { font = text.font; break; }
         Build();
+
+        if (gameObject.scene.path == MainScenePath || gameObject.scene.path == TestScenePath)
+        {
+            // 새 게임은 기존 섬 도착 연출이 끝난 뒤 해금합니다. 불러오기와 씬 복귀는 바로 표시합니다.
+            while (OpeningSequence.IsRunning) yield return null;
+            Unlock(0);
+            yield break;
+        }
+
         while (dialogue.IsOpen) yield return null;
         if (!dialogue.ShowConversation(openingSpeaker, new[] { openingLine }, FinishIntroduction, true))
         {
@@ -99,20 +118,44 @@ public class NotebookController : MonoBehaviour
         if (GameplayInput.NotebookPressed)
         {
             // The two modal windows cannot compete for the same dialogue inputs.
-            if (DialogueHistoryView.IsBlocking && !isOpen) return;
+            if ((DialogueHistoryView.IsBlocking || RockClimbingBoard.IsTransitioning) && !isOpen) return;
             SetOpen(!isOpen);
         }
         if (!isOpen) return;
-        Vector2 local;
-        bool inside = RectTransformUtility.ScreenPointToLocalPointInRectangle(circle, GameplayInput.PointerPosition, null, out local)
+        Vector2 pointer = GameplayInput.PointerPosition;
+        UpdatePan(pointer);
+        bool inside = !dragging && RectTransformUtility.ScreenPointToLocalPointInRectangle(circle, pointer, null, out Vector2 local)
             && local.sqrMagnitude <= Mathf.Pow(circle.rect.width * 0.5f, 2f);
         details.gameObject.SetActive(inside);
+    }
+
+    void UpdatePan(Vector2 pointer)
+    {
+        Vector2 position = paper.anchoredPosition;
+        if (!GameplayInput.ClickHeld)
+        {
+            dragging = false;
+        }
+        else if (RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, pointer, null, out Vector2 local))
+        {
+            if (dragging)
+                position += local - previousPointer;
+            else if (GameplayInput.ClickPressed && viewport.rect.Contains(local))
+                dragging = true;
+            previousPointer = local;
+        }
+
+        Vector2 limit = (paper.rect.size - viewport.rect.size) * 0.5f;
+        paper.anchoredPosition = new Vector2(
+            Mathf.Clamp(position.x, -limit.x, limit.x),
+            Mathf.Clamp(position.y, -limit.y, limit.y));
     }
 
     public void SetOpen(bool value)
     {
         if (canvas == null) return;
         isOpen = value;
+        dragging = false;
         blockedFrame = Time.frameCount;
         canvas.gameObject.SetActive(value);
         details.gameObject.SetActive(false);
@@ -150,14 +193,40 @@ public class NotebookController : MonoBehaviour
         scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720); scaler.matchWidthOrHeight = 0.5f;
         root.gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
-        var background = root.gameObject.AddComponent<UnityEngine.UI.Image>();
+        viewport = root;
+        paper = Rect("NotebookPaper", viewport, Vector2.zero, Vector2.zero);
+        paper.anchorMin = -Vector2.one;
+        paper.anchorMax = Vector2.one * 2f;
+        var background = paper.gameObject.AddComponent<UnityEngine.UI.Image>();
         background.color = new Color(1f, 0.91f, 0.49f, 1f);
+        var ruleColor = new Color(0.82f, 0.32f, 0.06f, 0.27f);
+        const int rowCount = 48;
+        for (int row = 1; row < rowCount; row++)
+        {
+            float height = (float)row / rowCount;
+            var line = Rect("PaperRule", paper, Vector2.zero, Vector2.zero);
+            line.anchorMin = new Vector2(0f, height);
+            line.anchorMax = new Vector2(1f, height);
+            line.sizeDelta = new Vector2(0f, 1.5f);
+            var rule = line.gameObject.AddComponent<UnityEngine.UI.Image>();
+            rule.color = ruleColor;
+            rule.raycastTarget = false;
+        }
+
+        var margin = Rect("PaperMargin", paper, Vector2.zero, Vector2.zero);
+        margin.anchorMin = new Vector2(0.3767f, 0f);
+        margin.anchorMax = new Vector2(0.3767f, 1f);
+        margin.sizeDelta = new Vector2(2f, 0f);
+        var marginRule = margin.gameObject.AddComponent<UnityEngine.UI.Image>();
+        marginRule.color = new Color(0.82f, 0.32f, 0.06f, 0.45f);
+        marginRule.raycastTarget = false;
+
         var title = Label("Title", root, new Vector2(500, 55), new Vector2(0, 292), 32);
         title.text = "메모장"; title.alignment = TextAlignmentOptions.Center;
         var help = Label("Help", root, new Vector2(900, 42), new Vector2(0, -302), 20);
-        help.text = "원에 마우스를 올려 내용 확인  ·  C키로 닫기";
+        help.text = "좌클릭으로 끌어 이동  ·  원에 마우스를 올려 내용 확인  ·  " + (gameObject.scene.path == MainScenePath ? "B" : "C") + "키로 닫기";
         help.alignment = TextAlignmentOptions.Center;
-        circle = Rect("NoteCircle", root, new Vector2(112, 112), Vector2.zero);
+        circle = Rect("NoteCircle", paper, new Vector2(112, 112), Vector2.zero);
         circleTexture = new Texture2D(128, 128, TextureFormat.RGBA32, false);
         var pixels = new Color[128 * 128];
         for (int y = 0; y < 128; y++)
@@ -170,13 +239,30 @@ public class NotebookController : MonoBehaviour
         circleSprite = Sprite.Create(circleTexture, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 128);
         var image = circle.gameObject.AddComponent<UnityEngine.UI.Image>();
         image.sprite = circleSprite; image.raycastTarget = false;
-        counter = Label("KnownCount", root, new Vector2(130, 46), new Vector2(0, 88), 27);
+        var islandIcon = Rect("DokdoIcon", circle, new Vector2(100, 100), Vector2.zero)
+            .gameObject.AddComponent<UnityEngine.UI.Image>();
+        islandIcon.sprite = Resources.Load<Sprite>("Notebook/Dokdo");
+        islandIcon.preserveAspect = true;
+        islandIcon.raycastTarget = false;
+        counter = Label("KnownCount", paper, new Vector2(130, 46), new Vector2(0, 88), 27);
         counter.alignment = TextAlignmentOptions.Center;
-        details = Rect("NoteDetails", root, Vector2.zero, Vector2.zero);
+        details = Rect("NoteDetails", paper, Vector2.zero, Vector2.zero);
         labels = new TextMeshProUGUI[4];
         var positions = new[] { new Vector2(-212, 96), new Vector2(212, 96), new Vector2(-212, -110), new Vector2(212, -110) };
         for (int i = 0; i < labels.Length; i++)
-            labels[i] = Label("Note " + (i + 1), details, new Vector2(270, 170), positions[i], 21);
+        {
+            var panel = Rect("NoteBackground " + (i + 1), details, new Vector2(270, 170), positions[i]);
+            var panelImage = panel.gameObject.AddComponent<UnityEngine.UI.Image>();
+            panelImage.color = new Color(0.55f, 0.55f, 0.55f, 0.5f);
+            panelImage.raycastTarget = false;
+
+            labels[i] = Label("Note " + (i + 1), panel, Vector2.zero, Vector2.zero, 21);
+            var labelRect = labels[i].rectTransform;
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = new Vector2(12, 10);
+            labelRect.offsetMax = new Vector2(-12, -10);
+        }
         Refresh();
         details.gameObject.SetActive(false);
         canvas.gameObject.SetActive(false);
