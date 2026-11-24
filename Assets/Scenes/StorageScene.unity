@@ -3810,9 +3810,15 @@ MonoBehaviour:
     - {fileID: 8062532011860119625, guid: 379eaf995129af2499f208ab85b5f868, type: 3}
     - {fileID: 7583154898206624909, guid: 81eb50ba4fe23294882f066a8429d7a9, type: 3}
     - {fileID: 476228682996697574, guid: d7bd9982261f5a749b46216f31fca4fe, type: 3}
+  pushFrames:
+    down: []
+    up: []
+    left: []
+    right: []
   idleFramesPerSecond: 6
   walkFramesPerSecond: 8
   runFramesPerSecond: 12
+  pushFramesPerSecond: 12
 --- !u!114 &1251251329
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4032,19 +4038,19 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 56f0d1257282053498aef57252111ab6, type: 3}
     - target: {fileID: 33328708568319568, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.a
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 33328708568319568, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.b
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 33328708568319568, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.g
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 33328708568319568, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.r
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 33328708568319568, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_PreserveAspect
@@ -6256,19 +6262,19 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 56f0d1257282053498aef57252111ab6, type: 3}
     - target: {fileID: 2339350531490041743, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.a
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2339350531490041743, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.b
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2339350531490041743, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.g
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2339350531490041743, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.r
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2339350531490041743, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_PreserveAspect
@@ -11048,19 +11054,19 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 56f0d1257282053498aef57252111ab6, type: 3}
     - target: {fileID: 7747294581990656987, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.a
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7747294581990656987, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.b
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7747294581990656987, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.g
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7747294581990656987, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.r
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7747294581990656987, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_PreserveAspect
@@ -12096,19 +12102,19 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 56f0d1257282053498aef57252111ab6, type: 3}
     - target: {fileID: 8822972525955382305, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.a
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8822972525955382305, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.b
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8822972525955382305, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.g
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8822972525955382305, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.r
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8822972525955382305, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_PreserveAspect
@@ -13095,7 +13101,6 @@ MonoBehaviour:
   destinationScene: 
   destinationSpawnId: Entrance
   returnPoint: {fileID: 0}
-  interactionKey: 101
   exitOnContact: 1
   fallbackReturnScene: Assets/Scenes/MainGameScene.unity
   fallbackReturnPosition: {x: -10.0408, y: 53.010002, z: 0}
@@ -14560,6 +14565,7 @@ MonoBehaviour:
   rowHeight: 55
   spacing: 6
   fontSize: 20
+  centeredTextLeftPadding: 36
   textColor: {r: 0.16, g: 0.1, b: 0.06, a: 1}
 --- !u!114 &2124304632
 MonoBehaviour:
@@ -14579,6 +14585,7 @@ MonoBehaviour:
   speakerText: {fileID: 491286907}
   speakerPlate: {fileID: 1894218238}
   bodyText: {fileID: 1195669967}
+  additionalTextLeftPadding: 12
   nextArrow: {fileID: 2087882599}
   choiceView: {fileID: 2124304631}
   playerSpeakerName: "\uD50C\uB808\uC774\uC5B4"

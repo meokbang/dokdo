@@ -1513,17 +1513,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     {
         UButton button = Find("SaveLoadWindow/" + name)?.GetComponent<UButton>();
         if (button == null) return;
-        var rect = (RectTransform)button.transform;
-        var originalSize = rect.sizeDelta;
-        var size = new Vector2(168f, 61.6f);
-        // 가장자리에서 버튼이 바깥으로 커지지 않도록 안쪽으로 확장합니다.
-        var position = rect.anchoredPosition;
-        position.x -= Mathf.Sign(position.x) * (size.x - originalSize.x) * 0.5f;
-        position.x += 20f;
-        position.y += (size.y - originalSize.y) * 0.5f;
-        rect.sizeDelta = size;
-        rect.anchoredPosition = position;
-        FitSettingsText(button.GetComponentInChildren<Text>(true), 15);
+        // 다른 메뉴와 동일하게 씬/프리팹에 지정된 뒤로가기 크기와 배치를 사용합니다.
         // 저장/불러오기 창의 뒤로가기는 항상 메인 메뉴로 이동합니다.
         button.onClick.AddListener(OpenMenu);
         saveLoadButtons.Add(button);

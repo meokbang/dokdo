@@ -3608,19 +3608,19 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 56f0d1257282053498aef57252111ab6, type: 3}
     - target: {fileID: 33328708568319568, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.a
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 33328708568319568, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.b
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 33328708568319568, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.g
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 33328708568319568, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.r
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 33328708568319568, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_PreserveAspect
@@ -5832,19 +5832,19 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 56f0d1257282053498aef57252111ab6, type: 3}
     - target: {fileID: 2339350531490041743, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.a
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2339350531490041743, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.b
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2339350531490041743, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.g
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2339350531490041743, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.r
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2339350531490041743, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_PreserveAspect
@@ -10624,19 +10624,19 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 56f0d1257282053498aef57252111ab6, type: 3}
     - target: {fileID: 7747294581990656987, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.a
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7747294581990656987, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.b
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7747294581990656987, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.g
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7747294581990656987, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.r
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7747294581990656987, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_PreserveAspect
@@ -11672,19 +11672,19 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 56f0d1257282053498aef57252111ab6, type: 3}
     - target: {fileID: 8822972525955382305, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.a
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8822972525955382305, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.b
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8822972525955382305, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.g
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8822972525955382305, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.r
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8822972525955382305, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_PreserveAspect
@@ -12629,7 +12629,6 @@ MonoBehaviour:
   destinationScene: 
   destinationSpawnId: Entrance
   returnPoint: {fileID: 0}
-  interactionKey: 101
   exitOnContact: 1
   fallbackReturnScene: Assets/Scenes/MainGameScene.unity
   fallbackReturnPosition: {x: -12.56, y: 40.1, z: 0}
