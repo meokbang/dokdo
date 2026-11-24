@@ -224,7 +224,7 @@ public class NotebookController : MonoBehaviour
         var title = Label("Title", root, new Vector2(500, 55), new Vector2(0, 292), 32);
         title.text = "메모장"; title.alignment = TextAlignmentOptions.Center;
         var help = Label("Help", root, new Vector2(900, 42), new Vector2(0, -302), 20);
-        help.text = "좌클릭으로 끌어 이동  ·  원에 마우스를 올려 내용 확인  ·  C키로 닫기";
+        help.text = "좌클릭으로 끌어 이동  ·  원에 마우스를 올려 내용 확인  ·  " + (gameObject.scene.path == MainScenePath ? "B" : "C") + "키로 닫기";
         help.alignment = TextAlignmentOptions.Center;
         circle = Rect("NoteCircle", paper, new Vector2(112, 112), Vector2.zero);
         circleTexture = new Texture2D(128, 128, TextureFormat.RGBA32, false);
