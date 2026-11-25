@@ -59,6 +59,7 @@
     <Compile Include="Assets\Scripts\StartMenuController.cs" />
     <Compile Include="Assets\Scripts\RatSoulEffect.cs" />
     <Compile Include="Assets\Scripts\RelicInventoryController.cs" />
+    <Compile Include="Assets\Scripts\ActionWheelPointer.cs" />
     <Compile Include="Assets\Scripts\SaveFileManager.cs" />
     <Compile Include="Assets\Scripts\VillageDiscussionEncounter.cs" />
     <Compile Include="Assets\Scripts\IslandAmbience.cs" />
@@ -66,6 +67,7 @@
     <Compile Include="Assets\Scripts\DialogueDatabase.cs" />
     <Compile Include="Assets\Scripts\DataManager.cs" />
     <Compile Include="Assets\Scripts\RatPuzzleManager.cs" />
+    <Compile Include="Assets\Scripts\ActionQuickSlotController.cs" />
     <Compile Include="Assets\Scripts\MenuNavigationController.cs" />
     <Compile Include="Assets\Scripts\MenuPointerVisual.cs" />
     <Compile Include="Assets\Scripts\ExplorationMenuLoader.cs" />
@@ -79,6 +81,7 @@
     <Compile Include="Assets\Scripts\GameSessionManager.cs" />
     <Compile Include="Assets\Scripts\QuestGuideController.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionScale.cs" />
+    <Compile Include="Assets\Scripts\ActionWheelGraphic.cs" />
     <Compile Include="Assets\Scripts\OpeningSequence.cs" />
     <Compile Include="Assets\Scripts\DiscussionScenario.cs" />
     <Compile Include="Assets\Scripts\PlayTimeManager.cs" />

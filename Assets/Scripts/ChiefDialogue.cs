@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -68,7 +68,10 @@ public sealed class ChiefDialogue : MonoBehaviour
         switch (dialogue.LastCompletedDialogueId)
         {
             case "chief_wrong_storage_book": StorageBookState.ReturnWrongBook(); break;
-            case "chief_accept": Progress = Stage.Accepted; break;
+            case "chief_accept":
+                Progress = Stage.Accepted;
+                FindFirstObjectByType<QuestGuideController>()?.ShowGuideFor(3f);
+                break;
             case "chief_depart": StartCoroutine(Depart()); break;
             case "chief_after_gloves": Progress = Stage.GlovesGiven; break;
         }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -172,7 +172,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (OpeningSequence.IsRunning || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || PaperNote.IsBlocking) return;
         // 포획 및 복귀 연출 중에는 암전 뒤에서 메뉴가 열리지 않도록 합니다.
         if (GameplayInput.MenuPressed && RatPuzzleManager.FindFor(gameObject)?.IsCatchingPlayer == true) return;
-        if (NotebookController.IsBlocking || DialogueHistoryView.IsBlocking ||
+        if (ActionQuickSlotController.IsBlocking || NotebookController.IsBlocking || DialogueHistoryView.IsBlocking ||
             SeaLionEncounter.IsEscaping || MapTransitionManager.IsTravelInProgress) return;
         // 불러오는 동안 Esc나 방향키로 메뉴를 조작하지 못하게 합니다.
         if (GameSessionManager.Instance != null &&
@@ -763,7 +763,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         AddSettingsItem(0, "GeneralSettingsName1");
         AddSettingsItem(0, "GeneralSettingsName1 (1)", "OnOffbutton1");
         EnsureQuestGuideSetting();
-        AddSettingsItem(0, "QuestGuideLabel", "QuestGuideToggle");
+
         AddSettingsItem(2, "GeneralSettingsName1", "Key1", "Key2", "Key3");
         AddSettingsItem(2, "GeneralSettingsName1 (1)", "Key1 (1)", "Key2 (1)", "FastKey3");
         AddSettingsItem(2, "MenuSettingsName", "MenuKey1", "MenuKey2", "MenuKey3");
@@ -804,7 +804,9 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (questGuideToggle == null) return;
         questGuideToggle.onClick.RemoveListener(ToggleQuestGuide);
         questGuideToggle.onClick.AddListener(ToggleQuestGuide);
-        RefreshQuestGuideLabel();
+        // 위치 안내는 행동 창의 살펴보기로 표시합니다.
+        if (label != null) label.gameObject.SetActive(false);
+        questGuideToggle.gameObject.SetActive(false);
     }
 
     private void ToggleQuestGuide()
@@ -1187,11 +1189,6 @@ public sealed class MenuNavigationController : MonoBehaviour
             return;
         }
 
-        if (settingsLeftIndex == 0 && settingsMiddleIndex == 2 && confirm)
-        {
-            ToggleQuestGuide();
-            return;
-        }
 
         if (IsScreenRatioSelected() && confirm)
         {

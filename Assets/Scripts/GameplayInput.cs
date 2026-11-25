@@ -250,10 +250,10 @@ public static class GameplayInput
             bool pressed = false;
 #if ENABLE_INPUT_SYSTEM
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            pressed = keyboard != null && keyboard.cKey.wasPressedThisFrame;
+            pressed = keyboard != null && keyboard.nKey.wasPressedThisFrame;
 #endif
 #if ENABLE_LEGACY_INPUT_MANAGER
-            pressed |= Input.GetKeyDown(KeyCode.C);
+            pressed |= Input.GetKeyDown(KeyCode.N);
 #endif
             return pressed;
         }
@@ -335,4 +335,23 @@ public static class GameplayInput
 #endif
         }
     }
+
+    public static bool QuickSlotPressed
+{
+    get
+    {
+        bool pressed = false;
+
+#if ENABLE_INPUT_SYSTEM
+        pressed = Keyboard.current != null &&
+                  Keyboard.current.cKey.wasPressedThisFrame;
+#endif
+
+#if ENABLE_LEGACY_INPUT_MANAGER
+        pressed |= Input.GetKeyDown(KeyCode.C);
+#endif
+
+        return pressed;
+    }
+}
 }

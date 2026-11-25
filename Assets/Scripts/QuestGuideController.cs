@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -39,12 +39,18 @@ public sealed class QuestGuideController : MonoBehaviour
     Camera worldCamera;
     RectTransform canvasRect;
     GameObject canvasObject;
+    TrashPickup[] cleanupTargets;
+
+    public float RemainingGuideTime { get; private set; }
+
+    public void ShowGuideFor(float seconds) => RemainingGuideTime = Mathf.Max(0f, seconds);
 
     void Start()
     {
         player = FindFirstObjectByType<Move>();
         dialogue = DialogueSystem.FindFor(gameObject);
         worldCamera = Camera.main;
+        cleanupTargets = FindObjectsByType<TrashPickup>(FindObjectsSortMode.None);
         if (dialogue != null) dialogue.DialogueCompleted += OnDialogueCompleted;
         canvasObject = new GameObject("QuestLocationGuides", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
         UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(canvasObject, gameObject.scene);
@@ -104,9 +110,10 @@ public sealed class QuestGuideController : MonoBehaviour
     void LateUpdate()
     {
         foreach (var marker in markers) marker.root.gameObject.SetActive(false);
-        if (player == null || canvasRect == null || !QuestGuideState.Visible ||
+        if (player == null || canvasRect == null || RemainingGuideTime <= 0f ||
             player.InputBlocked || DialogueSystem.AnyDialogueOpen || ChiefDialogue.IsTransitioning ||
             MapTransitionManager.IsTravelInProgress) return;
+        RemainingGuideTime = Mathf.Max(0f, RemainingGuideTime - Time.deltaTime);
         if (worldCamera == null) worldCamera = Camera.main;
         if (worldCamera == null) return;
 
@@ -139,6 +146,19 @@ public sealed class QuestGuideController : MonoBehaviour
         }
         else if (ChiefDialogue.Progress == ChiefDialogue.Stage.Departed && chief != null)
             ShowMarker(0, chief.position, cleanupBadge);
+        else if (ChiefDialogue.Progress == ChiefDialogue.Stage.GlovesGiven)
+        {
+            TrashPickup nearest = null;
+            float distance = float.PositiveInfinity;
+            foreach (var target in cleanupTargets)
+            {
+                if (target == null || !target.gameObject.activeInHierarchy || target.gameObject.scene != gameObject.scene) continue;
+                float candidate = (target.transform.position - player.transform.position).sqrMagnitude;
+                if (candidate < distance) { nearest = target; distance = candidate; }
+            }
+            if (nearest != null) ShowMarker(0, nearest.transform.position, cleanupBadge);
+            else if (chief != null) ShowMarker(0, chief.position, conversationBadge);
+        }
     }
 
     public static Vector2 ClampToEdge(Vector2 point, Rect safeRect)

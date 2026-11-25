@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -95,7 +95,7 @@ public class NotebookController : MonoBehaviour
 
     void Update()
     {
-        if (canvas == null) return;
+        if (canvas == null || ActionQuickSlotController.IsBlocking) return;
         if (GameplayInput.NotebookPressed)
         {
             // The two modal windows cannot compete for the same dialogue inputs.
@@ -111,7 +111,7 @@ public class NotebookController : MonoBehaviour
 
     public void SetOpen(bool value)
     {
-        if (canvas == null) return;
+        if (canvas == null || ActionQuickSlotController.IsBlocking) return;
         isOpen = value;
         blockedFrame = Time.frameCount;
         canvas.gameObject.SetActive(value);
@@ -155,7 +155,7 @@ public class NotebookController : MonoBehaviour
         var title = Label("Title", root, new Vector2(500, 55), new Vector2(0, 292), 32);
         title.text = "메모장"; title.alignment = TextAlignmentOptions.Center;
         var help = Label("Help", root, new Vector2(900, 42), new Vector2(0, -302), 20);
-        help.text = "원에 마우스를 올려 내용 확인  ·  C키로 닫기";
+        help.text = "원에 마우스를 올려 내용 확인  ·  N키로 닫기";
         help.alignment = TextAlignmentOptions.Center;
         circle = Rect("NoteCircle", root, new Vector2(112, 112), Vector2.zero);
         circleTexture = new Texture2D(128, 128, TextureFormat.RGBA32, false);
