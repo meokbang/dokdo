@@ -290,15 +290,16 @@ public static class GameplayInput
         get
         {
             bool useB = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path == "Assets/Scenes/MainGameScene.unity";
-            bool pressed = false;
 #if ENABLE_INPUT_SYSTEM
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            pressed = keyboard != null && (useB ? keyboard.bKey.wasPressedThisFrame : keyboard.cKey.wasPressedThisFrame);
+            // 두 입력 시스템이 활성화돼 있어도 메모장 키는 한쪽에서만 읽습니다.
+            // 같은 키가 서로 다른 프레임에 감지되어 열자마자 닫히는 것을 방지합니다.
+            return keyboard != null && (useB ? keyboard.bKey.wasPressedThisFrame : keyboard.cKey.wasPressedThisFrame);
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(useB ? KeyCode.B : KeyCode.C);
+#else
+            return false;
 #endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-            pressed |= Input.GetKeyDown(useB ? KeyCode.B : KeyCode.C);
-#endif
-            return pressed;
         }
     }
     public static bool HistoryPressed
