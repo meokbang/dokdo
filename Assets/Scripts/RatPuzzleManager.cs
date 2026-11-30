@@ -91,8 +91,17 @@ public class RatPuzzleManager : MonoBehaviour
 
     Vector2 EntrancePosition => playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
 
-    public Vector2 CurrentRespawnPosition => hasPaperCheckpoint ? paperCheckpoint : EntrancePosition;
+    public Vector2 CurrentRespawnPosition
+{
+    get
+    {
+        // 마을로 올라가자는 대화를 완료했다면 퍼즐 입구로 복귀
+        if (ChiefDialogue.Progress >= ChiefDialogue.Stage.CleanupCompleted)
+            return EntrancePosition;
 
+        return hasPaperCheckpoint ? paperCheckpoint : EntrancePosition;
+    }
+}
     public void SetPaperCheckpoint(Vector2 position)
     {
         paperCheckpoint = position;
