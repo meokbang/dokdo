@@ -43,7 +43,15 @@ public sealed class QuestGuideController : MonoBehaviour
 
     public float RemainingGuideTime { get; private set; }
 
-    public void ShowGuideFor(float seconds) => RemainingGuideTime = Mathf.Max(0f, seconds);
+    float guideDuration;
+    float timeAlpha;
+
+    public void ShowGuideFor(float seconds)
+    {
+        guideDuration = Mathf.Max(0f, seconds);
+        RemainingGuideTime = guideDuration;
+        timeAlpha = 0f;
+    }
 
     void Start()
     {
@@ -114,6 +122,17 @@ public sealed class QuestGuideController : MonoBehaviour
             player.InputBlocked || DialogueSystem.AnyDialogueOpen || ChiefDialogue.IsTransitioning ||
             MapTransitionManager.IsTravelInProgress) return;
         RemainingGuideTime = Mathf.Max(0f, RemainingGuideTime - Time.deltaTime);
+    float fadeIn = Mathf.Min(0.25f, guideDuration * 0.5f);
+    float fadeOut = Mathf.Min(0.4f, guideDuration * 0.5f);
+    float elapsed = guideDuration - RemainingGuideTime;
+
+    float appear = Mathf.SmoothStep(
+        0f, 1f, elapsed / Mathf.Max(0.001f, fadeIn));
+
+    float disappear = Mathf.SmoothStep(
+        0f, 1f, RemainingGuideTime / Mathf.Max(0.001f, fadeOut));
+
+    timeAlpha = Mathf.Min(appear, disappear);
         if (worldCamera == null) worldCamera = Camera.main;
         if (worldCamera == null) return;
 
@@ -199,7 +218,14 @@ public sealed class QuestGuideController : MonoBehaviour
         marker.arrow.anchoredPosition = direction * (badgeDisplaySize * .5f + arrowGap + 13f);
         marker.arrow.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + arrowRotationOffset);
         float distance = Vector2.Distance(player.transform.position, worldPosition);
-        marker.group.alpha = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(hiddenDistance, Mathf.Max(hiddenDistance + .1f, fullVisibilityDistance), distance));
+        float distanceAlpha = Mathf.SmoothStep(
+    0f, 1f,
+    Mathf.InverseLerp(
+        hiddenDistance,
+        Mathf.Max(hiddenDistance + 0.1f, fullVisibilityDistance),
+        distance));
+
+marker.group.alpha = distanceAlpha * timeAlpha;
         marker.root.gameObject.SetActive(marker.group.alpha > .001f);
     }
 

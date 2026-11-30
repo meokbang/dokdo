@@ -76,12 +76,13 @@ public class DialogueChoiceView : MonoBehaviour
             rt.anchoredPosition = new Vector2(0f, -i * (height + spacing));
             labels[i].font = font;
             labels[i].fontSizeMax = centered ? 24f : Mathf.Min(fontSize, height * 0.42f);
-            labels[i].fontSizeMin = Mathf.Min(centered ? 18f : 10f, labels[i].fontSizeMax);
+            labels[i].fontSizeMin = Mathf.Min(centered ? 14f : 10f, labels[i].fontSizeMax);
             labels[i].fontSize = labels[i].fontSizeMax;
             labels[i].text = (i < 9 ? (i + 1) + ". " : "") + PlayerIdentity.ResolveText(choices[i]?.text);
-            labels[i].rectTransform.offsetMin = new Vector2(centered ? centeredTextLeftPadding : 24f, 4f);
+            labels[i].rectTransform.offsetMin = new Vector2(centered ? Mathf.Max(44f, centeredTextLeftPadding) : 24f, centered ? 14f : 4f);
+            labels[i].rectTransform.offsetMax = new Vector2(centered ? -44f : -18f, centered ? -14f : -4f);
             labels[i].color = centered ? Color.black : textColor;
-            labels[i].overflowMode = centered ? TextOverflowModes.Overflow : TextOverflowModes.Ellipsis;
+            labels[i].overflowMode = centered ? TextOverflowModes.Truncate : TextOverflowModes.Ellipsis;
         }
         root.gameObject.SetActive(true);
         Refresh();

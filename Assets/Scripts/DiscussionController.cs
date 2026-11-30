@@ -138,11 +138,37 @@ public class DiscussionController : MonoBehaviour
         choiceHost.gameObject.SetActive(true);
         choiceTitle.text = title;
         var choices = Array.ConvertAll(options, s => new DialogueDatabase.Choice { text = s });
-        choiceView.Show(choiceHost, font, choices, choose, true, new Vector2(160f, 80f));
+        choiceView.Show(choiceHost, font, choices, choose, true, new Vector2(116f, 68f));
     }
 
     void LayoutSelectionUI()
     {
+        // 검정 글자가 맵 위에 묻히지 않도록 토론 안내판만 불투명하게 합니다.
+        foreach (var image in GetComponentsInChildren<UnityEngine.UI.Image>(true))
+            if (image.name.EndsWith(" Background") || image.gameObject == historyHint)
+                image.color = new Color(.96f, .91f, .8f, 1f);
+        if (historyHint != null)
+        {
+            var hintRect = historyHint.GetComponent<RectTransform>();
+            hintRect.anchorMin = new Vector2(.22f, 1f);
+            hintRect.anchorMax = new Vector2(.78f, 1f);
+            hintRect.pivot = new Vector2(.5f, 1f);
+            hintRect.anchoredPosition = new Vector2(0, -12f);
+            hintRect.sizeDelta = new Vector2(0, 32f);
+            var hintText = historyHint.GetComponentInChildren<TMP_Text>(true);
+            if (hintText != null)
+            {
+                hintText.rectTransform.anchorMin = Vector2.zero;
+                hintText.rectTransform.anchorMax = Vector2.one;
+                hintText.rectTransform.offsetMin = new Vector2(12, 6);
+                hintText.rectTransform.offsetMax = new Vector2(-12, -6);
+                hintText.enableAutoSizing = true;
+                hintText.fontSizeMin = 12;
+                hintText.fontSizeMax = 20;
+                hintText.alignment = TextAlignmentOptions.Center;
+                hintText.color = Color.black;
+            }
+        }
         // 위에서부터 기록 안내, 질문, 선택지, 조작 안내의 공간을 구분한다.
         if (evidenceView != null)
             PlaceHeader(evidenceView.transform.Find("SelectedEvidence Background") as RectTransform);
@@ -165,8 +191,8 @@ public class DiscussionController : MonoBehaviour
         header.anchorMin = new Vector2(.06f, 1f);
         header.anchorMax = new Vector2(.94f, 1f);
         header.pivot = new Vector2(.5f, 1f);
-        header.anchoredPosition = new Vector2(0f, -84f);
-        header.sizeDelta = new Vector2(0f, 56f);
+        header.anchoredPosition = new Vector2(0f, -56f);
+        header.sizeDelta = new Vector2(0f, 48f);
     }
 
     public void ChooseStatement(int index)
