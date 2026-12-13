@@ -78096,6 +78096,10 @@ PrefabInstance:
       propertyPath: m_Colors.m_HighlightedColor.r
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7543014027571715903, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7581363261535012223, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_SizeDelta.x
       value: 88

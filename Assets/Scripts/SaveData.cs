@@ -22,6 +22,7 @@ public class SaveData
     public bool evidenceTutorialShown;
     public int questGuideVillagerMask;
     public bool cleanupNoticeCompleted;
+    public string trackedQuestId;
     public bool villageDiscussionEntered;
     public int discussionVictoryStage;
     public int discussionCrowdMask;

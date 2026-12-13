@@ -162,7 +162,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
     {
         if (!IsOpen || !LookUnlocked || guide == null) return;
         Close();
-        guide.ShowGuideFor(5f);
+        guide.ShowLocationGuide();
     }
 
     public void MakeNoise()

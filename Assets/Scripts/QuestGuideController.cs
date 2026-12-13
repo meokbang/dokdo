@@ -32,6 +32,8 @@ public sealed class QuestGuideController : MonoBehaviour
         public RectTransform root, arrow;
         public Image badge;
         public CanvasGroup group;
+        public Vector2 projectedTarget;
+        public bool outside;
     }
     readonly List<Marker> markers = new();
     Move player;
@@ -40,11 +42,26 @@ public sealed class QuestGuideController : MonoBehaviour
     RectTransform canvasRect;
     GameObject canvasObject;
     TrashPickup[] cleanupTargets;
+    readonly List<Transform> trackedTargets = new();
+    string cachedQuestId;
+    float nextTargetRefresh;
+    Rect markerSafeRect;
 
     public float RemainingGuideTime { get; private set; }
 
     float guideDuration;
     float timeAlpha;
+
+    /// <summary>위치 찾기 버튼과 퀵슬롯이 공유하는 5초 안내입니다.</summary>
+    public void ShowLocationGuide()
+    {
+        // 직접 고른 퀘스트가 없으면 청소 단계의 쓰레기를 모두 안내합니다.
+        if (string.IsNullOrEmpty(QuestGuideState.TrackedQuestId) &&
+            ChiefDialogue.Progress >= ChiefDialogue.Stage.GlovesGiven &&
+            QuestRegistry.GetState(ChiefDialogue.QuestId) == QuestState.Active)
+            QuestGuideState.TrackQuest(ChiefDialogue.QuestId);
+        ShowGuideFor(5f);
+    }
 
     public void ShowGuideFor(float seconds)
     {
@@ -118,23 +135,32 @@ public sealed class QuestGuideController : MonoBehaviour
     void LateUpdate()
     {
         foreach (var marker in markers) marker.root.gameObject.SetActive(false);
+        string trackedId = QuestGuideState.TrackedQuestId;
+        if (!string.IsNullOrEmpty(trackedId) && QuestRegistry.GetState(trackedId) != QuestState.Active)
+        {
+            QuestGuideState.StopTracking();
+            trackedId = null;
+        }
+        bool tracking = !string.IsNullOrEmpty(trackedId);
         if (player == null || canvasRect == null || RemainingGuideTime <= 0f ||
             player.InputBlocked || DialogueSystem.AnyDialogueOpen || ChiefDialogue.IsTransitioning ||
             MapTransitionManager.IsTravelInProgress) return;
         RemainingGuideTime = Mathf.Max(0f, RemainingGuideTime - Time.deltaTime);
-    float fadeIn = Mathf.Min(0.25f, guideDuration * 0.5f);
-    float fadeOut = Mathf.Min(0.4f, guideDuration * 0.5f);
-    float elapsed = guideDuration - RemainingGuideTime;
-
-    float appear = Mathf.SmoothStep(
-        0f, 1f, elapsed / Mathf.Max(0.001f, fadeIn));
-
-    float disappear = Mathf.SmoothStep(
-        0f, 1f, RemainingGuideTime / Mathf.Max(0.001f, fadeOut));
-
-    timeAlpha = Mathf.Min(appear, disappear);
+        float fadeIn = Mathf.Min(0.25f, guideDuration * 0.5f);
+        // 전체 표시 시간 안에서 마지막 1.5초 동안 부드럽게 사라집니다.
+        float fadeOut = Mathf.Min(1.5f, guideDuration * 0.5f);
+        float elapsed = guideDuration - RemainingGuideTime;
+        float appear = Mathf.SmoothStep(0f, 1f, elapsed / Mathf.Max(0.001f, fadeIn));
+        float disappear = Mathf.SmoothStep(0f, 1f, RemainingGuideTime / Mathf.Max(0.001f, fadeOut));
+        timeAlpha = Mathf.Min(appear, disappear);
         if (worldCamera == null) worldCamera = Camera.main;
         if (worldCamera == null) return;
+        if (tracking)
+        {
+            // 추적할 퀘스트 선택은 유지하고, 표시만 종료해 다음 퀵슬롯 사용 때 다시 안내합니다.
+            ShowTrackedQuest(trackedId);
+            return;
+        }
 
         Transform seaLion = seaLionEncounter != null ? seaLionEncounter.GuideTarget : null;
         if (seaLion != null)
@@ -180,6 +206,93 @@ public sealed class QuestGuideController : MonoBehaviour
         }
     }
 
+    /// <summary>퀘스트에 지정한 대상 종류로 남은 목표 목록을 갱신합니다.</summary>
+    void ShowTrackedQuest(string questId)
+    {
+        var quest = QuestRegistry.GetDefinition(questId);
+        if (quest == null) return;
+        if (cachedQuestId != questId || Time.unscaledTime >= nextTargetRefresh)
+        {
+            cachedQuestId = questId;
+            nextTargetRefresh = Time.unscaledTime + .25f;
+            trackedTargets.Clear();
+            switch (quest.TrackingTarget)
+            {
+                case QuestTrackingTarget.FieldTrash:
+                    // 가장 가까운 한 개가 아니라 현재 씬에 남은 쓰레기를 전부 안내합니다.
+                    foreach (var trash in FindObjectsByType<TrashPickup>(FindObjectsSortMode.None))
+                        if (trash.gameObject.scene == gameObject.scene && trash.gameObject.activeInHierarchy)
+                            trackedTargets.Add(trash.transform);
+                    break;
+                case QuestTrackingTarget.RockyTrash:
+                    foreach (var controller in FindObjectsByType<TrashCleanupQuestController>(FindObjectsSortMode.None))
+                        if (controller.gameObject.scene == gameObject.scene)
+                            foreach (var trash in controller.ActiveTrash)
+                                if (trash != null && trash.activeInHierarchy) trackedTargets.Add(trash.transform);
+                    if (trackedTargets.Count == 0)
+                        foreach (var npc in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                            if (npc.gameObject.scene == gameObject.scene && npc.name == "Rocky")
+                                trackedTargets.Add(npc);
+                    break;
+                case QuestTrackingTarget.Storage:
+                    if (storageDoor != null) trackedTargets.Add(storageDoor);
+                    break;
+                case QuestTrackingTarget.SeaLion:
+                    if (seaLionEncounter != null && seaLionEncounter.GuideTarget != null)
+                        trackedTargets.Add(seaLionEncounter.GuideTarget);
+                    break;
+            }
+        }
+        Sprite badge = quest.TrackingTarget == QuestTrackingTarget.Storage ? bookBadge :
+            quest.TrackingTarget == QuestTrackingTarget.SeaLion ? conversationBadge : cleanupBadge;
+        int index = 0;
+        foreach (var target in trackedTargets)
+            if (target != null && target.gameObject.activeInHierarchy)
+                ShowMarker(index++, target.position, badge != null ? badge : arrowSprite);
+        SpreadTrackedMarkers();
+    }
+
+    /// <summary>동일한 화면 가장자리의 표시는 순서대로 정렬해 서로 겹치지 않게 합니다.</summary>
+    void SpreadTrackedMarkers()
+    {
+        for (int side = 0; side < 4; side++)
+        {
+            var edge = new List<Marker>();
+            foreach (var marker in markers)
+            {
+                if (!marker.outside || !marker.root.gameObject.activeSelf) continue;
+                Vector2 p = marker.root.anchoredPosition;
+                int markerSide = Mathf.Abs(p.x - markerSafeRect.xMin) < .1f ? 0 :
+                    Mathf.Abs(p.x - markerSafeRect.xMax) < .1f ? 1 :
+                    Mathf.Abs(p.y - markerSafeRect.yMin) < .1f ? 2 : 3;
+                if (markerSide == side) edge.Add(marker);
+            }
+            if (edge.Count < 2) continue;
+            bool vertical = side < 2;
+            edge.Sort((a, b) => (vertical ? a.root.anchoredPosition.y : a.root.anchoredPosition.x)
+                .CompareTo(vertical ? b.root.anchoredPosition.y : b.root.anchoredPosition.x));
+            float min = vertical ? markerSafeRect.yMin : markerSafeRect.xMin;
+            float max = vertical ? markerSafeRect.yMax : markerSafeRect.xMax;
+            float gap = Mathf.Min(badgeDisplaySize + 4f, (max - min) / (edge.Count - 1));
+            float center = 0f;
+            foreach (var marker in edge) center += vertical ? marker.root.anchoredPosition.y : marker.root.anchoredPosition.x;
+            float start = Mathf.Clamp(center / edge.Count - gap * (edge.Count - 1) * .5f,
+                min, Mathf.Max(min, max - gap * (edge.Count - 1)));
+            for (int i = 0; i < edge.Count; i++)
+            {
+                var marker = edge[i];
+                Vector2 position = marker.root.anchoredPosition;
+                if (vertical) position.y = start + gap * i;
+                else position.x = start + gap * i;
+                marker.root.anchoredPosition = position;
+                Vector2 direction = (marker.projectedTarget - position).normalized;
+                marker.arrow.anchoredPosition = direction * (badgeDisplaySize * .5f + arrowGap + 13f);
+                marker.arrow.localRotation = Quaternion.Euler(0, 0,
+                    Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + arrowRotationOffset);
+            }
+        }
+    }
+
     public static Vector2 ClampToEdge(Vector2 point, Rect safeRect)
     {
         if (safeRect.Contains(point)) return point;
@@ -191,7 +304,9 @@ public sealed class QuestGuideController : MonoBehaviour
 
     void ShowMarker(int index, Vector3 worldPosition, Sprite sprite)
     {
-        if (index >= markers.Count || sprite == null) return;
+        if (sprite == null) return;
+        // 목표 수만큼 표시를 늘려 재사용하므로 쓰레기가 3개를 넘어도 동시에 안내합니다.
+        while (index >= markers.Count) markers.Add(CreateMarker(markers.Count));
         var marker = markers[index];
         Vector3 screen = worldCamera.WorldToScreenPoint(worldPosition + Vector3.up * worldHeightOffset);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out var local);
@@ -200,8 +315,11 @@ public sealed class QuestGuideController : MonoBehaviour
         RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, viewport.max, null, out var max);
         float margin = badgeDisplaySize * .5f + arrowGap + 28f;
         var safe = Rect.MinMaxRect(min.x + margin, min.y + margin, max.x - margin, max.y - margin);
+        markerSafeRect = safe;
         bool outside = screen.z <= 0 || !safe.Contains(local);
+        marker.outside = outside;
         if (screen.z <= 0) local = safe.center - (local - safe.center);
+        marker.projectedTarget = local;
         Vector2 position = outside ? ClampToEdge(local, safe) : local;
         // 화면 밖에서는 배지→목표, 화면 안에서는 배지→실제 목표 지점을 가리킵니다.
         Vector2 direction;
@@ -225,7 +343,8 @@ public sealed class QuestGuideController : MonoBehaviour
         Mathf.Max(hiddenDistance + 0.1f, fullVisibilityDistance),
         distance));
 
-marker.group.alpha = distanceAlpha * timeAlpha;
+        // 직접 추적한 대상은 가까이 있어도 숨기지 않고 남은 목표를 모두 표시합니다.
+        marker.group.alpha = (string.IsNullOrEmpty(QuestGuideState.TrackedQuestId) ? distanceAlpha : 1f) * timeAlpha;
         marker.root.gameObject.SetActive(marker.group.alpha > .001f);
     }
 
