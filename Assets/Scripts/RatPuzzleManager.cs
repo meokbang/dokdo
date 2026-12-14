@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -27,65 +27,113 @@ public class RatPuzzleManager : MonoBehaviour
     readonly List<UnityEngine.Tilemaps.Tilemap> groundTilemaps = new List<UnityEngine.Tilemaps.Tilemap>();
     float nextDetectionTime;
     bool initialized;
-    bool noiseRunning;
-    GameObject fallingRat;
+
+    [Header("시끄럽게 하기")]
+    [SerializeField, Min(1f)] float chargeDistance = 8f;
+    [SerializeField, Min(.1f)] float chargeDuration = .75f;
+    readonly List<GameObject> knockedAway = new();
+    GameObject chargeEffects;
 
     public void MakeNoise()
     {
         if (player == null || IsCatchingPlayer) return;
-        noiseRunning = true;
-        StartCoroutine(NoiseRoutine());
+        BeginReturn(resetPuzzle: true, summonRat: true);
     }
 
-    IEnumerator NoiseRoutine()
+    IEnumerator ChargeAtPlayer()
     {
-        player.SetRatInteractionBlocked(true);
-        PlayTimeManager.Instance?.SetPaused("RatNoise", true);
-        try
+        // 원래 쥐가 모두 사라져도 초기 배치의 방향별 그림은 사용할 수 있습니다.
+        var template = rats.Find(s => s.rat != null)?.rat;
+        if (template == null) yield break;
+        Vector3 target = player.transform.position;
+        Vector3 direction = target.x < EntrancePosition.x + 10f ? Vector3.left : Vector3.right;
+        Vector3 start = target - direction * chargeDistance;
+        chargeEffects = new GameObject("NoiseCharge");
+        chargeEffects.transform.SetParent(transform, false);
+        var runner = CreateEffect("SummonedRat", start);
+        runner.sprite = direction.x < 0 ? template.westSprite : template.eastSprite;
+        var source = template.GetComponentInChildren<SpriteRenderer>(true);
+        runner.transform.localScale = source.transform.lossyScale * 1.6f;
+        runner.sortingLayerID = source.sortingLayerID;
+        runner.sortingOrder = 30000;
+
+        // 한 프레임에 여러 칸을 이동해도 지나간 경로 전체를 검사합니다.
+        Physics2D.SyncTransforms();
+        Vector2 size = runner.bounds.size;
+        float elapsed = 0f;
+        while (elapsed < chargeDuration)
         {
-            SpriteRenderer source = null;
-            foreach (var state in rats)
-                if (state.rat != null && (source = state.rat.GetComponentInChildren<SpriteRenderer>(true)) != null) break;
-            fallingRat = new GameObject("NoiseFallingRat", typeof(SpriteRenderer));
-            fallingRat.transform.SetParent(transform, false);
-            var sprite = fallingRat.GetComponent<SpriteRenderer>();
-            if (source != null)
-            {
-                sprite.sprite = source.sprite;
-                sprite.sortingLayerID = source.sortingLayerID;
-                sprite.sortingOrder = source.sortingOrder + 100;
-                fallingRat.transform.localScale = source.transform.lossyScale * 1.5f;
-            }
-            Vector3 target = player.transform.position;
-            for (float elapsed = 0; elapsed < .7f; elapsed += Time.unscaledDeltaTime)
-            {
-                float t = Mathf.Clamp01(elapsed / .7f);
-                fallingRat.transform.position = target + Vector3.up * (6f * (1f - t * t));
-                fallingRat.transform.rotation = Quaternion.Euler(0, 0, t * 360f);
-                yield return null;
-            }
-            // 머리 위에 떨어진 뒤 통통 튀는 간단한 공격 연출.
-            for (float elapsed = 0; elapsed < .35f; elapsed += Time.unscaledDeltaTime)
-            {
-                float t = elapsed / .35f;
-                fallingRat.transform.position = target + new Vector3(t * .5f, Mathf.Sin(t * Mathf.PI) * .8f, 0);
-                yield return null;
-            }
-            ReturnPlayerAfterCatch();
+            elapsed += Time.unscaledDeltaTime;
+            Vector3 next = Vector3.Lerp(start, target, elapsed / chargeDuration);
+            Vector3 previous = runner.transform.position;
+            foreach (var hit in Physics2D.BoxCastAll(runner.bounds.center, size, 0f, direction, (next - previous).magnitude))
+                KnockAway(hit.collider, direction);
+            runner.transform.position = next;
+            yield return null;
         }
-        finally { ClearNoise(); }
+        yield return new WaitForSecondsRealtime(.12f);
     }
 
-    void ClearNoise()
+    SpriteRenderer CreateEffect(string effectName, Vector3 position)
     {
-        if (fallingRat != null) Destroy(fallingRat);
-        fallingRat = null;
-        if (noiseRunning && !returningAfterCatch && player != null) player.SetRatInteractionBlocked(false);
-        noiseRunning = false;
-        PlayTimeManager.Instance?.SetPaused("RatNoise", false);
+        var effect = new GameObject(effectName, typeof(SpriteRenderer));
+        effect.transform.SetParent(chargeEffects.transform, false);
+        effect.transform.position = position;
+        return effect.GetComponent<SpriteRenderer>();
+    }
+
+    void KnockAway(Collider2D hit, Vector3 direction)
+    {
+        if (hit == null || hit.gameObject.scene != gameObject.scene) return;
+        // 지형, NPC, 체크포인트는 통과만 합니다.
+        Component obstacle = hit.GetComponentInParent<PushableRock>();
+        if (obstacle == null) obstacle = hit.GetComponentInParent<RatObstacle>();
+        if (obstacle == null) obstacle = hit.GetComponentInParent<TrashPickup>();
+        if (obstacle == null) obstacle = hit.GetComponentInParent<RatController>();
+        if (obstacle == null || !obstacle.gameObject.activeInHierarchy) return;
+        knockedAway.Add(obstacle.gameObject);
+        foreach (var source in obstacle.GetComponentsInChildren<SpriteRenderer>())
+        {
+            if (!source.enabled || source.sprite == null) continue;
+            var copy = CreateEffect("Knockback", source.transform.position);
+            copy.sprite = source.sprite;
+            copy.color = source.color;
+            copy.flipX = source.flipX;
+            copy.flipY = source.flipY;
+            copy.transform.rotation = source.transform.rotation;
+            copy.transform.localScale = source.transform.lossyScale;
+            copy.sortingLayerID = source.sortingLayerID;
+            copy.sortingOrder = 29999;
+            StartCoroutine(FlyAway(copy, direction));
+        }
+        obstacle.gameObject.SetActive(false);
+    }
+
+    IEnumerator FlyAway(SpriteRenderer copy, Vector3 direction)
+    {
+        Vector3 origin = copy.transform.position;
+        Color color = copy.color;
+        for (float elapsed = 0; elapsed < .35f && copy != null; elapsed += Time.unscaledDeltaTime)
+        {
+            float t = elapsed / .35f;
+            copy.transform.position = origin + direction * (2f * t) + Vector3.up * (3f * t * (2f - t));
+            copy.transform.Rotate(0, 0, -direction.x * 720f * Time.unscaledDeltaTime);
+            copy.color = Color.Lerp(color, Color.clear, t * t);
+            yield return null;
+        }
+        if (copy != null) Destroy(copy.gameObject);
+    }
+
+    void ClearCharge()
+    {
+        if (chargeEffects != null) Destroy(chargeEffects);
+        chargeEffects = null;
+        foreach (var obstacle in knockedAway)
+            if (obstacle != null) obstacle.SetActive(true);
+        knockedAway.Clear();
     }
     /// <summary>한 쥐가 포획 연출 중이면 다른 쥐의 중복 발견을 막습니다.</summary>
-    public bool IsCatchingPlayer => noiseRunning || returningAfterCatch || rats.Exists(state => state.rat != null && state.rat.IsCatchingPlayer);
+    public bool IsCatchingPlayer => returningAfterCatch || rats.Exists(state => state.rat != null && state.rat.IsCatchingPlayer);
     bool hasPaperCheckpoint;
     Vector2 paperCheckpoint;
 
@@ -252,14 +300,14 @@ public class RatPuzzleManager : MonoBehaviour
 
     public void ReturnPlayerAfterCleanup() => BeginReturn(resetPuzzle: false);
 
-    void BeginReturn(bool resetPuzzle)
+    void BeginReturn(bool resetPuzzle, bool summonRat = false)
     {
         if (returningAfterCatch || player == null) return;
         returningAfterCatch = true;
-        StartCoroutine(ReturnWithFade(resetPuzzle));
+        StartCoroutine(ReturnWithFade(resetPuzzle, summonRat));
     }
 
-    IEnumerator ReturnWithFade(bool resetPuzzle)
+    IEnumerator ReturnWithFade(bool resetPuzzle, bool summonRat)
     {
         player.SetRatInteractionBlocked(true);
         PlayTimeManager.Instance?.SetPaused("RatCatch", true);
@@ -279,7 +327,9 @@ public class RatPuzzleManager : MonoBehaviour
         catchBlack.raycastTarget = true;
         try
         {
+            if (summonRat) yield return ChargeAtPlayer();
             yield return FadeAfterCatch(0f, 1f);
+            ClearCharge();
             // 청소를 마쳤을 때는 종이 체크포인트 대신 퍼즐 입구로 돌아갑니다.
             if (resetPuzzle)
                 ResetPuzzle();
@@ -314,6 +364,7 @@ public class RatPuzzleManager : MonoBehaviour
 
     void ClearCatchFade()
     {
+        ClearCharge();
         if (returningAfterCatch)
         {
             if (player != null) player.SetRatInteractionBlocked(false);
@@ -330,7 +381,6 @@ public class RatPuzzleManager : MonoBehaviour
     {
         StopAllCoroutines();
         ClearCatchFade();
-        ClearNoise();
     }
 
     public void ResetPuzzle(bool resetPlayer = true)
