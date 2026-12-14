@@ -554,7 +554,6 @@ public sealed class MenuNavigationController : MonoBehaviour
         questNextPageButton = Find("QuestWindow/PageRight(RightArrow)")?.GetComponent<UButton>();
         noQuestMessage = Find("QuestWindow/NoQuestMessage")?.GetComponent<Text>();
         questPageNumber = Find("QuestWindow/PageNumber")?.GetComponent<Text>();
-        LayoutQuestFooter();
         questName = Find("QuestWindow/QuestName")?.GetComponent<Text>();
         questPrize = Find("QuestWindow/QuestPrize")?.GetComponent<Text>();
         questLocation = Find("QuestWindow/QuestLocation")?.GetComponent<Text>();
@@ -583,60 +582,15 @@ public sealed class MenuNavigationController : MonoBehaviour
         RefreshQuestPage();
     }
 
-    /// <summary>기존 창에서도 설명 아래에 위치 찾기 버튼을 준비합니다.</summary>
+    /// <summary>Hierarchy에 배치한 위치 찾기 버튼에 동작만 연결합니다.</summary>
     private void EnsureQuestLocationButton()
     {
-        if (showLocationButton == null && questBackButton != null)
-        {
-            // 장식용 자식이나 뒤로가기 이벤트를 복사하지 않고 새 버튼만 만듭니다.
-            showLocationButton = new GameObject("ShowLocation", typeof(RectTransform),
-                typeof(UnityEngine.UI.Image), typeof(UButton));
-            showLocationButton.transform.SetParent(questWindow.transform, false);
-        }
         if (showLocationButton == null) return;
-        var rect = showLocationButton.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-        rect.anchoredPosition = new Vector2(-30f, -112f);
-        rect.sizeDelta = new Vector2(156f, 36f);
-        rect.localScale = Vector3.one;
-        var image = showLocationButton.GetComponent<UnityEngine.UI.Image>();
-        var artwork = Find("Menu/QuestMenuButton")?.GetComponent<UnityEngine.UI.Image>();
-        if (image != null)
-        {
-            image.sprite = artwork != null ? artwork.sprite : questBackButton.GetComponent<UnityEngine.UI.Image>()?.sprite;
-            image.color = Color.white;
-            image.type = UnityEngine.UI.Image.Type.Simple;
-            image.raycastTarget = true;
-        }
         var button = showLocationButton.GetComponent<UButton>();
-        if (button == null) button = showLocationButton.AddComponent<UButton>();
-        // 뒤로가기에서 복사한 기존 이벤트를 제거해 추적만 실행합니다.
-        button.onClick = new UButton.ButtonClickedEvent();
+        if (button == null) return;
+        // 위치·크기·글자 스타일은 Inspector 값을 유지하고 중복 이벤트만 방지합니다.
+        button.onClick.RemoveListener(TrackDisplayedQuest);
         button.onClick.AddListener(TrackDisplayedQuest);
-        var label = showLocationButton.GetComponentInChildren<Text>(true);
-        if (label == null)
-        {
-            var textObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            textObject.transform.SetParent(showLocationButton.transform, false);
-            label = textObject.GetComponent<Text>();
-            if (questName != null)
-            {
-                label.font = questName.font;
-                label.fontStyle = questName.fontStyle;
-                label.color = questName.color;
-            }
-        }
-        if (label != null)
-        {
-            label.text = "위치 찾기";
-            label.fontSize = 16;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.raycastTarget = false;
-            label.rectTransform.anchorMin = Vector2.zero;
-            label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = new Vector2(4f, 2f);
-            label.rectTransform.offsetMax = new Vector2(-4f, -2f);
-        }
     }
 
     private void TrackDisplayedQuest()
@@ -649,30 +603,6 @@ public sealed class MenuNavigationController : MonoBehaviour
         CloseAll();
     }
 
-    private void LayoutQuestFooter()
-    {
-        PlaceQuestFooter(questPreviousPageButton, -180f);
-        PlaceQuestFooter(questNextPageButton, 0f);
-        if (questPageNumber != null)
-        {
-            var rect = questPageNumber.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0f);
-            rect.pivot = new Vector2(.5f, .5f);
-            rect.anchoredPosition = new Vector2(-90f, 46f);
-        }
-        if (questBackButton != null)
-        {
-            var rect = questBackButton.GetComponent<RectTransform>();
-            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
-            rect.pivot = new Vector2(1f, 0f);
-            rect.anchoredPosition = new Vector2(-36f, 20f);
-            rect.sizeDelta = new Vector2(140f, 52f);
-            // Sliced 이미지의 최소 테두리 크기가 버튼 영역 밖으로 번지는 것을 방지한다.
-            var image = questBackButton.GetComponent<UnityEngine.UI.Image>();
-            if (image != null) image.type = UnityEngine.UI.Image.Type.Simple;
-        }
-    }
-
     private void FitQuestWindow()
     {
         if (questWindow == null || !questWindow.activeInHierarchy) return;
@@ -683,16 +613,6 @@ public sealed class MenuNavigationController : MonoBehaviour
         float scale = Mathf.Min(1f, Mathf.Max(1f, parent.rect.width - 24f) / rect.rect.width,
             Mathf.Max(1f, parent.rect.height - 24f) / rect.rect.height);
         rect.localScale = Vector3.one * scale;
-    }
-
-    private static void PlaceQuestFooter(UButton button, float x)
-    {
-        if (button == null) return;
-        var rect = button.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0f);
-        rect.pivot = new Vector2(.5f, .5f);
-        rect.anchoredPosition = new Vector2(x, 46f);
-        rect.sizeDelta = new Vector2(75f, 42f);
     }
 
     /// <summary>현재 진행 중인 퀘스트 수는 QuestRegistry의 목록을 기준으로 계산합니다.</summary>
@@ -862,25 +782,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         var parent = Find("SettingsMenu/GeneralSettingsWindow")?.transform;
         if (parent == null) return;
         var label = parent.Find("QuestGuideLabel")?.GetComponent<Text>();
-        var templateLabel = parent.Find("GeneralSettingsName1 (1)")?.GetComponent<Text>();
-        var templateButton = parent.Find("OnOffbutton1")?.GetComponent<UButton>();
-        if (label == null && templateLabel != null)
-        {
-            label = Instantiate(templateLabel, parent);
-            label.name = "QuestGuideLabel";
-            label.rectTransform.anchoredPosition += new Vector2(12f, -75f);
-            label.text = "퀘스트 위치 화살표";
-            label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 16;
-        }
         questGuideToggle = parent.Find("QuestGuideToggle")?.GetComponent<UButton>();
-        if (questGuideToggle == null && templateButton != null)
-        {
-            questGuideToggle = Instantiate(templateButton, parent);
-            questGuideToggle.name = "QuestGuideToggle";
-            questGuideToggle.GetComponent<RectTransform>().anchoredPosition += Vector2.down * 75f;
-            questGuideToggle.onClick = new UButton.ButtonClickedEvent();
-        }
         if (questGuideToggle == null) return;
         questGuideToggle.onClick.RemoveListener(ToggleQuestGuide);
         questGuideToggle.onClick.AddListener(ToggleQuestGuide);
