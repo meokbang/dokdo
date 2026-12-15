@@ -13,6 +13,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
     int selectedSlot;
     int openedFrame;
     RectTransform wheel;
+    GameObject notebookUnreadBadge;
     public int SelectedSlot => selectedSlot;
     public Move player;
     public QuestGuideController guide;
@@ -37,9 +38,22 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         lookButton.onClick.AddListener(Look);
         noiseButton.onClick.AddListener(MakeNoise);
         closeButton.onClick.AddListener(Close);
-        if (notebookButton != null) notebookButton.onClick.AddListener(OpenNotebook);
+        if (notebookButton != null)
+        {
+            notebookButton.onClick.AddListener(OpenNotebook);
+            notebookUnreadBadge = NotebookNoticeBadge.Create(notebookButton.transform, selectionText != null ? selectionText.font : null);
+        }
+        NotebookProgress.Changed += RefreshNotebookNotice;
+        RefreshNotebookNotice();
         panel.SetActive(false);
     }
+
+    void RefreshNotebookNotice()
+    {
+        if (notebookUnreadBadge != null) notebookUnreadBadge.SetActive(NotebookProgress.HasUnread);
+    }
+
+    void OnDestroy() { NotebookProgress.Changed -= RefreshNotebookNotice; }
 
     void Update()
     {

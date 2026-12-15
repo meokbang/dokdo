@@ -105,6 +105,10 @@ public class NotebookController : MonoBehaviour
         new Vector2Int(1, 3), new Vector2Int(0, 5), new Vector2Int(5, 6)
     };
     RectTransform[][] cards;
+    GameObject[] unreadBadges;
+    float[][] revealTimes;
+    static readonly Color CardColor = new Color(1f, 1f, 1f, .35f);
+    const float RevealDuration = 2f;
     bool dragging;
     Vector2 previousPointer;
     TextMeshProUGUI[] counters;
@@ -202,7 +206,47 @@ public class NotebookController : MonoBehaviour
             bool inside = circle.gameObject.activeInHierarchy && !dragging && RectTransformUtility.ScreenPointToLocalPointInRectangle(circle, pointer, null, out Vector2 local)
                 && local.sqrMagnitude <= Mathf.Pow(circle.rect.width * 0.5f, 2f);
             details[i].gameObject.SetActive(inside);
+            if (inside) RevealUnreadTopic(i);
         }
+        UpdateRevealAnimations(Time.unscaledDeltaTime);
+    }
+
+    void RevealUnreadTopic(int topicIndex)
+    {
+        for (int i = 0; i < topics[topicIndex].notes.Length; i++)
+        {
+            if (!NotebookProgress.IsUnread(topicIndex, i) && !NotebookProgress.IsUnread(topicIndex, i, true)) continue;
+            revealTimes[topicIndex][i] = 0f;
+            cards[topicIndex][i].GetComponent<UnityEngine.UI.Image>().color = Color.white;
+            labels[topicIndex][i].alpha = 0f;
+            NotebookProgress.MarkRead(topicIndex, i);
+        }
+    }
+
+    void UpdateRevealAnimations(float deltaTime)
+    {
+        for (int i = 0; i < revealTimes.Length; i++)
+            for (int j = 0; j < revealTimes[i].Length; j++)
+            {
+                if (revealTimes[i][j] < 0f) continue;
+                float elapsed = revealTimes[i][j] += Mathf.Max(0f, deltaTime);
+                float amount = Mathf.SmoothStep(0f, 1f, elapsed / RevealDuration);
+                cards[i][j].GetComponent<UnityEngine.UI.Image>().color = Color.Lerp(Color.white, CardColor, amount);
+                labels[i][j].alpha = Mathf.Clamp01(elapsed / .3f);
+                if (elapsed >= RevealDuration) revealTimes[i][j] = -1f;
+            }
+    }
+
+    void FinishRevealAnimations()
+    {
+        if (revealTimes == null) return;
+        for (int i = 0; i < revealTimes.Length; i++)
+            for (int j = 0; j < revealTimes[i].Length; j++)
+            {
+                revealTimes[i][j] = -1f;
+                cards[i][j].GetComponent<UnityEngine.UI.Image>().color = CardColor;
+                labels[i][j].alpha = 1f;
+            }
     }
 
     void UpdatePan(Vector2 pointer)
@@ -249,6 +293,7 @@ public class NotebookController : MonoBehaviour
         if (isOpen == value) return;
         isOpen = value;
         dragging = false;
+        if (!value) FinishRevealAnimations();
         blockedFrame = Time.frameCount;
         canvas.gameObject.SetActive(value);
         foreach (var detail in details) detail.gameObject.SetActive(false);
@@ -373,6 +418,8 @@ public class NotebookController : MonoBehaviour
         counters = new TextMeshProUGUI[topics.Length];
         labels = new TextMeshProUGUI[topics.Length][];
         cards = new RectTransform[topics.Length][];
+        unreadBadges = new GameObject[topics.Length];
+        revealTimes = new float[topics.Length][];
         var anchors = new[] {
             new Vector2(.5f, .5f),
             new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f),
@@ -400,18 +447,20 @@ public class NotebookController : MonoBehaviour
             var image = circles[i].gameObject.AddComponent<UnityEngine.UI.Image>();
             image.sprite = circleSprite;
             image.raycastTarget = false;
+            unreadBadges[i] = NotebookNoticeBadge.Create(circles[i], font, 30f);
             counters[i] = Label("KnownCount", node, new Vector2(130, 46), new Vector2(0, 88), 27);
             counters[i].alignment = TextAlignmentOptions.Center;
             details[i] = Rect("NoteDetails", node, Vector2.zero, Vector2.zero);
             labels[i] = new TextMeshProUGUI[topics[i].notes.Length];
             cards[i] = new RectTransform[topics[i].notes.Length];
+            revealTimes[i] = new float[topics[i].notes.Length];
             for (int j = 0; j < labels[i].Length; j++)
             {
                 var card = Rect("NoteCard " + (j + 1), details[i], new Vector2(294, 186), Vector2.zero);
                 // 같은 주제의 설명은 원 양옆에 놓고 긴 글은 아래로 늘립니다.
                 card.pivot = new Vector2(.5f, 1f);
                 var cardImage = card.gameObject.AddComponent<UnityEngine.UI.Image>();
-                cardImage.color = new Color(1f, 1f, 1f, .35f);
+                cardImage.color = CardColor;
                 cardImage.raycastTarget = false;
                 cards[i][j] = card;
                 var label = Label("Note " + (j + 1), card, Vector2.zero, Vector2.zero, 21);
@@ -420,6 +469,7 @@ public class NotebookController : MonoBehaviour
                 label.rectTransform.offsetMin = new Vector2(12, 10);
                 label.rectTransform.offsetMax = new Vector2(-12, -10);
                 labels[i][j] = label;
+                revealTimes[i][j] = -1f;
             }
         }
         foreach (var link in TopicLinks)
@@ -440,15 +490,16 @@ public class NotebookController : MonoBehaviour
                 topics[i].notes[j].additionalUnlocked = NotebookProgress.IsUnlocked(i, j, true);
             }
             topicNodes[i].gameObject.SetActive(topics[i].KnownCount > 0);
+            unreadBadges[i].SetActive(NotebookProgress.TopicHasUnread(i));
             counters[i].text = topics[i].KnownCount + " / " + topics[i].notes.Length;
             var nextTop = new[] { 56f, 56f };
             for (int j = 0; j < topics[i].notes.Length; j++)
             {
                 var note = topics[i].notes[j];
-                string text = note.unlocked && !string.IsNullOrEmpty(note.description)
+                string text = note.unlocked && !NotebookProgress.IsUnread(i, j) && !string.IsNullOrEmpty(note.description)
                     ? note.description : "???\n아직 알아내지 못하였다.";
-                if (note.unlocked && !string.IsNullOrEmpty(note.additionalDescription))
-                    text += "\n\n" + (note.additionalUnlocked ? note.additionalDescription : "???");
+                if (note.unlocked && !NotebookProgress.IsUnread(i, j) && !string.IsNullOrEmpty(note.additionalDescription))
+                    text += "\n\n" + (note.additionalUnlocked && !NotebookProgress.IsUnread(i, j, true) ? note.additionalDescription : "???");
                 var label = labels[i][j];
                 label.text = text;
                 var card = cards[i][j];
@@ -468,6 +519,7 @@ public class NotebookController : MonoBehaviour
 
     void OnDisable()
     {
+        FinishRevealAnimations();
         isOpen = false;
         if (canvas != null) canvas.gameObject.SetActive(false);
         if (current == this) current = null;

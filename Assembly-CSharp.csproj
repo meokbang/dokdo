@@ -73,6 +73,7 @@
     <Compile Include="Assets\Scripts\BushDepth.cs" />
     <Compile Include="Assets\Scripts\ExplorationMenuLoader.cs" />
     <Compile Include="Assets\Scripts\NotebookController.cs" />
+    <Compile Include="Assets\Scripts\NotebookNoticeBadge.cs" />
     <Compile Include="Assets\Scripts\NotebookProgress.cs" />
     <Compile Include="Assets\Scripts\Button.cs" />
     <Compile Include="Assets\Scripts\DiscussionController.cs" />
