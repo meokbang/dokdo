@@ -418,6 +418,7 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>대화 엔트리 자체에 지정된 완료 진행도를 적용합니다.</summary>
     void ApplyEntryProgress()
     {
+        if (current != null) NotebookProgress.CompletedDialogue(current.dialogueId);
         if (current != null && current.changeProgressOnFinish) progress = current.progressAfterFinish;
     }
 

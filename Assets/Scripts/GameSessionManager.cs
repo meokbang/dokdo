@@ -17,6 +17,7 @@ public class GameSessionManager : MonoBehaviour
     {
         IsLoadedFromSave = false;
         MainGameIntroductionPlayed = false;
+        NotebookProgress.BeginNewGame();
         PlayerTools.Restore(false);
         GloveRequiredNotice.Restore(false);
         ChiefDialogue.RestoreProgress(0);
@@ -34,6 +35,7 @@ public class GameSessionManager : MonoBehaviour
     {
         // 시작 대사를 끝냈다는 상태만 기록하고 저장 파일은 만들지 않습니다.
         MainGameIntroductionPlayed = true;
+        NotebookProgress.ArrivedOnIsland();
     }
 
     public void StartNewGameInSlot(int slot)
@@ -291,6 +293,7 @@ public class GameSessionManager : MonoBehaviour
             ChiefDialogue.RestoreProgress(data.chiefDialogueStage);
             ChiefDialogue.RestoreVillageArrivalNarration(data.villageArrivalNarrationShown);
             StorageBookState.Restore(data);
+            NotebookProgress.Restore(data);
             MarkLoadedSession();
         }
         else

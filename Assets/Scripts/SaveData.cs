@@ -34,6 +34,9 @@ public class SaveData
     public int samguksagiQuestState;
     public int collectedTrashCount;
     public string[] collectedTrashIds;
+    public bool notebookStateSaved;
+    public int[] notebookUnlockedEntries;
+    public int[] notebookReadEntries;
 
     // 저장 당시 플레이어의 월드 좌표입니다.
     // x, y, z 위치를 함께 보관합니다.

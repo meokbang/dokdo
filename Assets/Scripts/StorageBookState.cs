@@ -89,6 +89,7 @@ public static class StorageBookState
         EnsureOrder();
         data.ownedEvidenceIndices = RelicInventoryController.GetOwnedIndices();
         data.evidenceTutorialShown = DialogueSystem.EvidenceTutorialShown;
+        NotebookProgress.Capture(data);
         QuestGuideState.Capture(data);
         VillageDiscussionEncounter.CaptureVictory(data);
         data.villageDiscussionEntered = VillageDiscussionEncounter.HasEnteredDiscussion;

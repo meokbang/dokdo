@@ -165,6 +165,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         FindPlayer();
         if (conversationStarted && !DialogueSystem.AnyDialogueOpen) conversationStarted = false;
         if (player == null || MapTransitionManager.IsTravelInProgress) return;
+        if (player.transform.position.y > villageArrivalY) NotebookProgress.VisitedVillage();
         if (VictoryStage == 1 || VictoryStage == 3)
         {
             if (!IsAftermathRunning && !player.InputBlocked) StartCoroutine(AfterVictory());

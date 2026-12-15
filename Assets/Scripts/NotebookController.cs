@@ -11,7 +11,7 @@ public class NotebookController : MonoBehaviour
     public class Note
     {
         [TextArea(2, 6)] public string description;
-        [Tooltip("기획용 해금 시점입니다. 게임 진행 조건에는 아직 연결하지 않습니다.")]
+        [Tooltip("메모의 해금 시점입니다. 아직 없는 게임 조건은 연결하지 않습니다.")]
         public string unlockCondition;
         public bool unlocked;
         [TextArea(2, 6)] public string additionalDescription;
@@ -41,7 +41,7 @@ public class NotebookController : MonoBehaviour
 
     static Topic[] CreateDefaultTopics()
     {
-        // 주제별 본문과 이후에 연결할 해금 시점을 등록합니다.
+        // 현재 존재하는 사건은 NotebookProgress에서 연결하고, 이후 챕터의 조건은 잠긴 채로 둡니다.
         return new[] {
             new Topic { title = "독도", notes = new[] {
                 new Note { description = "여기는 아마 독도인 것 같아", unlockCondition = "처음 왔을 때" },
@@ -140,6 +140,7 @@ public class NotebookController : MonoBehaviour
     {
         current = this;
         introRunning = gameObject.scene.path == "Assets/Scenes/a.unity";
+        NotebookProgress.Changed += Refresh;
     }
 
     IEnumerator Start()
@@ -160,7 +161,10 @@ public class NotebookController : MonoBehaviour
         if (gameObject.scene.path == "Assets/Scenes/MainGameScene.unity")
         {
             // 메인씬의 기존 도착 연출을 유지하고 메모장용 시작 대사는 다시 출력하지 않습니다.
-            Unlock(0);
+            while (OpeningSequence.IsRunning || GameSessionManager.Instance != null && GameSessionManager.Instance.IsLoading)
+                yield return null;
+            NotebookProgress.ArrivedOnIsland();
+            NotebookProgress.ReconcileExistingProgress();
             yield break;
         }
         while (dialogue.IsOpen) yield return null;
@@ -171,14 +175,13 @@ public class NotebookController : MonoBehaviour
         }
     }
 
-    void FinishIntroduction() { Unlock(0); introRunning = false; }
+    void FinishIntroduction() { NotebookProgress.ArrivedOnIsland(); introRunning = false; }
 
     public void Unlock(int index)
     {
         // 기존 시작 처리에서 첫 번째 주제의 메모를 여는 동작만 유지합니다.
         if (index < 0 || index >= topics[0].notes.Length) return;
-        topics[0].notes[index].unlocked = true;
-        Refresh();
+        NotebookProgress.Unlock(0, index);
     }
 
     void Update()
@@ -431,6 +434,12 @@ public class NotebookController : MonoBehaviour
         if (counters == null) return;
         for (int i = 0; i < topics.Length; i++)
         {
+            for (int j = 0; j < topics[i].notes.Length; j++)
+            {
+                topics[i].notes[j].unlocked = NotebookProgress.IsUnlocked(i, j);
+                topics[i].notes[j].additionalUnlocked = NotebookProgress.IsUnlocked(i, j, true);
+            }
+            topicNodes[i].gameObject.SetActive(topics[i].KnownCount > 0);
             counters[i].text = topics[i].KnownCount + " / " + topics[i].notes.Length;
             var nextTop = new[] { 56f, 56f };
             for (int j = 0; j < topics[i].notes.Length; j++)
@@ -450,6 +459,11 @@ public class NotebookController : MonoBehaviour
                 nextTop[side] -= height + 16f;
             }
         }
+        foreach (var link in TopicLinks)
+        {
+            var line = connections.Find("TopicConnection " + (link.x + 1) + "-" + (link.y + 1));
+            line.gameObject.SetActive(topicNodes[link.x].gameObject.activeSelf && topicNodes[link.y].gameObject.activeSelf);
+        }
     }
 
     void OnDisable()
@@ -460,6 +474,7 @@ public class NotebookController : MonoBehaviour
     }
     void OnDestroy()
     {
+        NotebookProgress.Changed -= Refresh;
         if (canvas != null) Destroy(canvas.gameObject);
         if (circleSprite != null) Destroy(circleSprite);
         if (circleTexture != null) Destroy(circleTexture);
