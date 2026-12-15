@@ -8029,6 +8029,8 @@ GameObject:
   - component: {fileID: 248966450}
   - component: {fileID: 248966449}
   - component: {fileID: 248966448}
+  - component: {fileID: 248966452}
+  - component: {fileID: 248966451}
   m_Layer: 0
   m_Name: "\uB9C8\uC744\uC8FC\uBBFC-\uB0A8\uC790_0"
   m_TagString: NPC
@@ -8156,6 +8158,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &248966451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 248966447}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f2694599a72bab4dbd5d29273a71041, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VillagerWander
+  moveSpeed: 0.45
+  wanderRadius: 1.5
+  pauseSeconds: {x: 1, y: 3}
+  collisionSkin: 0.03
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!50 &248966452
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 248966447}
+  m_BodyType: 1
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 1
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4
 --- !u!1 &263476959 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3335335245324542596, guid: 686c028e39257af4095279b3a3636324, type: 3}
@@ -23583,6 +23631,8 @@ GameObject:
   - component: {fileID: 668135818}
   - component: {fileID: 668135817}
   - component: {fileID: 668135816}
+  - component: {fileID: 668135820}
+  - component: {fileID: 668135819}
   m_Layer: 0
   m_Name: "\uB9C8\uC744\uC8FC\uBBFC-\uC5EC\uC790\uC544\uC774_0"
   m_TagString: NPC
@@ -23710,6 +23760,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &668135819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 668135815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f2694599a72bab4dbd5d29273a71041, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VillagerWander
+  moveSpeed: 0.45
+  wanderRadius: 1.5
+  pauseSeconds: {x: 1, y: 3}
+  collisionSkin: 0.03
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!50 &668135820
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 668135815}
+  m_BodyType: 1
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 1
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4
 --- !u!1 &681710049
 GameObject:
   m_ObjectHideFlags: 0
@@ -84342,6 +84438,8 @@ GameObject:
   - component: {fileID: 1891837924}
   - component: {fileID: 1891837923}
   - component: {fileID: 1891837922}
+  - component: {fileID: 1891837926}
+  - component: {fileID: 1891837925}
   m_Layer: 0
   m_Name: "\uB9C8\uC744\uC8FC\uBBFC-\uC5EC\uC790_0"
   m_TagString: NPC
@@ -84469,6 +84567,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1891837925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1891837921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f2694599a72bab4dbd5d29273a71041, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VillagerWander
+  moveSpeed: 0.45
+  wanderRadius: 1.5
+  pauseSeconds: {x: 1, y: 3}
+  collisionSkin: 0.03
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!50 &1891837926
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1891837921}
+  m_BodyType: 1
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 1
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4
 --- !u!1 &1900686591
 GameObject:
   m_ObjectHideFlags: 0

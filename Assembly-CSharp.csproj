@@ -114,6 +114,7 @@
     <Compile Include="Assets\Scripts\PushableRock.cs" />
     <Compile Include="Assets\Scripts\RatController.cs" />
     <Compile Include="Assets\Scripts\RockPushBlocker.cs" />
+    <Compile Include="Assets\Scripts\VillagerWander.cs" />
     <Compile Include="Assets\Scripts\EndingCredits.cs" />
     <Compile Include="Assets\Scripts\QuestGuideState.cs" />
     <Compile Include="Assets\Scripts\BoundaryGrass.cs" />
