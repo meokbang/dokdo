@@ -70,6 +70,7 @@
     <Compile Include="Assets\Scripts\ActionQuickSlotController.cs" />
     <Compile Include="Assets\Scripts\MenuNavigationController.cs" />
     <Compile Include="Assets\Scripts\MenuPointerVisual.cs" />
+    <Compile Include="Assets\Scripts\BushDepth.cs" />
     <Compile Include="Assets\Scripts\ExplorationMenuLoader.cs" />
     <Compile Include="Assets\Scripts\NotebookController.cs" />
     <Compile Include="Assets\Scripts\Button.cs" />

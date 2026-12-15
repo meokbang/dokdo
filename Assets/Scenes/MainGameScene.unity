@@ -18015,6 +18015,7 @@ GameObject:
   - component: {fileID: 529182421}
   - component: {fileID: 529182423}
   - component: {fileID: 529182422}
+  - component: {fileID: 529182424}
   m_Layer: 0
   m_Name: Bush A 03
   m_TagString: Block
@@ -18142,6 +18143,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &529182424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 529182420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dc79d3eb526e6743ae599a28a6961a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BushDepth
+  baselineOffset: 0
 --- !u!1 &535876059
 GameObject:
   m_ObjectHideFlags: 0
@@ -23124,6 +23138,7 @@ GameObject:
   - component: {fileID: 635438182}
   - component: {fileID: 635438184}
   - component: {fileID: 635438183}
+  - component: {fileID: 635438185}
   m_Layer: 0
   m_Name: Bush A 04
   m_TagString: Block
@@ -23251,6 +23266,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &635438185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 635438181}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dc79d3eb526e6743ae599a28a6961a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BushDepth
+  baselineOffset: 0
 --- !u!1 &635692659
 GameObject:
   m_ObjectHideFlags: 0
@@ -23262,6 +23290,7 @@ GameObject:
   - component: {fileID: 635692660}
   - component: {fileID: 635692662}
   - component: {fileID: 635692661}
+  - component: {fileID: 635692663}
   m_Layer: 0
   m_Name: Bush A 07
   m_TagString: Block
@@ -23389,6 +23418,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &635692663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 635692659}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dc79d3eb526e6743ae599a28a6961a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BushDepth
+  baselineOffset: 0
 --- !u!1 &636447368 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2129209006235248971, guid: 686c028e39257af4095279b3a3636324, type: 3}
@@ -52309,6 +52351,7 @@ GameObject:
   - component: {fileID: 869972883}
   - component: {fileID: 869972885}
   - component: {fileID: 869972884}
+  - component: {fileID: 869972886}
   m_Layer: 0
   m_Name: Bush A 06
   m_TagString: Block
@@ -52436,6 +52479,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &869972886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 869972882}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dc79d3eb526e6743ae599a28a6961a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BushDepth
+  baselineOffset: 0
 --- !u!1 &870536616
 GameObject:
   m_ObjectHideFlags: 0
@@ -62762,6 +62818,7 @@ GameObject:
   - component: {fileID: 1158176237}
   - component: {fileID: 1158176239}
   - component: {fileID: 1158176238}
+  - component: {fileID: 1158176240}
   m_Layer: 0
   m_Name: Bush A 01
   m_TagString: Block
@@ -62889,6 +62946,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1158176240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1158176236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dc79d3eb526e6743ae599a28a6961a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BushDepth
+  baselineOffset: 0
 --- !u!1 &1160559078 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8133208292038044513, guid: 686c028e39257af4095279b3a3636324, type: 3}
@@ -68053,6 +68123,7 @@ GameObject:
   - component: {fileID: 1560020034}
   - component: {fileID: 1560020036}
   - component: {fileID: 1560020035}
+  - component: {fileID: 1560020037}
   m_Layer: 0
   m_Name: Bush A 05
   m_TagString: Block
@@ -68180,6 +68251,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1560020037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1560020033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dc79d3eb526e6743ae599a28a6961a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BushDepth
+  baselineOffset: 0
 --- !u!1 &1561488263
 GameObject:
   m_ObjectHideFlags: 0
@@ -87252,6 +87336,7 @@ GameObject:
   - component: {fileID: 2045415581}
   - component: {fileID: 2045415583}
   - component: {fileID: 2045415582}
+  - component: {fileID: 2045415584}
   m_Layer: 0
   m_Name: Bush A 02
   m_TagString: Block
@@ -87379,6 +87464,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &2045415584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2045415580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dc79d3eb526e6743ae599a28a6961a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BushDepth
+  baselineOffset: 0
 --- !u!1 &2062239947
 GameObject:
   m_ObjectHideFlags: 0
