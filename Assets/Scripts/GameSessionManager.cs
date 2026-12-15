@@ -285,7 +285,7 @@ public class GameSessionManager : MonoBehaviour
             // 저장 당시 누적 시간을 복원합니다.
             timeManager.RestoreTime(data.playTimeSeconds);
             PlayerIdentity.SetName(data.playerName);
-            PlayerTools.Restore(data.hasCarpentryGloves);
+            PlayerTools.Restore(data.hasCarpentryGloves, data.hasClimbingAxe);
             GloveRequiredNotice.Restore(data.gloveRequiredNoticeShown);
             TrashCollection.Restore(data.collectedTrashCount, data.collectedTrashIds);
             ChiefDialogue.RestoreProgress(data.chiefDialogueStage);

@@ -174,6 +174,8 @@ public class PlayerInteraction : MonoBehaviour
             if (encounter.gameObject.scene == gameObject.scene && encounter.TryTalkAfterVictory(target, movement)) return;
         var chief = target.GetComponent<ChiefDialogue>();
         if (chief != null) { chief.TryTalk(movement); return; }
+        var axeGiver = target.GetComponent<ClimbingAxeGiver>();
+        if (axeGiver != null) { axeGiver.TryTalk(movement); return; }
         var rat = target.GetComponent<RatController>();
         if (rat != null) { rat.Interact(movement); return; }
         if (target.CompareTag(PushableRockTag))

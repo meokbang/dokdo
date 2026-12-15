@@ -16,8 +16,14 @@ public class SaveSlotDisplay : MonoBehaviour
     [Header("기존 UI Text 사용 시 연결")]
     [SerializeField] private UnityEngine.UI.Text slotNameText;
     [SerializeField] private UnityEngine.UI.Text slotInfoText;
+
+    [Header("저장된 도구 아이콘 배치")]
+    [Tooltip("슬롯 너비에 대한 아이콘 사이의 이동 간격입니다.")]
+    [SerializeField, Range(0.06f, 0.12f)] private float toolIconSpacing = 0.08f;
     private static Sprite glovesSprite;
+    private static Sprite axeSprite;
     private UIImage toolIcon;
+    private UIImage axeIcon;
 
     // 슬롯 버튼이나 부모 창이 활성화될 때 정보를 갱신합니다.
     private void OnEnable()
@@ -76,33 +82,44 @@ public class SaveSlotDisplay : MonoBehaviour
 
     private void ShowSavedTools(SaveData data)
     {
-        if (data == null || !data.hasCarpentryGloves)
-        {
-            if (toolIcon != null) toolIcon.gameObject.SetActive(false);
-            return;
-        }
-
-        if (glovesSprite == null)
+        if (glovesSprite == null || axeSprite == null)
         {
             var menu = Resources.Load<GameObject>("ExplorationMenu");
             glovesSprite = menu?.GetComponentInChildren<CarpentryGlovesIcon>(true)?.GetComponent<UIImage>()?.sprite;
+            axeSprite = menu?.GetComponentInChildren<ClimbingAxeIcon>(true)?.GetComponent<UIImage>()?.sprite;
         }
-        if (glovesSprite == null) return;
+        bool showGloves = data != null && data.hasCarpentryGloves && glovesSprite != null;
+        bool showAxe = data != null && data.hasClimbingAxe && axeSprite != null;
+        int count = (showGloves ? 1 : 0) + (showAxe ? 1 : 0);
+        // 오른쪽 끝을 고정하고 보유한 개수만큼 시작점을 왼쪽으로 옮겨 빈칸 없이 나열합니다.
+        float left = 0.86f - Mathf.Max(0, count - 1) * toolIconSpacing;
+        ShowSavedTool(ref toolIcon, "SavedToolIcon", glovesSprite, showGloves, left);
+        if (showGloves) left += toolIconSpacing;
+        ShowSavedTool(ref axeIcon, "SavedClimbingAxeIcon", axeSprite, showAxe, left);
+    }
 
-        if (toolIcon == null)
+    private void ShowSavedTool(ref UIImage icon, string objectName, Sprite sprite, bool owned, float left)
+    {
+        if (!owned || sprite == null)
         {
-            toolIcon = new GameObject("SavedToolIcon", typeof(RectTransform), typeof(UIImage)).GetComponent<UIImage>();
-            var rect = toolIcon.rectTransform;
-            rect.SetParent(transform, false);
-            // 슬롯 안쪽에만 앵커를 두어 창 크기가 바뀌어도 테두리를 넘지 않습니다.
-            rect.anchorMin = new Vector2(0.86f, slotInfoTMP != null ? 0.69f : 0.59f);
-            rect.anchorMax = new Vector2(0.92f, 0.90f);
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            toolIcon.preserveAspect = true;
-            toolIcon.raycastTarget = false;
+            if (icon != null) icon.gameObject.SetActive(false);
+            return;
         }
-        toolIcon.sprite = glovesSprite;
-        toolIcon.gameObject.SetActive(true);
+        if (icon == null)
+        {
+            icon = new GameObject(objectName, typeof(RectTransform), typeof(UIImage)).GetComponent<UIImage>();
+            var rect = icon.rectTransform;
+            rect.SetParent(transform, false);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+        }
+        // 보유 개수가 바뀌면 기존 아이콘의 위치도 매번 갱신합니다.
+        var iconRect = icon.rectTransform;
+        iconRect.anchorMin = new Vector2(left, slotInfoTMP != null ? 0.69f : 0.59f);
+        iconRect.anchorMax = new Vector2(left + 0.06f, 0.90f);
+        iconRect.offsetMin = iconRect.offsetMax = Vector2.zero;
+        icon.sprite = sprite;
+        icon.gameObject.SetActive(true);
     }
 
     // 초 단위 시간을 시:분:초로 바꿉니다.

@@ -1591,6 +1591,7 @@ private void SaveCurrentGame(int slot)
         scenePath = playerScene.path,
         playerName = PlayerIdentity.Name,
         hasCarpentryGloves = PlayerTools.HasCarpentryGloves,
+        hasClimbingAxe = PlayerTools.HasClimbingAxe,
         gloveRequiredNoticeShown = GloveRequiredNotice.HasShown,
         chiefDialogueStage = (int)ChiefDialogue.Progress,
         villageArrivalNarrationShown = ChiefDialogue.VillageArrivalNarrationShown,

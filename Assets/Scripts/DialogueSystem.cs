@@ -390,6 +390,8 @@ public class DialogueSystem : MonoBehaviour
 
     void ApplyCompletionReward()
     {
+        if (current != null && current.rewardClimbingAxe)
+            PlayerTools.AcquireClimbingAxe();
         // 대사를 끝까지 본 경우에만 DialogueDatabase에 설정된 유물을 보유 처리합니다.
         // -1은 보상 없음이며, 유물 번호는 RelicInventoryController의 목록 순서를 사용합니다.
         if (current != null && current.rewardRelicIndex >= 0)

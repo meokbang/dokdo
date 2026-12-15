@@ -14,6 +14,8 @@ public class SaveData
     public string scenePath;
     public string playerName;
     public bool hasCarpentryGloves;
+    // 이전 저장 파일에 이 필드가 없으면 미보유(false)로 읽습니다.
+    public bool hasClimbingAxe;
     public bool gloveRequiredNoticeShown;
     public int chiefDialogueStage;
     public bool villageArrivalNarrationShown;

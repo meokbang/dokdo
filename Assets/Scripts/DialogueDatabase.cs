@@ -47,6 +47,8 @@ public class DialogueDatabase : ScriptableObject
         public int progressAfterFinish;
         [Min(-1)] [Tooltip("대화를 끝까지 완료했을 때 보유 처리할 유물 번호입니다. -1이면 보상을 지급하지 않습니다.")]
         public int rewardRelicIndex = -1;
+        [Tooltip("이 대화를 끝까지 완료하면 등반용 도끼를 지급합니다.")]
+        public bool rewardClimbingAxe;
         public bool hideInteractionTargetOnFinish;
         [Tooltip("대화를 끝까지 완료했을 때 수락 처리할 QuestRegistry의 퀘스트 ID입니다. 비워 두면 수락하지 않습니다.")]
         public string startQuestId;

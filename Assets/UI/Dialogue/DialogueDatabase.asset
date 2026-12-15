@@ -40,6 +40,7 @@ MonoBehaviour:
     changeProgressOnFinish: 1
     progressAfterFinish: 1
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -60,6 +61,7 @@ MonoBehaviour:
     changeProgressOnFinish: 1
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -81,6 +83,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -101,6 +104,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -122,6 +126,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: rocky_cleanup
     completeQuestId: 
@@ -143,6 +148,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: rocky_cleanup
@@ -164,6 +170,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -185,6 +192,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -205,6 +213,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -227,6 +236,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -249,6 +259,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -284,6 +295,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -304,6 +316,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -326,6 +339,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -349,6 +363,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -370,6 +385,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -390,6 +406,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: 0
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 1
     startQuestId: 
     completeQuestId: 
@@ -410,6 +427,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -431,6 +449,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -451,6 +470,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -471,6 +491,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: 1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 1
     startQuestId: 
     completeQuestId: 
@@ -491,6 +512,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -511,6 +533,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -533,6 +556,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -553,6 +577,52 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uB4F1\uBC18\uC6A9 \uB3C4\uB07C \uC9C0\uAE09 NPC"
+    dialogueId: temporary_climbing_axe_gift
+    branchOnly: 0
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uC784\uC2DC \uB4F1\uBC18\uAC00"
+    lines:
+    - "\uC548\uB155! \uC808\uBCBD\uC744 \uC624\uB97C \uB54C \uC4F8 \uC218 \uC788\uB294
+      \uB4F1\uBC18\uC6A9 \uB3C4\uB07C\uB97C \uC904\uAC8C."
+    - "\uB4F1\uBC18\uC6A9 \uB3C4\uB07C\uB97C \uD68D\uB4DD\uD588\uB2E4!"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    rewardClimbingAxe: 1
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: "\uB4F1\uBC18\uC6A9 \uB3C4\uB07C \uC9C0\uAE09 NPC"
+    dialogueId: temporary_climbing_axe_owned
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uC784\uC2DC \uB4F1\uBC18\uAC00"
+    lines:
+    - "\uB4F1\uBC18\uC6A9 \uB3C4\uB07C\uB294 \uC798 \uAC00\uC9C0\uACE0 \uC788\uC9C0?
+      \uC870\uC2EC\uD574\uC11C \uB2E4\uB140\uC640!"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 

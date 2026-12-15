@@ -63,6 +63,7 @@
     <Compile Include="Assets\Scripts\SaveFileManager.cs" />
     <Compile Include="Assets\Scripts\ClimbingTile.cs" />
     <Compile Include="Assets\Scripts\VillageDiscussionEncounter.cs" />
+    <Compile Include="Assets\Scripts\ClimbingAxeGiver.cs" />
     <Compile Include="Assets\Scripts\IslandAmbience.cs" />
     <Compile Include="Assets\Scripts\enums.cs" />
     <Compile Include="Assets\Scripts\DialogueDatabase.cs" />
@@ -79,6 +80,7 @@
     <Compile Include="Assets\Scripts\DialogueChoiceView.cs" />
     <Compile Include="Assets\Scripts\MapTransitionManager.cs" />
     <Compile Include="Assets\Scripts\GameSessionManager.cs" />
+    <Compile Include="Assets\Scripts\ClimbingAxeIcon.cs" />
     <Compile Include="Assets\Scripts\QuestGuideController.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionScale.cs" />
     <Compile Include="Assets\Scripts\OpeningSequence.cs" />
