@@ -320,6 +320,22 @@ public static class GameplayInput
         }
     }
 
+    public static bool ClickHeld
+    {
+        get
+        {
+            bool held = false;
+#if ENABLE_INPUT_SYSTEM
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            held = mouse != null && mouse.leftButton.isPressed;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            held |= Input.GetMouseButton(0);
+#endif
+            return held;
+        }
+    }
+
     public static Vector2 PointerPosition
     {
         get

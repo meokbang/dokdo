@@ -10,17 +10,78 @@ public class NotebookController : MonoBehaviour
     [System.Serializable]
     public class Note
     {
-        public string title;
         [TextArea(2, 6)] public string description;
+        [Tooltip("기획용 해금 시점입니다. 게임 진행 조건에는 아직 연결하지 않습니다.")]
+        public string unlockCondition;
         public bool unlocked;
+        [TextArea(2, 6)] public string additionalDescription;
+        public string additionalUnlockCondition;
+        public bool additionalUnlocked;
+    }
+
+    [System.Serializable]
+    public class Topic
+    {
+        public string title;
+        public Note[] notes;
+        public int KnownCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (var note in notes) if (note.unlocked) count++;
+                return count;
+            }
+        }
     }
 
     [SerializeField] string openingSpeaker = "플레이어";
     [TextArea] [SerializeField] string openingLine = "어 여긴 독도?!";
-    [SerializeField] Note[] notes = {
-        new Note { title = "아마도 독도?", description = "일어나 보니 어떤 섬에 있다.\n오늘 학교에서 배운 ‘독도’랑 같은데..." },
-        new Note(), new Note(), new Note()
-    };
+    [SerializeField] Topic[] topics = CreateDefaultTopics();
+
+    static Topic[] CreateDefaultTopics()
+    {
+        // 주제별 본문과 이후에 연결할 해금 시점을 등록합니다.
+        return new[] {
+            new Topic { title = "독도", notes = new[] {
+                new Note { description = "여기는 아마 독도인 것 같아", unlockCondition = "처음 왔을 때" },
+                new Note { description = "나는 아마 19세기인 것 같아 근데 건물도 그렇고 시대랑 안 맞는 것 같은데", unlockCondition = "처음 마을에 오고" },
+                new Note(), new Note()
+            } },
+            new Topic { title = "왜 이곳에 왔는가", notes = new[] {
+                new Note { description = "분명 학교에서 공부하고 있었는데", unlockCondition = "처음 왔을 때" },
+                new Note { description = "내 시간이동 능력으로 이곳에 온 건가?", unlockCondition = "시간이동으로 19세기로 돌아왔을 때" }
+            } },
+            new Topic { title = "왜 나쁜 어부들이 독도에 들어오는걸까?", notes = new[] {
+                new Note { description = "독도의 어류를 잡아서 팔기 위해", unlockCondition = "나쁜 어부가 독도에 오는 이유를 들었을 때" }
+            } },
+            new Topic { title = "내 능력은 뭐지?", notes = new[] {
+                new Note { description = "바다에 빠졌는데도 어떻게 살아있을 수 있던거지?", unlockCondition = "처음 12세기로 진입 시",
+                    additionalDescription = "나한테 시간이동 능력이 있어서 살아남았구나", additionalUnlockCondition = "시간이동으로 19세기로 돌아왔을 때" },
+                new Note { description = "원하는 시간대를 생각하면 그 시간대로 이동할 수 있구나", unlockCondition = "시간이동으로 19세기로 돌아왔을 때" },
+                new Note { description = "원하는 장소까지 생각하면 그 장소로도 이동할 수 있구나", unlockCondition = "나중에 3챕터에서" }
+            } },
+            new Topic { title = "삼국사기가 뭐지?", notes = new[] {
+                new Note { description = "12세기에 우산도를 신라가 복속시켰다는 내용이 있으니 옛날 사람들이 12세기부터 독도를 인지하고 있었구나", unlockCondition = "삼국사기를 얻고" }
+            } },
+            new Topic { title = "독도의 자연환경", notes = new[] {
+                new Note { description = "전차바위는 진짜 전차처럼 생겨서 전차바위구나", unlockCondition = "전차바위와 상호작용하면" },
+                new Note { description = "독도는 평지가 잘 없고 높은 지형이 많네", unlockCondition = "처음 암벽등반을 하면" }
+            } },
+            new Topic { title = "독도의 자원", notes = new[] {
+                new Note { description = "독도의 돌은 전부 화산암으로 이루어져 있구나", unlockCondition = "돌맹이를 얻고" },
+                new Note { description = "독도에는 메탄하이드레이트라는 물질이 있나보네", unlockCondition = "메탄하이드레이트를 얻고",
+                    additionalDescription = "메탄하이드레이트는 깊은 땅에 묻혀 있나보네.. 그럼 내가 땅에서 주운건 뭐지?", additionalUnlockCondition = "서브 퀘스트를 클리어하고" },
+                new Note { description = "독도에는 다양한 해양생물이 많구나.. 근데 왜 많은 거지?", unlockCondition = "나쁜 어부들이 독도에 오는 이유를 들었을 때",
+                    additionalDescription = "독도에 다양한 해양생물이 생기는 이유는 이곳이 난류와 한류가 교차하는 지점이라서 그러나봐", additionalUnlockCondition = "서브 퀘스트를 클리어하고" }
+            } },
+            new Topic { title = "독도의 주민", notes = new[] {
+                new Note { description = "독도에 사람이 어떻게 있는거지?", unlockCondition = "마을에 처음 도착하고",
+                    additionalDescription = "독도에서 사는게 아니라 울릉도랑 왔다갔다 하면서 물고기를 잡는 건가봐" },
+                new Note { description = "독도에는 옛날에 주민이 진짜로 살았대", unlockCondition = "주민에게 이야기를 듣고" }
+            } }
+        };
+    }
     static NotebookController current;
     static int blockedFrame = -1;
     public static bool IsBlocking => (current != null && current.isOpen) || blockedFrame == Time.frameCount;
@@ -34,12 +95,20 @@ public class NotebookController : MonoBehaviour
             if (notebook.gameObject.scene == context.scene) return notebook;
         return null;
     }
-    public int KnownCount { get { int n = 0; foreach (var note in notes) if (note.unlocked) n++; return n; } }
+    public int KnownCount { get { int count = 0; foreach (var topic in topics) count += topic.KnownCount; return count; } }
     bool isOpen, introRunning;
     Canvas canvas;
-    RectTransform circle, details;
-    TextMeshProUGUI counter;
-    TextMeshProUGUI[] labels;
+    RectTransform viewport, paper, connections;
+    RectTransform[] topicNodes, circles, details;
+    static readonly Vector2Int[] TopicLinks = {
+        new Vector2Int(7, 0), new Vector2Int(7, 2), new Vector2Int(0, 1),
+        new Vector2Int(1, 3), new Vector2Int(0, 5), new Vector2Int(5, 6)
+    };
+    RectTransform[][] cards;
+    bool dragging;
+    Vector2 previousPointer;
+    TextMeshProUGUI[] counters;
+    TextMeshProUGUI[][] labels;
     TMP_FontAsset font;
     DialogueSystem dialogue;
     Sprite circleSprite;
@@ -67,7 +136,11 @@ public class NotebookController : MonoBehaviour
         owner.AddComponent<NotebookController>();
     }
 
-    void Awake() { current = this; introRunning = gameObject.scene.path == "Assets/Scenes/a.unity"; }
+    void Awake()
+    {
+        current = this;
+        introRunning = gameObject.scene.path == "Assets/Scenes/a.unity";
+    }
 
     IEnumerator Start()
     {
@@ -102,8 +175,9 @@ public class NotebookController : MonoBehaviour
 
     public void Unlock(int index)
     {
-        if (index < 0 || index >= notes.Length) return;
-        notes[index].unlocked = true;
+        // 기존 시작 처리에서 첫 번째 주제의 메모를 여는 동작만 유지합니다.
+        if (index < 0 || index >= topics[0].notes.Length) return;
+        topics[0].notes[index].unlocked = true;
         Refresh();
     }
 
@@ -117,10 +191,37 @@ public class NotebookController : MonoBehaviour
             SetOpen(!isOpen);
         }
         if (!isOpen) return;
-        Vector2 local;
-        bool inside = RectTransformUtility.ScreenPointToLocalPointInRectangle(circle, GameplayInput.PointerPosition, null, out local)
-            && local.sqrMagnitude <= Mathf.Pow(circle.rect.width * 0.5f, 2f);
-        details.gameObject.SetActive(inside);
+        Vector2 pointer = GameplayInput.PointerPosition;
+        UpdatePan(pointer);
+        for (int i = 0; i < circles.Length; i++)
+        {
+            var circle = circles[i];
+            bool inside = circle.gameObject.activeInHierarchy && !dragging && RectTransformUtility.ScreenPointToLocalPointInRectangle(circle, pointer, null, out Vector2 local)
+                && local.sqrMagnitude <= Mathf.Pow(circle.rect.width * 0.5f, 2f);
+            details[i].gameObject.SetActive(inside);
+        }
+    }
+
+    void UpdatePan(Vector2 pointer)
+    {
+        Vector2 position = paper.anchoredPosition;
+        if (!GameplayInput.ClickHeld)
+        {
+            dragging = false;
+        }
+        else if (RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, pointer, null, out Vector2 local))
+        {
+            if (dragging)
+                position += local - previousPointer;
+            else if (GameplayInput.ClickPressed && viewport.rect.Contains(local))
+                dragging = true;
+            previousPointer = local;
+        }
+
+        Vector2 limit = (paper.rect.size - viewport.rect.size) * 0.5f;
+        paper.anchoredPosition = new Vector2(
+            Mathf.Clamp(position.x, -limit.x, limit.x),
+            Mathf.Clamp(position.y, -limit.y, limit.y));
     }
 
     public void SetOpen(bool value)
@@ -144,10 +245,15 @@ public class NotebookController : MonoBehaviour
     {
         if (isOpen == value) return;
         isOpen = value;
+        dragging = false;
         blockedFrame = Time.frameCount;
         canvas.gameObject.SetActive(value);
-        details.gameObject.SetActive(false);
-        if (value) Refresh();
+        foreach (var detail in details) detail.gameObject.SetActive(false);
+        if (value)
+        {
+            paper.anchoredPosition = Vector2.zero;
+            Refresh();
+        }
         if (UnityEngine.EventSystems.EventSystem.current != null)
             UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
     }
@@ -169,6 +275,41 @@ public class NotebookController : MonoBehaviour
         return t;
     }
 
+    void ConnectTopics(Transform parent, int from, int to, bool aroundTitle = false)
+    {
+        Vector2 start = paper.InverseTransformPoint(circles[from].position);
+        Vector2 end = paper.InverseTransformPoint(circles[to].position);
+        if (aroundTitle)
+        {
+            // 위로 가는 선은 아래쪽 원의 제목과 개수를 피해 원의 왼쪽 위에서 이어집니다.
+            var connection = Rect("TopicConnection " + (from + 1) + "-" + (to + 1), parent, Vector2.zero, Vector2.zero);
+            Vector2 lowerCorner = start + new Vector2(-110, 110);
+            Vector2 upperCorner = end + new Vector2(-110, -110);
+            Vector2 lowerEdge = start + new Vector2(-1, 1).normalized * (circles[from].rect.width * 62f / 128f);
+            Vector2 upperEdge = end + new Vector2(-1, -1).normalized * (circles[to].rect.width * 62f / 128f);
+            ConnectionSegment("Lower", connection, lowerEdge, lowerCorner);
+            ConnectionSegment("Middle", connection, lowerCorner, upperCorner);
+            ConnectionSegment("Upper", connection, upperCorner, upperEdge);
+            return;
+        }
+        Vector2 direction = (end - start).normalized;
+        // 선은 원의 테두리까지만 이어서 원 안과 글씨 위를 지나가지 않게 합니다.
+        start += direction * (circles[from].rect.width * 62f / 128f);
+        end -= direction * (circles[to].rect.width * 62f / 128f);
+        ConnectionSegment("TopicConnection " + (from + 1) + "-" + (to + 1), parent, start, end);
+    }
+
+    void ConnectionSegment(string name, Transform parent, Vector2 start, Vector2 end)
+    {
+        Vector2 direction = (end - start).normalized;
+        var line = Rect(name, parent,
+            new Vector2(Vector2.Distance(start, end), 3f), (start + end) * .5f);
+        line.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+        var image = line.gameObject.AddComponent<UnityEngine.UI.Image>();
+        image.color = new Color(.15f, .12f, .04f, .75f);
+        image.raycastTarget = false;
+    }
+
     void Build()
     {
         var root = Rect("NotebookCanvas", transform, Vector2.zero, Vector2.zero);
@@ -181,14 +322,38 @@ public class NotebookController : MonoBehaviour
         scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720); scaler.matchWidthOrHeight = 0.5f;
         root.gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
-        var background = root.gameObject.AddComponent<UnityEngine.UI.Image>();
+        viewport = root;
+        paper = Rect("NotebookPaper", viewport, Vector2.zero, Vector2.zero);
+        paper.anchorMin = -Vector2.one;
+        paper.anchorMax = Vector2.one * 2f;
+        var background = paper.gameObject.AddComponent<UnityEngine.UI.Image>();
         background.color = new Color(1f, 0.91f, 0.49f, 1f);
+        var ruleColor = new Color(0.82f, 0.32f, 0.06f, 0.27f);
+        const int rowCount = 48;
+        for (int row = 1; row < rowCount; row++)
+        {
+            float height = (float)row / rowCount;
+            var line = Rect("PaperRule", paper, Vector2.zero, Vector2.zero);
+            line.anchorMin = new Vector2(0f, height);
+            line.anchorMax = new Vector2(1f, height);
+            line.sizeDelta = new Vector2(0f, 1.5f);
+            var rule = line.gameObject.AddComponent<UnityEngine.UI.Image>();
+            rule.color = ruleColor;
+            rule.raycastTarget = false;
+        }
+
+        var margin = Rect("PaperMargin", paper, Vector2.zero, Vector2.zero);
+        margin.anchorMin = new Vector2(0.3767f, 0f);
+        margin.anchorMax = new Vector2(0.3767f, 1f);
+        margin.sizeDelta = new Vector2(2f, 0f);
+        var marginRule = margin.gameObject.AddComponent<UnityEngine.UI.Image>();
+        marginRule.color = new Color(0.82f, 0.32f, 0.06f, 0.45f);
+        marginRule.raycastTarget = false;
         var title = Label("Title", root, new Vector2(500, 55), new Vector2(0, 292), 32);
         title.text = "메모장"; title.alignment = TextAlignmentOptions.Center;
         var help = Label("Help", root, new Vector2(900, 42), new Vector2(0, -302), 20);
-        help.text = "원에 마우스를 올려 내용 확인  ·  N / 메뉴 키로 닫기";
+        help.text = "좌클릭으로 끌어 이동  ·  원에 마우스를 올려 내용 확인  ·  N / 메뉴 키로 닫기";
         help.alignment = TextAlignmentOptions.Center;
-        circle = Rect("NoteCircle", root, new Vector2(112, 112), Vector2.zero);
         circleTexture = new Texture2D(128, 128, TextureFormat.RGBA32, false);
         var pixels = new Color[128 * 128];
         for (int y = 0; y < 128; y++)
@@ -199,33 +364,92 @@ public class NotebookController : MonoBehaviour
             }
         circleTexture.SetPixels(pixels); circleTexture.Apply();
         circleSprite = Sprite.Create(circleTexture, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 128);
-        var image = circle.gameObject.AddComponent<UnityEngine.UI.Image>();
-        image.sprite = circleSprite; image.raycastTarget = false;
-        counter = Label("KnownCount", root, new Vector2(130, 46), new Vector2(0, 88), 27);
-        counter.alignment = TextAlignmentOptions.Center;
-        details = Rect("NoteDetails", root, Vector2.zero, Vector2.zero);
-        labels = new TextMeshProUGUI[4];
-        var positions = new[] { new Vector2(-212, 96), new Vector2(212, 96), new Vector2(-212, -110), new Vector2(212, -110) };
-        for (int i = 0; i < labels.Length; i++)
+        topicNodes = new RectTransform[topics.Length];
+        circles = new RectTransform[topics.Length];
+        details = new RectTransform[topics.Length];
+        counters = new TextMeshProUGUI[topics.Length];
+        labels = new TextMeshProUGUI[topics.Length][];
+        cards = new RectTransform[topics.Length][];
+        var anchors = new[] {
+            new Vector2(.5f, .5f),
+            new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+            new Vector2(.22f, .5f), new Vector2(.5f, .5f),
+            new Vector2(.5f, .5f), new Vector2(.5f, .5f)
+        };
+        // 연결선은 원과 설명 카드보다 뒤에 표시하고 종이와 함께 이동합니다.
+        connections = Rect("TopicConnections", paper, Vector2.zero, Vector2.zero);
+        for (int i = 0; i < topics.Length; i++)
         {
-            // 메모별 이미지 대신 반투명 사각형을 사용하고, 글자는 그 위에 표시합니다.
-            var card = Rect("NoteCard " + (i + 1), details, new Vector2(294, 186), positions[i]);
-            var cardImage = card.gameObject.AddComponent<UnityEngine.UI.Image>();
-            cardImage.color = new Color(1f, 1f, 1f, 0.35f);
-            cardImage.raycastTarget = false;
-            labels[i] = Label("Note " + (i + 1), card, new Vector2(270, 170), Vector2.zero, 21);
+            var node = Rect("NoteTopic " + (i + 1), paper, Vector2.zero, Vector2.zero);
+            topicNodes[i] = node;
+            node.anchorMin = node.anchorMax = anchors[i];
+            if (i == 1) node.anchoredPosition = new Vector2(450, 0);
+            else if (i == 2) node.anchoredPosition = new Vector2(-450, 500);
+            else if (i == 3) node.anchoredPosition = new Vector2(900, 0);
+            else if (i == 5) node.anchoredPosition = new Vector2(0, 500);
+            else if (i == 6) node.anchoredPosition = new Vector2(450, 500);
+            else if (i == 7) node.anchoredPosition = new Vector2(-450, 0);
+            float titleWidth = i == 2 || i == 4 ? 480f : 400f;
+            var heading = Label("TopicTitle", node, new Vector2(titleWidth, 76), new Vector2(0, 164), 26);
+            heading.text = (i + 1) + ". " + topics[i].title;
+            heading.alignment = TextAlignmentOptions.Center;
+            circles[i] = Rect("NoteCircle", node, new Vector2(112, 112), Vector2.zero);
+            var image = circles[i].gameObject.AddComponent<UnityEngine.UI.Image>();
+            image.sprite = circleSprite;
+            image.raycastTarget = false;
+            counters[i] = Label("KnownCount", node, new Vector2(130, 46), new Vector2(0, 88), 27);
+            counters[i].alignment = TextAlignmentOptions.Center;
+            details[i] = Rect("NoteDetails", node, Vector2.zero, Vector2.zero);
+            labels[i] = new TextMeshProUGUI[topics[i].notes.Length];
+            cards[i] = new RectTransform[topics[i].notes.Length];
+            for (int j = 0; j < labels[i].Length; j++)
+            {
+                var card = Rect("NoteCard " + (j + 1), details[i], new Vector2(294, 186), Vector2.zero);
+                // 같은 주제의 설명은 원 양옆에 놓고 긴 글은 아래로 늘립니다.
+                card.pivot = new Vector2(.5f, 1f);
+                var cardImage = card.gameObject.AddComponent<UnityEngine.UI.Image>();
+                cardImage.color = new Color(1f, 1f, 1f, .35f);
+                cardImage.raycastTarget = false;
+                cards[i][j] = card;
+                var label = Label("Note " + (j + 1), card, Vector2.zero, Vector2.zero, 21);
+                label.rectTransform.anchorMin = Vector2.zero;
+                label.rectTransform.anchorMax = Vector2.one;
+                label.rectTransform.offsetMin = new Vector2(12, 10);
+                label.rectTransform.offsetMax = new Vector2(-12, -10);
+                labels[i][j] = label;
+            }
         }
+        foreach (var link in TopicLinks)
+            ConnectTopics(connections, link.x, link.y, link.x == 7 && link.y == 2 || link.x == 0 && link.y == 5);
         Refresh();
-        details.gameObject.SetActive(false);
+        foreach (var detail in details) detail.gameObject.SetActive(false);
         canvas.gameObject.SetActive(false);
     }
 
     void Refresh()
     {
-        if (counter == null) return;
-        counter.text = KnownCount + " / " + notes.Length;
-        for (int i = 0; i < labels.Length; i++)
-            labels[i].text = notes[i].unlocked ? notes[i].title + "\n" + notes[i].description : "???\n아직 알아내지 못하였다.";
+        if (counters == null) return;
+        for (int i = 0; i < topics.Length; i++)
+        {
+            counters[i].text = topics[i].KnownCount + " / " + topics[i].notes.Length;
+            var nextTop = new[] { 56f, 56f };
+            for (int j = 0; j < topics[i].notes.Length; j++)
+            {
+                var note = topics[i].notes[j];
+                string text = note.unlocked && !string.IsNullOrEmpty(note.description)
+                    ? note.description : "???\n아직 알아내지 못하였다.";
+                if (note.unlocked && !string.IsNullOrEmpty(note.additionalDescription))
+                    text += "\n\n" + (note.additionalUnlocked ? note.additionalDescription : "???");
+                var label = labels[i][j];
+                label.text = text;
+                var card = cards[i][j];
+                float height = Mathf.Max(186f, label.GetPreferredValues(text, card.sizeDelta.x - 24f, Mathf.Infinity).y + 20f);
+                card.sizeDelta = new Vector2(card.sizeDelta.x, height);
+                int side = j % 2;
+                card.anchoredPosition = new Vector2(side == 0 ? -224f : 224f, nextTop[side]);
+                nextTop[side] -= height + 16f;
+            }
+        }
     }
 
     void OnDisable()
