@@ -247,15 +247,15 @@ public static class GameplayInput
     {
         get
         {
-            bool pressed = false;
 #if ENABLE_INPUT_SYSTEM
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            pressed = keyboard != null && keyboard.nKey.wasPressedThisFrame;
+            // 두 입력 시스템을 동시에 읽어 한 번의 누름이 두 프레임에 잡히는 것을 방지합니다.
+            return keyboard != null && keyboard.nKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(KeyCode.N);
+#else
+            return false;
 #endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-            pressed |= Input.GetKeyDown(KeyCode.N);
-#endif
-            return pressed;
         }
     }
     public static bool HistoryPressed
@@ -340,18 +340,13 @@ public static class GameplayInput
 {
     get
     {
-        bool pressed = false;
-
 #if ENABLE_INPUT_SYSTEM
-        pressed = Keyboard.current != null &&
-                  Keyboard.current.cKey.wasPressedThisFrame;
+        return Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        return Input.GetKeyDown(KeyCode.C);
+#else
+        return false;
 #endif
-
-#if ENABLE_LEGACY_INPUT_MANAGER
-        pressed |= Input.GetKeyDown(KeyCode.C);
-#endif
-
-        return pressed;
     }
 }
 }

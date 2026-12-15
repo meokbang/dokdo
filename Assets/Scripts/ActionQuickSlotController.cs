@@ -7,6 +7,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
 {
     public GameObject panel;
     public UnityEngine.UI.Button lookButton, noiseButton, closeButton;
+    public UnityEngine.UI.Button notebookButton;
     public TMPro.TMP_Text emptyText, statusText;
     public TMPro.TMP_Text selectionText;
     int selectedSlot;
@@ -23,6 +24,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
     public static bool IsBlocking => (current != null && current.IsOpen) || closedFrame == Time.frameCount;
     public bool LookUnlocked => ChiefDialogue.Progress >= ChiefDialogue.Stage.Accepted;
     public bool NoiseUnlocked => ChiefDialogue.Progress >= ChiefDialogue.Stage.GlovesGiven;
+    bool NotebookAvailable => notebookButton != null && NotebookController.FindFor(gameObject)?.IsReady == true;
     public bool InRatPuzzle => player != null && ratPuzzleArea != null && ratPuzzleArea.OverlapPoint(player.transform.position);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -35,6 +37,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         lookButton.onClick.AddListener(Look);
         noiseButton.onClick.AddListener(MakeNoise);
         closeButton.onClick.AddListener(Close);
+        if (notebookButton != null) notebookButton.onClick.AddListener(OpenNotebook);
         panel.SetActive(false);
     }
 
@@ -51,7 +54,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
                 HandleWheelInput();
             }
         }
-        else if (GameplayInput.QuickSlotPressed) Open();
+        else if (GameplayInput.QuickSlotPressed && closedFrame != Time.frameCount) Open();
     }
 
     public void Open()
@@ -64,7 +67,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         IsOpen = true;
         openedFrame = Time.frameCount;
         panel.SetActive(true);
-        selectedSlot = LookUnlocked ? 0 : 2;
+        selectedSlot = LookUnlocked ? 0 : NotebookAvailable ? 3 : 2;
         Refresh();
         // 방향 선택과 확인은 직접 처리해 EventSystem의 기본 Submit과 중복되지 않게 합니다.
         EventSystem.current?.SetSelectedGameObject(null);
@@ -76,9 +79,11 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         lookButton.gameObject.SetActive(LookUnlocked);
         noiseButton.gameObject.SetActive(NoiseUnlocked);
         noiseButton.interactable = InRatPuzzle;
-        emptyText.gameObject.SetActive(!LookUnlocked && !NoiseUnlocked);
+        if (notebookButton != null) notebookButton.gameObject.SetActive(NotebookAvailable);
+        emptyText.gameObject.SetActive(!LookUnlocked && !NoiseUnlocked && !NotebookAvailable);
         statusText.text = "방향키 선택 · 확인키 실행 · 마우스 클릭\nC / ESC 닫기";
-        if (selectedSlot == 0 && !LookUnlocked || selectedSlot == 1 && !NoiseUnlocked) selectedSlot = 2;
+        if (selectedSlot == 0 && !LookUnlocked || selectedSlot == 1 && !NoiseUnlocked ||
+            selectedSlot == 3 && !NotebookAvailable) selectedSlot = 2;
         UpdateSelection();
     }
 
@@ -96,7 +101,8 @@ public sealed class ActionQuickSlotController : MonoBehaviour
 
     public void SelectSlot(int slot)
     {
-        if (!IsOpen || slot < 0 || slot > 2 || slot == 0 && !LookUnlocked || slot == 1 && !NoiseUnlocked) return;
+        if (!IsOpen || slot < 0 || slot > 3 || slot == 0 && !LookUnlocked ||
+            slot == 1 && !NoiseUnlocked || slot == 3 && !NotebookAvailable) return;
         selectedSlot = slot;
         UpdateSelection();
     }
@@ -106,15 +112,18 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         MarkSelection(lookButton, selectedSlot == 0);
         MarkSelection(noiseButton, selectedSlot == 1);
         MarkSelection(closeButton, selectedSlot == 2);
+        MarkSelection(notebookButton, selectedSlot == 3);
         if (selectionText == null) return;
-        selectionText.gameObject.SetActive(LookUnlocked || NoiseUnlocked);
+        selectionText.gameObject.SetActive(LookUnlocked || NoiseUnlocked || NotebookAvailable);
         selectionText.text = selectedSlot == 0 ? "<size=26>살펴보기</size>\n\n퀘스트 방향을\n5초 동안 표시" :
             selectedSlot == 1 ? (InRatPuzzle ? "<size=25>시끄럽게 하기</size>\n\n쥐를 불러\n퍼즐 다시하기" : "<size=25>시끄럽게 하기</size>\n\n쥐 퍼즐 안에서만\n사용할 수 있어요") :
+            selectedSlot == 3 ? "<size=26>메모장</size>\n\n알아낸 내용을\n확인하기" :
             "<size=26>닫기</size>\n\n모험으로 돌아가기";
     }
 
     static void MarkSelection(UnityEngine.UI.Button button, bool selected)
     {
+        if (button == null) return;
         var ring = button.transform.Find("SelectionRing");
         if (ring != null) ring.gameObject.SetActive(selected);
     }
@@ -132,8 +141,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
             up = k.upArrowKey.wasPressedThisFrame;
             down = k.downArrowKey.wasPressedThisFrame;
         }
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER
+#elif ENABLE_LEGACY_INPUT_MANAGER
         left |= Input.GetKeyDown(KeyCode.LeftArrow);
         right |= Input.GetKeyDown(KeyCode.RightArrow);
         up |= Input.GetKeyDown(KeyCode.UpArrow);
@@ -142,10 +150,11 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         if (left) SelectSlot(0);
         else if (right) SelectSlot(1);
         else if (down) SelectSlot(2);
-        else if (up) SelectSlot(LookUnlocked ? 0 : NoiseUnlocked ? 1 : 2);
+        else if (up) SelectSlot(NotebookAvailable ? 3 : 2);
         if (!GameplayInput.ConfirmPressed) return;
         if (selectedSlot == 0) Look();
         else if (selectedSlot == 1) MakeNoise();
+        else if (selectedSlot == 3) OpenNotebook();
         else Close();
     }
 
@@ -170,6 +179,15 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         if (!IsOpen || !NoiseUnlocked || !InRatPuzzle || puzzle == null || puzzle.IsCatchingPlayer) return;
         Close();
         puzzle.MakeNoise();
+    }
+
+    public void OpenNotebook()
+    {
+        if (!IsOpen || !NotebookAvailable) return;
+        var notebook = NotebookController.FindFor(gameObject);
+        Close();
+        // 닫기와 열기를 한 번에 처리해 같은 확인 입력이 다른 UI로 전달되지 않게 합니다.
+        notebook.OpenFromQuickSlot();
     }
 
     void OnDisable()

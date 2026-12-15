@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Only the exploration scene owns this UI. Unlocks reset whenever that scene starts.
+// 탐험 씬과 메인게임씬에서 사용하는 메모장입니다.
 [DefaultExecutionOrder(-300)]
 public class NotebookController : MonoBehaviour
 {
@@ -26,6 +26,14 @@ public class NotebookController : MonoBehaviour
     public static bool IsBlocking => (current != null && current.isOpen) || blockedFrame == Time.frameCount;
     public static bool BlocksPlayer => IsBlocking || (current != null && current.introRunning);
     public bool IsOpen => isOpen;
+    public bool IsReady => canvas != null && !introRunning && isActiveAndEnabled;
+    public static NotebookController FindFor(GameObject context)
+    {
+        if (current != null && current.gameObject.scene == context.scene) return current;
+        foreach (var notebook in FindObjectsByType<NotebookController>(FindObjectsSortMode.None))
+            if (notebook.gameObject.scene == context.scene) return notebook;
+        return null;
+    }
     public int KnownCount { get { int n = 0; foreach (var note in notes) if (note.unlocked) n++; return n; } }
     bool isOpen, introRunning;
     Canvas canvas;
@@ -51,7 +59,7 @@ public class NotebookController : MonoBehaviour
     static void SceneLoaded(Scene scene, LoadSceneMode mode) { Install(scene); }
     static void Install(Scene scene)
     {
-        if (scene.path != "Assets/Scenes/a.unity") return;
+        if (scene.path != "Assets/Scenes/a.unity" && scene.path != "Assets/Scenes/MainGameScene.unity") return;
         foreach (var root in scene.GetRootGameObjects())
             if (root.GetComponentInChildren<NotebookController>(true) != null) return;
         var owner = new GameObject("Notebook");
@@ -59,7 +67,7 @@ public class NotebookController : MonoBehaviour
         owner.AddComponent<NotebookController>();
     }
 
-    void Awake() { current = this; introRunning = true; }
+    void Awake() { current = this; introRunning = gameObject.scene.path == "Assets/Scenes/a.unity"; }
 
     IEnumerator Start()
     {
@@ -68,7 +76,7 @@ public class NotebookController : MonoBehaviour
         dialogue = DialogueSystem.FindFor(gameObject);
         if (dialogue == null)
         {
-            Debug.LogError("a씬의 DialogueSystem을 찾을 수 없습니다.", this);
+            Debug.LogError("현재 씬의 DialogueSystem을 찾을 수 없습니다.", this);
             introRunning = false;
             enabled = false;
             yield break;
@@ -76,6 +84,12 @@ public class NotebookController : MonoBehaviour
         foreach (var text in dialogue.GetComponentsInChildren<TextMeshProUGUI>(true))
             if (text.font != null) { font = text.font; break; }
         Build();
+        if (gameObject.scene.path == "Assets/Scenes/MainGameScene.unity")
+        {
+            // 메인씬의 기존 도착 연출을 유지하고 메모장용 시작 대사는 다시 출력하지 않습니다.
+            Unlock(0);
+            yield break;
+        }
         while (dialogue.IsOpen) yield return null;
         if (!dialogue.ShowConversation(openingSpeaker, new[] { openingLine }, FinishIntroduction, true))
         {
@@ -96,7 +110,7 @@ public class NotebookController : MonoBehaviour
     void Update()
     {
         if (canvas == null || ActionQuickSlotController.IsBlocking) return;
-        if (GameplayInput.NotebookPressed)
+        if (blockedFrame != Time.frameCount && (GameplayInput.NotebookPressed || (isOpen && GameplayInput.MenuPressed)))
         {
             // The two modal windows cannot compete for the same dialogue inputs.
             if (DialogueHistoryView.IsBlocking && !isOpen) return;
@@ -112,6 +126,23 @@ public class NotebookController : MonoBehaviour
     public void SetOpen(bool value)
     {
         if (canvas == null || ActionQuickSlotController.IsBlocking) return;
+        if (value && (!IsReady || DialogueSystem.AnyDialogueOpen || OpeningSequence.IsRunning ||
+            DialogueHistoryView.IsBlocking || MapTransitionManager.IsTravelInProgress)) return;
+        ApplyOpen(value);
+    }
+
+    /// <summary>퀵슬롯을 닫은 프레임의 입력 차단은 유지하면서 메모장으로 직접 전환합니다.</summary>
+    public bool OpenFromQuickSlot()
+    {
+        if (!IsReady || DialogueSystem.AnyDialogueOpen || OpeningSequence.IsRunning ||
+            DialogueHistoryView.IsBlocking || MapTransitionManager.IsTravelInProgress) return false;
+        ApplyOpen(true);
+        return true;
+    }
+
+    void ApplyOpen(bool value)
+    {
+        if (isOpen == value) return;
         isOpen = value;
         blockedFrame = Time.frameCount;
         canvas.gameObject.SetActive(value);
@@ -155,7 +186,7 @@ public class NotebookController : MonoBehaviour
         var title = Label("Title", root, new Vector2(500, 55), new Vector2(0, 292), 32);
         title.text = "메모장"; title.alignment = TextAlignmentOptions.Center;
         var help = Label("Help", root, new Vector2(900, 42), new Vector2(0, -302), 20);
-        help.text = "원에 마우스를 올려 내용 확인  ·  N키로 닫기";
+        help.text = "원에 마우스를 올려 내용 확인  ·  N / 메뉴 키로 닫기";
         help.alignment = TextAlignmentOptions.Center;
         circle = Rect("NoteCircle", root, new Vector2(112, 112), Vector2.zero);
         circleTexture = new Texture2D(128, 128, TextureFormat.RGBA32, false);
@@ -176,7 +207,14 @@ public class NotebookController : MonoBehaviour
         labels = new TextMeshProUGUI[4];
         var positions = new[] { new Vector2(-212, 96), new Vector2(212, 96), new Vector2(-212, -110), new Vector2(212, -110) };
         for (int i = 0; i < labels.Length; i++)
-            labels[i] = Label("Note " + (i + 1), details, new Vector2(270, 170), positions[i], 21);
+        {
+            // 메모별 이미지 대신 반투명 사각형을 사용하고, 글자는 그 위에 표시합니다.
+            var card = Rect("NoteCard " + (i + 1), details, new Vector2(294, 186), positions[i]);
+            var cardImage = card.gameObject.AddComponent<UnityEngine.UI.Image>();
+            cardImage.color = new Color(1f, 1f, 1f, 0.35f);
+            cardImage.raycastTarget = false;
+            labels[i] = Label("Note " + (i + 1), card, new Vector2(270, 170), Vector2.zero, 21);
+        }
         Refresh();
         details.gameObject.SetActive(false);
         canvas.gameObject.SetActive(false);
