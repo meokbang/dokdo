@@ -69,6 +69,7 @@ public class StartMenuController : MonoBehaviour
     // 타이틀의 두 버튼은 키를 새로 누를 때 한 번씩 직접 전환합니다.
     private void Update()
     {
+        if (SceneLoadingScreen.Busy) return;
         UpdateFileSelectionLock();
         MaintainKeyboardSelection();
         if (titlePanel == null || !titlePanel.activeInHierarchy ||

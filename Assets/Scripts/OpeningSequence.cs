@@ -91,9 +91,12 @@ public sealed class OpeningSequence : MonoBehaviour
             if (nameEventSystem != null) nameEventSystem.sendNavigationEvents = navigationWasEnabled;
         }
         namePanel.SetActive(false);
-        yield return SceneManager.LoadSceneAsync(schoolScene);
+        yield return SceneLoadingScreen.Load(schoolScene, waitForSetup: true);
         yield return null;
         var dialogue = EnsureDialogue();
+        if (dialogue != null) SceneLoadingScreen.SetupComplete();
+        while (SceneLoadingScreen.Busy) yield return null;
+        if (dialogue == null) { FinishOpening(); yield break; }
         yield return Fade(1, 0);
         yield return Speak(dialogue, schoolLines);
         // 수업이 끝나면 완전히 암전된 동안에만 교실 구성을 교체합니다.
@@ -115,10 +118,18 @@ public sealed class OpeningSequence : MonoBehaviour
             Debug.LogError("학교씬의 SchoolSleepSequence 연결을 확인하세요.");
             yield return new WaitForSecondsRealtime(nightHoldSeconds);
         }
-        yield return SceneManager.LoadSceneAsync(mainScene);
+        yield return SceneLoadingScreen.Load(mainScene, waitForSetup: true);
         yield return null;
         dialogue = EnsureDialogue();
+        if (dialogue != null) SceneLoadingScreen.SetupComplete();
+        while (SceneLoadingScreen.Busy) yield return null;
+        if (dialogue == null) { FinishOpening(); yield break; }
         yield return ShowIslandArrival(dialogue);
+        FinishOpening();
+    }
+
+    void FinishOpening()
+    {
         DialogueHistoryView.ClearConversation();
         IsRunning = false;
         PlayTimeManager.Instance?.SetPaused("OpeningSequence", false);

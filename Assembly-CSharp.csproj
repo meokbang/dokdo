@@ -111,6 +111,7 @@
     <Compile Include="Assets\Scripts\PlayerInteraction.cs" />
     <Compile Include="Assets\Scripts\ItemAcquisitionManager.cs" />
     <Compile Include="Assets\Scripts\CameraFollow.cs" />
+    <Compile Include="Assets\Scripts\SceneLoadingScreen.cs" />
     <Compile Include="Assets\Scripts\PushableRock.cs" />
     <Compile Include="Assets\Scripts\RatController.cs" />
     <Compile Include="Assets\Scripts\RockPushBlocker.cs" />

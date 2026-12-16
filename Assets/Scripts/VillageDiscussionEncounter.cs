@@ -90,7 +90,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         VictoryStage = 1;
         HasEnteredDiscussion = true;
         returnPending = true;
-        SceneManager.LoadSceneAsync(StorageBookState.MainScenePath);
+        SceneLoadingScreen.Load(StorageBookState.MainScenePath);
     }
     void Start()
     {

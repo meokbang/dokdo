@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -169,7 +169,7 @@ public sealed class MenuNavigationController : MonoBehaviour
             ApplyAspectRatio(selectedAspectRatio);
         UpdateMenuSlide();
         FitQuestWindow();
-        if (OpeningSequence.IsRunning || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || PaperNote.IsBlocking) return;
+        if (SceneLoadingScreen.Busy || OpeningSequence.IsRunning || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || PaperNote.IsBlocking) return;
         // 포획 및 복귀 연출 중에는 암전 뒤에서 메뉴가 열리지 않도록 합니다.
         if (GameplayInput.MenuPressed && RatPuzzleManager.FindFor(gameObject)?.IsCatchingPlayer == true) return;
         if (ActionQuickSlotController.IsBlocking || NotebookController.IsBlocking || DialogueHistoryView.IsBlocking ||

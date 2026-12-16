@@ -24,6 +24,6 @@ public sealed class EndingCredits : MonoBehaviour
             return;
         }
 
-        returning = SceneManager.LoadSceneAsync(TitleScenePath) != null;
+        returning = SceneLoadingScreen.Load(TitleScenePath) != null;
     }
 }

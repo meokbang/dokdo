@@ -91,7 +91,7 @@ public class MapTransitionManager : MonoBehaviour
             black = CreateTransitionOverlay(transform);
             yield return FadeBlack(black, 0f, 1f);
             AsyncOperation operation = null;
-            try { operation = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single); }
+            try { operation = SceneLoadingScreen.Load(scene); }
             catch (Exception error) { Debug.LogException(error, this); }
             if (operation == null)
             {
@@ -102,6 +102,7 @@ public class MapTransitionManager : MonoBehaviour
             yield return operation;
             PlayTimeManager.Instance?.SetGameplayActive(false);
             yield return null;
+            while (SceneLoadingScreen.Busy) yield return null;
             yield return FadeBlack(black, 1f, 0f);
         }
         finally
@@ -246,9 +247,9 @@ public class MapTransitionManager : MonoBehaviour
             {
                 // Single은 기존 씬을 내리고 새 씬을 불러오는 방식입니다.
                 // 기존 플레이어는 없어지고 새 씬의 플레이어를 사용합니다.
-                loading = SceneManager.LoadSceneAsync(
+                loading = SceneLoadingScreen.Load(
                     scene,
-                    LoadSceneMode.Single
+                    waitForSetup: true
                 );
             }
             catch (Exception exception)
@@ -359,7 +360,9 @@ public class MapTransitionManager : MonoBehaviour
             // 입장에 사용한 키가 새 씬에서도 처리되는 것을 막기 위해
             // 잠깐 입력 차단 상태를 유지합니다.
             // Time.timeScale이 0이어도 실제 시간으로 기다립니다.
+            SceneLoadingScreen.SetupComplete();
             yield return new WaitForSecondsRealtime(0.2f);
+            while (SceneLoadingScreen.Busy) yield return null;
             yield return FadeBlack(black, 1f, 0f);
         }
         finally
