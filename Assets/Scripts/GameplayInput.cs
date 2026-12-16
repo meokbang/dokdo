@@ -243,21 +243,6 @@ public static class GameplayInput
         }
     }
 
-    public static bool NotebookPressed
-    {
-        get
-        {
-#if ENABLE_INPUT_SYSTEM
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            // 두 입력 시스템을 동시에 읽어 한 번의 누름이 두 프레임에 잡히는 것을 방지합니다.
-            return keyboard != null && keyboard.nKey.wasPressedThisFrame;
-#elif ENABLE_LEGACY_INPUT_MANAGER
-            return Input.GetKeyDown(KeyCode.N);
-#else
-            return false;
-#endif
-        }
-    }
     public static bool HistoryPressed
     {
         get

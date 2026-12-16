@@ -161,7 +161,7 @@ public sealed class NotebookUpdateToast : MonoBehaviour
         Shape("MessageShadow", panel, new Vector2(244, 98), new Vector2(50, -3), new Color(.2f, .13f, .04f, .16f));
         var message = Shape("MessagePaper", panel, new Vector2(240, 94), new Vector2(48, 0), new Color(1f, .96f, .75f, .97f));
         Label("NewContent", message, new Vector2(214, 50), new Vector2(0, 13), "메모장에 새 내용이\n생겼습니다", 20);
-        Label("OpenHint", message, new Vector2(214, 20), new Vector2(0, -30), "N키 · 행동 창에서 확인", 14);
+        Label("OpenHint", message, new Vector2(214, 20), new Vector2(0, -30), "C키 → 행동 창 → 메모장", 14);
 
         Shape("NotebookShadow", panel, new Vector2(92, 112), new Vector2(-123, -3), new Color(.2f, .13f, .04f, .18f));
         var cover = Shape("NotebookCover", panel, new Vector2(90, 110), new Vector2(-126, 0), new Color(.52f, .29f, .1f));

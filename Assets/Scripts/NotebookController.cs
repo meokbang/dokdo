@@ -191,12 +191,8 @@ public class NotebookController : MonoBehaviour
     void Update()
     {
         if (canvas == null || ActionQuickSlotController.IsBlocking) return;
-        if (blockedFrame != Time.frameCount && (GameplayInput.NotebookPressed || (isOpen && GameplayInput.MenuPressed)))
-        {
-            // The two modal windows cannot compete for the same dialogue inputs.
-            if (DialogueHistoryView.IsBlocking && !isOpen) return;
-            SetOpen(!isOpen);
-        }
+        if (isOpen && blockedFrame != Time.frameCount && GameplayInput.QuickSlotPressed)
+            SetOpen(false);
         if (!isOpen) return;
         Vector2 pointer = GameplayInput.PointerPosition;
         UpdatePan(pointer);
@@ -400,7 +396,7 @@ public class NotebookController : MonoBehaviour
         var title = Label("Title", root, new Vector2(500, 55), new Vector2(0, 292), 32);
         title.text = "메모장"; title.alignment = TextAlignmentOptions.Center;
         var help = Label("Help", root, new Vector2(900, 42), new Vector2(0, -302), 20);
-        help.text = "좌클릭으로 끌어 이동  ·  원에 마우스를 올려 내용 확인  ·  N / 메뉴 키로 닫기";
+        help.text = "좌클릭으로 끌어 이동  ·  원에 마우스를 올려 내용 확인  ·  C키로 닫기";
         help.alignment = TextAlignmentOptions.Center;
         circleTexture = new Texture2D(128, 128, TextureFormat.RGBA32, false);
         var pixels = new Color[128 * 128];
