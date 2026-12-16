@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -27,15 +27,81 @@ public class RatPuzzleManager : MonoBehaviour
     readonly List<UnityEngine.Tilemaps.Tilemap> groundTilemaps = new List<UnityEngine.Tilemaps.Tilemap>();
     float nextDetectionTime;
     bool initialized;
+    bool noiseRunning;
+    GameObject fallingRat;
+
+    public void MakeNoise()
+    {
+        if (player == null || IsCatchingPlayer) return;
+        noiseRunning = true;
+        StartCoroutine(NoiseRoutine());
+    }
+
+    IEnumerator NoiseRoutine()
+    {
+        player.SetRatInteractionBlocked(true);
+        PlayTimeManager.Instance?.SetPaused("RatNoise", true);
+        try
+        {
+            SpriteRenderer source = null;
+            foreach (var state in rats)
+                if (state.rat != null && (source = state.rat.GetComponentInChildren<SpriteRenderer>(true)) != null) break;
+            fallingRat = new GameObject("NoiseFallingRat", typeof(SpriteRenderer));
+            fallingRat.transform.SetParent(transform, false);
+            var sprite = fallingRat.GetComponent<SpriteRenderer>();
+            if (source != null)
+            {
+                sprite.sprite = source.sprite;
+                sprite.sortingLayerID = source.sortingLayerID;
+                sprite.sortingOrder = source.sortingOrder + 100;
+                fallingRat.transform.localScale = source.transform.lossyScale * 1.5f;
+            }
+            Vector3 target = player.transform.position;
+            for (float elapsed = 0; elapsed < .7f; elapsed += Time.unscaledDeltaTime)
+            {
+                float t = Mathf.Clamp01(elapsed / .7f);
+                fallingRat.transform.position = target + Vector3.up * (6f * (1f - t * t));
+                fallingRat.transform.rotation = Quaternion.Euler(0, 0, t * 360f);
+                yield return null;
+            }
+            // 머리 위에 떨어진 뒤 통통 튀는 간단한 공격 연출.
+            for (float elapsed = 0; elapsed < .35f; elapsed += Time.unscaledDeltaTime)
+            {
+                float t = elapsed / .35f;
+                fallingRat.transform.position = target + new Vector3(t * .5f, Mathf.Sin(t * Mathf.PI) * .8f, 0);
+                yield return null;
+            }
+            ReturnPlayerAfterCatch();
+        }
+        finally { ClearNoise(); }
+    }
+
+    void ClearNoise()
+    {
+        if (fallingRat != null) Destroy(fallingRat);
+        fallingRat = null;
+        if (noiseRunning && !returningAfterCatch && player != null) player.SetRatInteractionBlocked(false);
+        noiseRunning = false;
+        PlayTimeManager.Instance?.SetPaused("RatNoise", false);
+    }
     /// <summary>한 쥐가 포획 연출 중이면 다른 쥐의 중복 발견을 막습니다.</summary>
-    public bool IsCatchingPlayer => returningAfterCatch || rats.Exists(state => state.rat != null && state.rat.IsCatchingPlayer);
+    public bool IsCatchingPlayer => noiseRunning || returningAfterCatch || rats.Exists(state => state.rat != null && state.rat.IsCatchingPlayer);
     bool hasPaperCheckpoint;
     Vector2 paperCheckpoint;
 
     Vector2 EntrancePosition => playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
 
-    public Vector2 CurrentRespawnPosition => hasPaperCheckpoint ? paperCheckpoint : EntrancePosition;
+    public Vector2 CurrentRespawnPosition
+{
+    get
+    {
+        // 마을로 올라가자는 대화를 완료했다면 퍼즐 입구로 복귀
+        if (ChiefDialogue.Progress >= ChiefDialogue.Stage.CleanupCompleted)
+            return EntrancePosition;
 
+        return hasPaperCheckpoint ? paperCheckpoint : EntrancePosition;
+    }
+}
     public void SetPaperCheckpoint(Vector2 position)
     {
         paperCheckpoint = position;
@@ -174,7 +240,7 @@ public class RatPuzzleManager : MonoBehaviour
 
     void LateUpdate()
     {
-        if (PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || IsCatchingPlayer || !initialized || player == null || Time.unscaledTime < nextDetectionTime) return;
+        if (ActionQuickSlotController.IsBlocking || PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || IsCatchingPlayer || !initialized || player == null || Time.unscaledTime < nextDetectionTime) return;
         foreach (var state in rats)
             if (state.rat != null && state.rat.IsAlive && state.rat.gameObject.activeInHierarchy &&
                 state.rat.CanSeePlayer(player))
@@ -264,6 +330,7 @@ public class RatPuzzleManager : MonoBehaviour
     {
         StopAllCoroutines();
         ClearCatchFade();
+        ClearNoise();
     }
 
     public void ResetPuzzle(bool resetPlayer = true)

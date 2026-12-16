@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 이동/상호작용/대화가 같은 입력 경로를 사용한다. 두 입력 시스템의 키 입력을 모두 지원.
@@ -245,22 +245,6 @@ public static class GameplayInput
         }
     }
 
-    public static bool NotebookPressed
-    {
-        get
-        {
-            bool useB = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path == "Assets/Scenes/MainGameScene.unity";
-            bool pressed = false;
-#if ENABLE_INPUT_SYSTEM
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            pressed = keyboard != null && (useB ? keyboard.bKey.wasPressedThisFrame : keyboard.cKey.wasPressedThisFrame);
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-            pressed |= Input.GetKeyDown(useB ? KeyCode.B : KeyCode.C);
-#endif
-            return pressed;
-        }
-    }
     public static bool HistoryPressed
     {
         get
@@ -329,7 +313,8 @@ public static class GameplayInput
         {
             bool held = false;
 #if ENABLE_INPUT_SYSTEM
-            held = Mouse.current != null && Mouse.current.leftButton.isPressed;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            held = mouse != null && mouse.leftButton.isPressed;
 #endif
 #if ENABLE_LEGACY_INPUT_MANAGER
             held |= Input.GetMouseButton(0);
@@ -353,4 +338,18 @@ public static class GameplayInput
 #endif
         }
     }
+
+    public static bool QuickSlotPressed
+{
+    get
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        return Input.GetKeyDown(KeyCode.C);
+#else
+        return false;
+#endif
+    }
+}
 }

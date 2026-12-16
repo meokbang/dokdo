@@ -165,11 +165,8 @@ public class PlayerInteraction : MonoBehaviour
         var trash = target.GetComponent<TrashPickup>();
         if (trash != null)
         {
-            int previousCount = TrashCollection.Count;
             trash.Collect();
             lastInteractionStatus = $"쓰레기 수집: {TrashCollection.Count} / {TrashCollection.Maximum}";
-            if (previousCount < TrashCollection.Maximum && TrashCollection.Count == TrashCollection.Maximum)
-                RatPuzzleManager.FindFor(gameObject)?.ReturnPlayerAfterCleanup();
             return;
         }
         foreach (var encounter in UnityEngine.Object.FindObjectsByType<VillageDiscussionEncounter>(FindObjectsSortMode.None))

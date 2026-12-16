@@ -10,6 +10,9 @@ public enum QuestState
     Completed
 }
 
+/// <summary>위치 찾기에서 표시할 대상 종류입니다. 퀘스트 목록에서 지정합니다.</summary>
+public enum QuestTrackingTarget { None, FieldTrash, RockyTrash, Storage, SeaLion }
+
 /// <summary>
 /// 퀘스트 하나를 구성하는 데이터입니다.
 /// QuestDefinitions 목록에 이 구조와 같은 항목을 추가하면 퀘스트 메뉴에 자동으로 표시됩니다.
@@ -24,6 +27,7 @@ public sealed class QuestDefinition
     public readonly int RewardRelicIndex;
     /// <summary>청소형 퀘스트에서 정리해야 하는 오브젝트 수입니다. 0이면 일반 퀘스트입니다.</summary>
     public readonly int RequiredCleanupCount;
+    public readonly QuestTrackingTarget TrackingTarget;
 
     public QuestDefinition(
         string id,
@@ -32,7 +36,8 @@ public sealed class QuestDefinition
         string locationText,
         string description,
         int rewardRelicIndex = -1,
-        int requiredCleanupCount = 0)
+        int requiredCleanupCount = 0,
+        QuestTrackingTarget trackingTarget = QuestTrackingTarget.None)
     {
         Id = id;
         Title = title;
@@ -41,6 +46,7 @@ public sealed class QuestDefinition
         Description = description;
         RewardRelicIndex = rewardRelicIndex;
         RequiredCleanupCount = Mathf.Max(0, requiredCleanupCount);
+        TrackingTarget = trackingTarget;
     }
 }
 
@@ -53,9 +59,9 @@ public static class QuestRegistry
     // 퀘스트 데이터 목록입니다. 앞으로 새 퀘스트를 추가할 때 이 목록에 QuestDefinition 한 줄만 추가합니다.
     private static readonly List<QuestDefinition> QuestDefinitions = new()
     {
-        new QuestDefinition("protect_samguksagi", "삼국사기 지키기", "", "위치: 마을 창고", "창고에 있는 삼국사기를 확보하자"),
-        new QuestDefinition(SeaLionEncounter.QuestId, "강치 찾아가기", "", "위치: 해변", "해변에 있는 강치를 찾아 서도로 가는 방법을 알아보자."),
-        new QuestDefinition("chief_cleanup", "청소 도와주기", "", "위치: 전차바위", "마을 사람들을 도와 전차바위 주변 길을 뚫자", requiredCleanupCount: TrashCollection.Maximum),
+        new QuestDefinition("protect_samguksagi", "삼국사기 지키기", "", "위치: 마을 창고", "창고에 있는 삼국사기를 확보하자", trackingTarget: QuestTrackingTarget.Storage),
+        new QuestDefinition(SeaLionEncounter.QuestId, "강치 찾아가기", "", "위치: 해변", "해변에 있는 강치를 찾아 서도로 가는 방법을 알아보자.", trackingTarget: QuestTrackingTarget.SeaLion),
+        new QuestDefinition("chief_cleanup", "청소 도와주기", "", "위치: 전차바위", "마을 사람들을 도와 전차바위 주변 길을 뚫자", requiredCleanupCount: TrashCollection.Maximum, trackingTarget: QuestTrackingTarget.FieldTrash),
         new QuestDefinition(
             id: "rocky_cleanup",
             title: "Rocky의 청소 부탁",
@@ -63,7 +69,8 @@ public static class QuestRegistry
             locationText: "위치: Rocky",
             description: "독도 주변에 버려진 쓰레기를 모두 청소하자.",
             rewardRelicIndex: 0,
-            requiredCleanupCount: 4)
+            requiredCleanupCount: 4,
+            trackingTarget: QuestTrackingTarget.RockyTrash)
     };
 
     // 저장/불러오기 구현 전까지는 실행 중에만 상태를 보관합니다.

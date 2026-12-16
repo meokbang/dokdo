@@ -74,7 +74,7 @@ public class RatController : MonoBehaviour
     {
         if (!IsAlive || IsBusy || player == null) return false;
         Physics2D.SyncTransforms();
-        // 실제 앞쪽 직선 시야. 돌과 Block은 그 뒤의 플레이어를 가린다.
+        // 실제 앞쪽 직선 시야. 돌, Block, 살아 있는 다른 쥐는 그 뒤의 플레이어를 가린다.
         var hits = Physics2D.RaycastAll(transform.position, FacingDirection, Mathf.Infinity);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
         foreach (var hit in hits)
@@ -83,6 +83,8 @@ public class RatController : MonoBehaviour
             if (hit.collider.gameObject.scene != gameObject.scene) continue;
             if (hit.collider.GetComponentInParent<PushableRock>() != null ||
                 hit.collider.GetComponentInParent<RatObstacle>() != null) return false;
+            var otherRat = hit.collider.GetComponentInParent<RatController>();
+            if (otherRat != null && otherRat != this && otherRat.IsAlive) return false;
             for (var owner = hit.transform; owner != null; owner = owner.parent)
                 if (owner.CompareTag("Block")) return false;
             if (hit.collider.GetComponentInParent<Move>() == player) return true;

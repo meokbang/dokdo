@@ -74,6 +74,8 @@ public class DialogueSystem : MonoBehaviour
     DialogueHistoryView.Entry historyEntry;
     bool eventPlayerLine;
     bool preserveHistoryBetweenLines;
+    RectTransform dialogueViewport;
+    Camera dialogueCamera;
     public static bool AnyDialogueOpen => FindObjectsByType<DialogueSystem>(FindObjectsSortMode.None).Any(d => d.IsOpen);
 
     void RecordVisibleText()
@@ -95,6 +97,7 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>대화창을 시작 시 숨기고, 화살표 애니메이션의 원래 위치를 기억합니다.</summary>
     void Awake()
     {
+        UpdateDialogueViewport();
         // 모든 씬의 대사를 테두리 안쪽으로 옮기고 오른쪽 끝 위치는 유지합니다.
         if (bodyText != null)
         {
@@ -132,7 +135,38 @@ public class DialogueSystem : MonoBehaviour
         HideOwnedEvidence();
     }
 
-    void LateUpdate() => HideOwnedEvidence();
+    void LateUpdate()
+    {
+        UpdateDialogueViewport();
+        HideOwnedEvidence();
+    }
+
+    void UpdateDialogueViewport()
+    {
+        if (panel == null) return;
+        var canvas = panel.GetComponentInParent<Canvas>();
+        if (canvas == null || canvas.renderMode != RenderMode.ScreenSpaceOverlay) return;
+        if (dialogueCamera == null)
+            dialogueCamera = FindObjectsByType<Camera>(FindObjectsSortMode.None)
+                .FirstOrDefault(camera => camera.isActiveAndEnabled && camera.gameObject.scene == gameObject.scene && camera.CompareTag("MainCamera"));
+        if (dialogueViewport == null)
+        {
+            // Play 중 스크립트 재컴파일 후에도 기존 컨테이너를 재사용한다.
+            dialogueViewport = canvas.transform.Find("DialogueViewport") as RectTransform;
+            if (dialogueViewport == null)
+            {
+                dialogueViewport = new GameObject("DialogueViewport", typeof(RectTransform),
+                    typeof(UnityEngine.UI.RectMask2D)).GetComponent<RectTransform>();
+                dialogueViewport.SetParent(canvas.transform, false);
+            }
+            // 대화창의 기존 앵커/여백은 게임 표시 영역 안에서 그대로 사용한다.
+            panel.transform.SetParent(dialogueViewport, false);
+        }
+        Rect viewport = dialogueCamera != null ? dialogueCamera.rect : new Rect(0f, 0f, 1f, 1f);
+        dialogueViewport.anchorMin = viewport.min;
+        dialogueViewport.anchorMax = viewport.max;
+        dialogueViewport.offsetMin = dialogueViewport.offsetMax = Vector2.zero;
+    }
 
     void HideOwnedEvidence()
     {
@@ -384,6 +418,7 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>대화 엔트리 자체에 지정된 완료 진행도를 적용합니다.</summary>
     void ApplyEntryProgress()
     {
+        if (current != null) NotebookProgress.CompletedDialogue(current.dialogueId);
         if (current != null && current.changeProgressOnFinish) progress = current.progressAfterFinish;
     }
 

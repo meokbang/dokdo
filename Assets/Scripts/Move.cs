@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // 플레이어의 이동과 지형별 이동 속도를 관리하는 컴포넌트
 [DefaultExecutionOrder(-100)]
@@ -88,7 +88,7 @@ public class Move : MonoBehaviour
     bool menuInputBlocked;
     public bool InputBlocked => climbingInputBlocked || OtherInputBlocked;
     public bool CanControlClimbing => climbingInputBlocked && !OtherInputBlocked;
-    bool OtherInputBlocked => PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || OpeningSequence.IsRunning || NotebookController.BlocksPlayer || externalInputBlocked || pushMovementBlocked || ratInteractionBlocked || dialogueInputBlocked || menuInputBlocked;
+    bool OtherInputBlocked => ActionQuickSlotController.IsBlocking || PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || OpeningSequence.IsRunning || NotebookController.BlocksPlayer || externalInputBlocked || pushMovementBlocked || ratInteractionBlocked || dialogueInputBlocked || menuInputBlocked;
 
     // 메뉴 잠금은 대화/돌 밀기의 잠금과 별개로 해제한다.
     public void SetClimbingInputBlocked(bool blocked)

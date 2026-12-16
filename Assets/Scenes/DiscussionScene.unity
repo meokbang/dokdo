@@ -15285,6 +15285,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 370811372633700028, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 370811372633700028, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 370811372633700028, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 370811372633700028, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -15405,6 +15417,18 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3316445921429387821, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0.02641511
+      objectReference: {fileID: 0}
+    - target: {fileID: 3316445921429387821, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.02641511
+      objectReference: {fileID: 0}
+    - target: {fileID: 3316445921429387821, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.02641511
+      objectReference: {fileID: 0}
+    - target: {fileID: 3316445921429387821, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4278190080
       objectReference: {fileID: 0}
@@ -15417,16 +15441,64 @@ PrefabInstance:
       value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 4003208880271377111, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4003208880271377111, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4003208880271377111, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4003208880271377111, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4331916762439864032, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4331916762439864032, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4331916762439864032, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4331916762439864032, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 4969996036445428508, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4969996036445428508, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4969996036445428508, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4969996036445428508, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 6252854048310074175, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6252854048310074175, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6252854048310074175, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6252854048310074175, guid: e89ecccd3257c8a448744c25c95ef073, type: 3}
       propertyPath: m_TextStyleHashCode

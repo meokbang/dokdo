@@ -3810,9 +3810,15 @@ MonoBehaviour:
     - {fileID: 8062532011860119625, guid: 379eaf995129af2499f208ab85b5f868, type: 3}
     - {fileID: 7583154898206624909, guid: 81eb50ba4fe23294882f066a8429d7a9, type: 3}
     - {fileID: 476228682996697574, guid: d7bd9982261f5a749b46216f31fca4fe, type: 3}
+  pushFrames:
+    down: []
+    up: []
+    left: []
+    right: []
   idleFramesPerSecond: 6
   walkFramesPerSecond: 8
   runFramesPerSecond: 12
+  pushFramesPerSecond: 12
 --- !u!114 &1251251329
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6516,19 +6522,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2779338381904500636, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 100
+      value: 140
       objectReference: {fileID: 0}
     - target: {fileID: 2779338381904500636, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 36
+      value: 52
       objectReference: {fileID: 0}
     - target: {fileID: 2779338381904500636, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 225
+      value: -36
       objectReference: {fileID: 0}
     - target: {fileID: 2779338381904500636, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -137
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 2803395311746971209, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_SizeDelta.x
@@ -7716,11 +7722,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3834811470105475478, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: -90
       objectReference: {fileID: 0}
     - target: {fileID: 3834811470105475478, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -135
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 3841942898196880151, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.b
@@ -9480,11 +9486,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5764855315983255682, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -85
+      value: -180
       objectReference: {fileID: 0}
     - target: {fileID: 5764855315983255682, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -135
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 5818368180645712934, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Colors.m_PressedColor.b
@@ -10440,11 +10446,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7261291231958318049, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 85
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7261291231958318049, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -135
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 7274609546700923132, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Colors.m_PressedColor.b
@@ -14560,6 +14566,7 @@ MonoBehaviour:
   rowHeight: 55
   spacing: 6
   fontSize: 20
+  centeredTextLeftPadding: 36
   textColor: {r: 0.16, g: 0.1, b: 0.06, a: 1}
 --- !u!114 &2124304632
 MonoBehaviour:
@@ -14579,6 +14586,7 @@ MonoBehaviour:
   speakerText: {fileID: 491286907}
   speakerPlate: {fileID: 1894218238}
   bodyText: {fileID: 1195669967}
+  additionalTextLeftPadding: 12
   nextArrow: {fileID: 2087882599}
   choiceView: {fileID: 2124304631}
   playerSpeakerName: "\uD50C\uB808\uC774\uC5B4"

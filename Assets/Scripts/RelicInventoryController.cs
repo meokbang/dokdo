@@ -541,6 +541,7 @@ public sealed class RelicInventoryController : MonoBehaviour
     {
         if (relicIndex < 0 || relicIndex >= Relics.Length) return;
         RuntimeOwnedRelics[relicIndex] = owned;
+        if (owned) NotebookProgress.AcquiredEvidence(relicIndex);
     }
 
     /// <summary>유효한 번호인지 함께 검사해, 잘못된 인덱스는 항상 미보유로 처리합니다.</summary>

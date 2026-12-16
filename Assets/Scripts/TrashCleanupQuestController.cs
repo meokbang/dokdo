@@ -17,6 +17,8 @@ public sealed class TrashCleanupQuestController : MonoBehaviour
     };
 
     private readonly HashSet<GameObject> spawnedTrash = new();
+    // 실행 중 생성한 미수집 쓰레기만 위치 안내에 공개합니다.
+    public IEnumerable<GameObject> ActiveTrash => spawnedTrash;
     private DialogueSystem dialogueSystem;
     private Transform spawnRoot;
     private Sprite trashSprite;
