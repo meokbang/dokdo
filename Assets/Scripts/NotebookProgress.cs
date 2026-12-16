@@ -9,6 +9,9 @@ public static class NotebookProgress
     static readonly HashSet<int> read = new HashSet<int>();
     static readonly int[] entryCounts = { 4, 2, 1, 3, 1, 2, 3, 2 };
     public static event Action Changed;
+    public static event Action ContentAdded;
+    public static event Action NotificationsCleared;
+    static bool suppressNotifications;
     public static bool HasUnread
     {
         get { foreach (int key in unlocked) if (!read.Contains(key)) return true; return false; }
@@ -37,7 +40,11 @@ public static class NotebookProgress
         if (!Valid(topic, entry)) return;
         bool changed = unlocked.Add(Key(topic, entry, false));
         if (additional) changed |= unlocked.Add(Key(topic, entry, true));
-        if (changed) Changed?.Invoke();
+        if (changed)
+        {
+            Changed?.Invoke();
+            if (!suppressNotifications) ContentAdded?.Invoke();
+        }
     }
     public static void MarkRead(int topic, int entry)
     {
@@ -67,21 +74,34 @@ public static class NotebookProgress
 
     public static void ReconcileExistingProgress()
     {
-        foreach (int index in RelicInventoryController.GetOwnedIndices()) AcquiredEvidence(index);
-        // 이전 버전 저장에는 메모가 없으므로, 이미 완료한 기존 사건으로 확인되는 정보만 복원합니다.
-        if (ChiefDialogue.Progress >= ChiefDialogue.Stage.Accepted)
+        bool previous = suppressNotifications;
+        suppressNotifications = true;
+        try
         {
-            VisitedVillage();
-            HeardFishingReason();
+            foreach (int index in RelicInventoryController.GetOwnedIndices()) AcquiredEvidence(index);
+            // 저장 복원이나 소유 상태 동기화는 새로 발견한 내용으로 알리지 않습니다.
+            if (ChiefDialogue.Progress >= ChiefDialogue.Stage.Accepted)
+            {
+                VisitedVillage();
+                HeardFishingReason();
+            }
+            else if (QuestGuideState.TalkedVillagersMask != 0) VisitedVillage();
         }
-        else if (QuestGuideState.TalkedVillagersMask != 0) VisitedVillage();
+        finally { suppressNotifications = previous; }
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetRuntime() { unlocked.Clear(); read.Clear(); Changed = null; }
+    static void ResetRuntime()
+    {
+        unlocked.Clear(); read.Clear();
+        Changed = null; ContentAdded = null; NotificationsCleared = null;
+        suppressNotifications = false;
+    }
     public static void BeginNewGame()
     {
-        unlocked.Clear(); read.Clear(); Changed?.Invoke();
+        unlocked.Clear(); read.Clear();
+        NotificationsCleared?.Invoke();
+        Changed?.Invoke();
     }
     public static void Capture(SaveData data)
     {
@@ -92,16 +112,23 @@ public static class NotebookProgress
     }
     public static void Restore(SaveData data)
     {
-        unlocked.Clear(); read.Clear();
-        if (data.notebookStateSaved)
+        NotificationsCleared?.Invoke();
+        bool previous = suppressNotifications;
+        suppressNotifications = true;
+        try
         {
-            if (data.notebookUnlockedEntries != null)
-                foreach (int key in data.notebookUnlockedEntries) if (ValidKey(key)) unlocked.Add(key);
-            if (data.notebookReadEntries != null)
-                foreach (int key in data.notebookReadEntries) if (unlocked.Contains(key)) read.Add(key);
+            unlocked.Clear(); read.Clear();
+            if (data.notebookStateSaved)
+            {
+                if (data.notebookUnlockedEntries != null)
+                    foreach (int key in data.notebookUnlockedEntries) if (ValidKey(key)) unlocked.Add(key);
+                if (data.notebookReadEntries != null)
+                    foreach (int key in data.notebookReadEntries) if (unlocked.Contains(key)) read.Add(key);
+            }
+            else ArrivedOnIsland();
+            ReconcileExistingProgress();
+            Changed?.Invoke();
         }
-        else ArrivedOnIsland();
-        ReconcileExistingProgress();
-        Changed?.Invoke();
+        finally { suppressNotifications = previous; }
     }
 }

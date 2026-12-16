@@ -75,6 +75,7 @@
     <Compile Include="Assets\Scripts\NotebookController.cs" />
     <Compile Include="Assets\Scripts\NotebookNoticeBadge.cs" />
     <Compile Include="Assets\Scripts\NotebookProgress.cs" />
+    <Compile Include="Assets\Scripts\NotebookUpdateToast.cs" />
     <Compile Include="Assets\Scripts\Button.cs" />
     <Compile Include="Assets\Scripts\DiscussionController.cs" />
     <Compile Include="Assets\Scripts\MapSpawnPoint.cs" />
