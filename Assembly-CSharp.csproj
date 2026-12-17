@@ -43,24 +43,28 @@
     <UnityVersion>6000.3.23f1</UnityVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Analyzer Include="C:\Users\LG\.vscode\extensions\visualstudiotoolsforunity.vstuc-1.3.2\Analyzers\Microsoft.Unity.Analyzers.dll" />
+    <Analyzer Include="C:\Users\honey\.vscode\extensions\visualstudiotoolsforunity.vstuc-1.3.2\Analyzers\Microsoft.Unity.Analyzers.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.3.23f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.SourceGenerators.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.3.23f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.Properties.SourceGenerator.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.3.23f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.UIToolkit.SourceGenerator.dll" />
-    <Analyzer Include="C:\Users\LG\Documents\GitHub\dokdo\Library\PackageCache\com.unity.pipeline@363b8bb9e91d\Runtime\Analyzers\IlInterpreterAnalyzer.dll" />
+    <Analyzer Include="C:\Users\honey\OneDrive\문서\GitHub\dokdo\Library\PackageCache\com.unity.pipeline@363b8bb9e91d\Runtime\Analyzers\IlInterpreterAnalyzer.dll" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\TrashCleanupQuestController.cs" />
     <Compile Include="Assets\Scripts\QuestRegistry.cs" />
     <Compile Include="Assets\Scripts\RatObstacle.cs" />
     <Compile Include="Assets\Scripts\ChiefDialogue.cs" />
+    <Compile Include="Assets\Scripts\ClimbingGull.cs" />
     <Compile Include="Assets\Scripts\PlayerSpriteAnimation.cs" />
     <Compile Include="Assets\Scripts\TrashPickup.cs" />
+    <Compile Include="Assets\Scripts\ClimbingEntrance.cs" />
     <Compile Include="Assets\Scripts\StartMenuController.cs" />
     <Compile Include="Assets\Scripts\RatSoulEffect.cs" />
     <Compile Include="Assets\Scripts\RelicInventoryController.cs" />
     <Compile Include="Assets\Scripts\ActionWheelPointer.cs" />
     <Compile Include="Assets\Scripts\SaveFileManager.cs" />
+    <Compile Include="Assets\Scripts\NotebookNoticeBadge.cs" />
+    <Compile Include="Assets\Scripts\ClimbingTile.cs" />
     <Compile Include="Assets\Scripts\VillageDiscussionEncounter.cs" />
     <Compile Include="Assets\Scripts\IslandAmbience.cs" />
     <Compile Include="Assets\Scripts\enums.cs" />
@@ -73,19 +77,18 @@
     <Compile Include="Assets\Scripts\BushDepth.cs" />
     <Compile Include="Assets\Scripts\ExplorationMenuLoader.cs" />
     <Compile Include="Assets\Scripts\NotebookController.cs" />
-    <Compile Include="Assets\Scripts\NotebookNoticeBadge.cs" />
-    <Compile Include="Assets\Scripts\NotebookProgress.cs" />
-    <Compile Include="Assets\Scripts\NotebookUpdateToast.cs" />
     <Compile Include="Assets\Scripts\Button.cs" />
     <Compile Include="Assets\Scripts\DiscussionController.cs" />
     <Compile Include="Assets\Scripts\MapSpawnPoint.cs" />
     <Compile Include="Assets\Scripts\DiscussionEvidenceView.cs" />
     <Compile Include="Assets\Scripts\DialogueChoiceView.cs" />
     <Compile Include="Assets\Scripts\MapTransitionManager.cs" />
+    <Compile Include="Assets\Scripts\NotebookProgress.cs" />
     <Compile Include="Assets\Scripts\GameSessionManager.cs" />
     <Compile Include="Assets\Scripts\QuestGuideController.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionScale.cs" />
     <Compile Include="Assets\Scripts\ActionWheelGraphic.cs" />
+    <Compile Include="Assets\Scripts\NotebookUpdateToast.cs" />
     <Compile Include="Assets\Scripts\OpeningSequence.cs" />
     <Compile Include="Assets\Scripts\DiscussionScenario.cs" />
     <Compile Include="Assets\Scripts\PlayTimeManager.cs" />
@@ -95,6 +98,7 @@
     <Compile Include="Assets\Scripts\ItemCode.cs" />
     <Compile Include="Assets\Scripts\DialogueHistoryView.cs" />
     <Compile Include="Assets\Scripts\PaperNote.cs" />
+    <Compile Include="Assets\Scripts\RockClimbingBoard.cs" />
     <Compile Include="Assets\Scripts\SlopePassage.cs" />
     <Compile Include="Assets\Scripts\SchoolSleepSequence.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionPointer.cs" />
@@ -125,9 +129,6 @@
     <Compile Include="Assets\Scripts\Move.cs" />
     <Compile Include="Assets\Scripts\DialogueSystem.cs" />
     <Compile Include="Assets\Scripts\CarpentryGlovesIcon.cs" />
-    <Compile Include="Assets\Scripts\ClimbingEntrance.cs" />
-    <Compile Include="Assets\Scripts\ClimbingTile.cs" />
-    <Compile Include="Assets\Scripts\RockClimbingBoard.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />
