@@ -90,7 +90,7 @@ public class GameSessionManager : MonoBehaviour
 
     // 두 탐험 씬은 같은 메뉴의 저장/불러오기와 시간 관리를 사용합니다.
     private static bool IsGameplayScene(string path) =>
-        path == GameplayScenePath || path == "Assets/Scenes/MainGameScene.unity" ||
+        path == GameplayScenePath || MapTransitionManager.IsTimePeriodScene(path) ||
         path == "Assets/Scenes/ChiefHouseScene.unity" || path == StorageBookState.StorageScenePath;
 
     private const string TitleScenePath = "Assets/Scenes/StartScene.unity";

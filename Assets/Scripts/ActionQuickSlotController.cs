@@ -123,7 +123,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         var rightIcon = noiseButton.transform.Find("Icon")?.GetComponent<ActionWheelGraphic>();
         if (rightIcon != null)
         {
-            var shape = RightActionAvailable ? ActionWheelGraphic.Shape.Sound : ActionWheelGraphic.Shape.Sun;
+            var shape = RightActionAvailable ? ActionWheelGraphic.Shape.Sound : ActionWheelGraphic.Shape.Clock;
             if (rightIcon.shape != shape) { rightIcon.shape = shape; rightIcon.SetVerticesDirty(); }
         }
         statusText.text = "방향키 선택 · 확인키 실행 · 마우스 클릭\nC / ESC 닫기";
@@ -260,6 +260,12 @@ public sealed class ActionQuickSlotController : MonoBehaviour
     public void SelectTimePeriod(int period)
     {
         if (!IsTimeMenuOpen || timeTransitionRunning || Time.frameCount <= openedFrame || period < 1 || period > 3) return;
+        if (period <= 2)
+        {
+            // 씬이 바뀌어도 남아 있는 관리자가 흰색 전환과 플레이어 배치를 마무리합니다.
+            if (MapTransitionManager.Instance.ChangeTimePeriod(player, period)) Close();
+            return;
+        }
         timeTransitionRunning = true;
         Close();
         StartCoroutine(ShowTimeTransition());

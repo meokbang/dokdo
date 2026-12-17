@@ -29,7 +29,7 @@ public sealed class ChiefDialogue : MonoBehaviour
     static void SceneLoaded(Scene scene, LoadSceneMode mode) => Install(scene);
     static void Install(Scene scene)
     {
-        if (scene.path != "Assets/Scenes/MainGameScene.unity") return;
+        if (!MapTransitionManager.IsTimePeriodScene(scene.path)) return;
         foreach (var root in scene.GetRootGameObjects())
             foreach (var sprite in root.GetComponentsInChildren<SpriteRenderer>(true))
                 if (sprite.name == "촌장_왼쪽_0" && sprite.GetComponent<ChiefDialogue>() == null)
