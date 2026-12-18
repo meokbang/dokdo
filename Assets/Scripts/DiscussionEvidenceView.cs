@@ -10,6 +10,7 @@ public class DiscussionEvidenceView : MonoBehaviour
     [SerializeField] TextMeshProUGUI emptyMessage;
     [SerializeField] TMP_FontAsset font;
     [Min(1f)] [SerializeField] float selectedScale = 1.3f;
+    [Min(.01f)] [SerializeField] float slideDuration = .24f;
     [SerializeField] Color selectedBorder = new Color(1f, 0.78f, 0.05f);
     readonly List<RectTransform> cards = new List<RectTransform>();
     readonly List<UnityEngine.UI.Outline> outlines = new List<UnityEngine.UI.Outline>();
@@ -17,6 +18,8 @@ public class DiscussionEvidenceView : MonoBehaviour
     string[] names;
     Action<int> onSubmit;
     int selected, shownFrame;
+    float displayedSelection, slideStart, slideElapsed;
+    bool sliding, submitAfterSlide;
     public int SelectedIndex => selected;
     public int ItemCount => names == null ? 0 : names.Length;
 
@@ -39,7 +42,7 @@ public class DiscussionEvidenceView : MonoBehaviour
             }
         }
         if (emptyMessage != null) emptyMessage.gameObject.SetActive(names.Length == 0);
-        Refresh();
+        SelectImmediate(0);
     }
 
     void CreateCard()
@@ -113,11 +116,50 @@ public class DiscussionEvidenceView : MonoBehaviour
             DialogueHistoryView.IsBlocking || names == null || index < 0 || index >= names.Length) return;
         UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
         if (index == selected) Submit();
-        else
+        else BeginSlide(index);
+    }
+
+    void Update()
+    {
+        if (DialogueHistoryView.IsBlocking) return;
+        AdvanceSlide(Time.unscaledDeltaTime);
+    }
+
+    void AdvanceSlide(float deltaTime)
+    {
+        if (!sliding) return;
+        slideElapsed += Mathf.Max(0f, deltaTime);
+        float progress = Mathf.Clamp01(slideElapsed / Mathf.Max(.01f, slideDuration));
+        displayedSelection = Mathf.Lerp(slideStart, selected, Mathf.SmoothStep(0f, 1f, progress));
+        Refresh();
+        if (progress < 1f) return;
+        sliding = false;
+        if (submitAfterSlide)
         {
-            selected = index;
-            Refresh();
+            submitAfterSlide = false;
+            Submit();
         }
+    }
+
+    void BeginSlide(int index)
+    {
+        if (index == selected) return;
+        selected = index;
+        // 연속 입력도 현재 화면 위치에서 이어 가므로 카드가 순간 이동하지 않습니다.
+        slideStart = displayedSelection;
+        slideElapsed = 0f;
+        sliding = true;
+        submitAfterSlide = false;
+    }
+
+    // 창을 다시 열 때 이전 증거품 복원은 이동 연출 없이 처리합니다.
+    public void SelectImmediate(int index)
+    {
+        if (names == null) return;
+        selected = names.Length == 0 ? 0 : (index % names.Length + names.Length) % names.Length;
+        displayedSelection = selected;
+        sliding = submitAfterSlide = false;
+        Refresh();
     }
 
     void Refresh()
@@ -125,8 +167,9 @@ public class DiscussionEvidenceView : MonoBehaviour
         float gap = Mathf.Clamp(bar.rect.width * 0.14f, 155f, 180f);
         for (int i = 0; i < names.Length; i++)
         {
-            cards[i].anchoredPosition = new Vector2((i - selected) * gap, 0f);
-            cards[i].localScale = Vector3.one * (i == selected ? selectedScale : 1f);
+            cards[i].anchoredPosition = new Vector2((i - displayedSelection) * gap, 0f);
+            float focus = Mathf.Clamp01(1f - Mathf.Abs(i - displayedSelection));
+            cards[i].localScale = Vector3.one * Mathf.Lerp(1f, selectedScale, focus);
             outlines[i].enabled = i == selected;
         }
         selectionTitle.text = names.Length == 0 ? "보유한 증거품이 없습니다." : names[selected] + " 선택";
@@ -135,13 +178,14 @@ public class DiscussionEvidenceView : MonoBehaviour
     public void MoveSelection(int step)
     {
         if (!gameObject.activeInHierarchy || names == null || names.Length == 0) return;
-        selected = (selected + step % names.Length + names.Length) % names.Length;
-        Refresh();
+        BeginSlide((selected + step % names.Length + names.Length) % names.Length);
     }
 
     public void Submit()
     {
         if (names == null || names.Length == 0 || !gameObject.activeInHierarchy) return;
+        // 이동 중 확인해도 화면에 보이는 선택과 제출되는 증거품이 어긋나지 않습니다.
+        if (sliding) { submitAfterSlide = true; return; }
         onSubmit?.Invoke(selected);
     }
 
@@ -165,8 +209,11 @@ public class DiscussionEvidenceView : MonoBehaviour
         if (GameplayInput.DialoguePressed) Submit();
     }
 
+    void OnDisable() { sliding = submitAfterSlide = false; }
+
     public void Hide()
     {
+        sliding = submitAfterSlide = false;
         gameObject.SetActive(false);
         onSubmit = null;
     }

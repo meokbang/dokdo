@@ -59,7 +59,7 @@ public sealed class StorageBookInteraction : MonoBehaviour
         Unsubscribe();
         if (!takeSelected || !StorageBookState.Take(readingBook)) return;
         if (readingBook == 0)
-            next.ShowConversation("", new[] { "밖에서 시끄러운 소리가 들린다", "촌장님이 화내는 목소리가 들린다" }, null, speakerPlayer: reader);
+            next.ShowConversation("플레이어", new[] { "빨리 돌아가자" }, null, isPlayerLine: true, speakerPlayer: reader);
     }
 
     void Unsubscribe()

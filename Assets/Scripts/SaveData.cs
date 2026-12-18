@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 // Unity가 이 클래스의 필드들을 JSON으로 변환할 수 있게 합니다.
@@ -37,6 +37,7 @@ public class SaveData
     public bool notebookStateSaved;
     public int[] notebookUnlockedEntries;
     public int[] notebookReadEntries;
+    public int[] notebookDrawnTopics;
 
     // 저장 당시 플레이어의 월드 좌표입니다.
     // x, y, z 위치를 함께 보관합니다.

@@ -321,6 +321,23 @@ public static class GameplayInput
         }
     }
 
+    // 두 입력 시스템이 함께 켜져 있어도 휠 입력을 중복 적용하지 않습니다.
+    public static float ScrollDelta
+    {
+        get
+        {
+#if ENABLE_INPUT_SYSTEM
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse != null) return mouse.scroll.ReadValue().y / 120f;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            return Input.mouseScrollDelta.y;
+#else
+            return 0f;
+#endif
+        }
+    }
+
     public static Vector2 PointerPosition
     {
         get

@@ -87,10 +87,18 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
             Debug.LogError("메인게임씬을 빌드 목록에 등록하세요.");
             return;
         }
+        if (MapTransitionManager.IsTravelInProgress) return;
+        int previousStage = VictoryStage;
+        bool previousEntered = HasEnteredDiscussion, previousPending = returnPending;
+        System.Action restore = () => {
+            VictoryStage = previousStage;
+            HasEnteredDiscussion = previousEntered;
+            returnPending = previousPending;
+        };
         VictoryStage = 1;
         HasEnteredDiscussion = true;
         returnPending = true;
-        SceneManager.LoadSceneAsync(StorageBookState.MainScenePath);
+        if (!MapTransitionManager.Instance.TransitionToScene(StorageBookState.MainScenePath, restore)) restore();
     }
     void Start()
     {

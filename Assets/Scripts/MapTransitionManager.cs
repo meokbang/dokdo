@@ -80,11 +80,25 @@ public class MapTransitionManager : MonoBehaviour
         return true;
     }
 
+    // 토론 종료처럼 출발 씬에 조작 가능한 플레이어가 없어도 같은 암전을 사용합니다.
+    public bool TransitionToScene(string scene, Action onFailure = null)
+    {
+        if (IsTransitioning) return false;
+        if (string.IsNullOrWhiteSpace(scene) || !Application.CanStreamedLevelBeLoaded(scene))
+        {
+            Debug.LogError($"씬 '{scene}'을 불러올 수 없습니다. Scene List를 확인해주세요.", this);
+            return false;
+        }
+        StartCoroutine(TransitionSceneWithFade(null, scene, onFailure));
+        return true;
+    }
+
     IEnumerator TransitionSceneWithFade(Move oldPlayer, string scene, Action onFailure)
     {
         IsTransitioning = true;
-        oldPlayer.SetInputBlocked(true);
+        if (oldPlayer != null) oldPlayer.SetInputBlocked(true);
         PlayTimeManager.Instance?.SetPaused("MapTransition", true);
+        SceneManager.sceneLoaded += BlockLoadedPlayers;
         UnityEngine.UI.Image black = null;
         try
         {
@@ -101,14 +115,19 @@ public class MapTransitionManager : MonoBehaviour
             }
             yield return operation;
             PlayTimeManager.Instance?.SetGameplayActive(false);
+            // 새 씬의 Start에서 복귀 위치와 카메라를 복원한 다음 암전을 걷습니다.
             yield return null;
             yield return FadeBlack(black, 1f, 0f);
         }
         finally
         {
+            SceneManager.sceneLoaded -= BlockLoadedPlayers;
             if (oldPlayer != null) oldPlayer.SetInputBlocked(false);
+            var loadedPlayers = GetSceneComponents<Move>(SceneManager.GetActiveScene());
+            foreach (var loadedPlayer in loadedPlayers) loadedPlayer.SetInputBlocked(false);
             RemoveTransitionOverlay(black);
             IsTransitioning = false;
+            PlayTimeManager.Instance?.SetGameplayActive(loadedPlayers.Count > 0);
             PlayTimeManager.Instance?.SetPaused("MapTransition", false);
         }
     }

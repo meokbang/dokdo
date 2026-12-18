@@ -7,6 +7,7 @@ public static class NotebookProgress
 {
     static readonly HashSet<int> unlocked = new HashSet<int>();
     static readonly HashSet<int> read = new HashSet<int>();
+    static readonly HashSet<int> drawnTopics = new HashSet<int>();
     static readonly int[] entryCounts = { 4, 2, 1, 3, 1, 2, 3, 2 };
     public static event Action Changed;
     public static event Action ContentAdded;
@@ -57,6 +58,14 @@ public static class NotebookProgress
         if (changed) Changed?.Invoke();
     }
 
+    public static bool IsTopicDrawn(int topic) => drawnTopics.Contains(topic);
+    public static void MarkTopicDrawn(int topic)
+    {
+        if (topic < 0 || topic >= entryCounts.Length) return;
+        for (int entry = 0; entry < entryCounts[topic]; entry++)
+            if (IsUnlocked(topic, entry)) { drawnTopics.Add(topic); return; }
+    }
+
     public static void ArrivedOnIsland() { Unlock(0, 0); Unlock(1, 0); }
     public static void VisitedVillage() { Unlock(0, 1); Unlock(7, 0); }
     static void HeardFishingReason() { Unlock(2, 0); Unlock(6, 2); }
@@ -94,12 +103,13 @@ public static class NotebookProgress
     static void ResetRuntime()
     {
         unlocked.Clear(); read.Clear();
+        drawnTopics.Clear();
         Changed = null; ContentAdded = null; NotificationsCleared = null;
         suppressNotifications = false;
     }
     public static void BeginNewGame()
     {
-        unlocked.Clear(); read.Clear();
+        unlocked.Clear(); read.Clear(); drawnTopics.Clear();
         NotificationsCleared?.Invoke();
         Changed?.Invoke();
     }
@@ -109,6 +119,7 @@ public static class NotebookProgress
         data.notebookStateSaved = true;
         data.notebookUnlockedEntries = new List<int>(unlocked).ToArray();
         data.notebookReadEntries = new List<int>(read).ToArray();
+        data.notebookDrawnTopics = new List<int>(drawnTopics).ToArray();
     }
     public static void Restore(SaveData data)
     {
@@ -117,7 +128,7 @@ public static class NotebookProgress
         suppressNotifications = true;
         try
         {
-            unlocked.Clear(); read.Clear();
+            unlocked.Clear(); read.Clear(); drawnTopics.Clear();
             if (data.notebookStateSaved)
             {
                 if (data.notebookUnlockedEntries != null)
@@ -127,6 +138,9 @@ public static class NotebookProgress
             }
             else ArrivedOnIsland();
             ReconcileExistingProgress();
+            // 오래된 저장에는 이 항목이 없으므로 첫 열기에서 한 번만 그립니다.
+            if (data.notebookDrawnTopics != null)
+                foreach (int topic in data.notebookDrawnTopics) MarkTopicDrawn(topic);
             Changed?.Invoke();
         }
         finally { suppressNotifications = previous; }
