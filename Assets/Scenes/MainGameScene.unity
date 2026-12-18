@@ -9095,6 +9095,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2069434820}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &292573814
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4910898071058978577, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: dialogueDatabase
+      value: 
+      objectReference: {fileID: 11400000, guid: eb3835f2e254d3443870b5363f895396, type: 2}
+    - target: {fileID: 8332231076791858503, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -11
+      objectReference: {fileID: 0}
+    - target: {fileID: 8332231076791858503, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8332231076791858503, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8332231076791858503, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8332231076791858503, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8332231076791858503, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8332231076791858503, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8332231076791858503, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8332231076791858503, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8332231076791858503, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8658061896909215980, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
+      propertyPath: m_Name
+      value: MainClimbingPuzzle
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e7561fa14cca15745b8d8ed5aea8ef97, type: 3}
 --- !u!1 &293783813
 GameObject:
   m_ObjectHideFlags: 0
@@ -85862,3 +85923,4 @@ SceneRoots:
   - {fileID: 1473318802}
   - {fileID: 73879566}
   - {fileID: 1484494156}
+  - {fileID: 292573814}

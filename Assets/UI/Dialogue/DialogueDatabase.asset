@@ -591,11 +591,10 @@ MonoBehaviour:
     requiredCleanupRemaining: -1
     narration: 0
     nextDialogueIdOnFinish: 
-    speakerName: "\uC784\uC2DC \uB4F1\uBC18\uAC00"
+    speakerName: "\uBB34\uC2B9\uBD80 \uB4F1\uBC18\uAC00"
     lines:
-    - "\uC548\uB155! \uC808\uBCBD\uC744 \uC624\uB97C \uB54C \uC4F8 \uC218 \uC788\uB294
-      \uB4F1\uBC18\uC6A9 \uB3C4\uB07C\uB97C \uC904\uAC8C."
-    - "\uB4F1\uBC18\uC6A9 \uB3C4\uB07C\uB97C \uD68D\uB4DD\uD588\uB2E4!"
+    - "\uB0B4 \uC774\uB984\uC740 draw climber\uB2E4."
+    - "\uB108\uC5D0\uAC8C \uB4F1\uBC18\uC6A9 \uB3C4\uB07C\uB97C \uC8FC\uC9C0"
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
@@ -614,10 +613,33 @@ MonoBehaviour:
     requiredCleanupRemaining: -1
     narration: 0
     nextDialogueIdOnFinish: 
-    speakerName: "\uC784\uC2DC \uB4F1\uBC18\uAC00"
+    speakerName: "\uBB34\uC2B9\uBD80 \uB4F1\uBC18\uAC00"
     lines:
-    - "\uB4F1\uBC18\uC6A9 \uB3C4\uB07C\uB294 \uC798 \uAC00\uC9C0\uACE0 \uC788\uC9C0?
-      \uC870\uC2EC\uD574\uC11C \uB2E4\uB140\uC640!"
+    - "\uC800 \uC5B8\uB354\uD14C\uC77C \uC0C9\uAE54\uD37C\uC990\uAC19\uC740\uAC8C
+      \uBB54\uC9C4 \uBAA8\uB974\uACA0\uB294\uB370 \uC800\uAE30\uC11C \uBB54\uAC00
+      \uD560 \uC218 \uC788\uB294\uAC83\uAC19\uB2E4."
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    rewardClimbingAxe: 0
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: ClimbingEntrance
+    dialogueId: climbing_requires_axe
+    branchOnly: 1
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uD50C\uB808\uC774\uC5B4"
+    lines:
+    - "\uC554\uBCBD\uC744 \uC624\uB974\uB824\uBA74 \uB4F1\uBC18\uC6A9 \uB3C4\uB07C\uAC00
+      \uD544\uC694\uD558\uB2E4."
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0

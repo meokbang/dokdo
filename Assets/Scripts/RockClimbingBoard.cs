@@ -76,7 +76,8 @@ public sealed class RockClimbingBoard : MonoBehaviour
 
     public bool TryEnter(Move climber)
     {
-        if (!isActiveAndEnabled || climber == null || climber.InputBlocked || activeBoard != null ||
+        // 입구 외의 경로에서 호출해도 등반용 도끼 없이 등반을 시작할 수 없습니다.
+        if (!PlayerTools.HasClimbingAxe || !isActiveAndEnabled || climber == null || climber.InputBlocked || activeBoard != null ||
             grid.Count == 0 || climber.gameObject.scene != gameObject.scene) return false;
         player = climber;
         body = player.GetComponent<Rigidbody2D>();
