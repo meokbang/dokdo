@@ -1428,6 +1428,7 @@ MonoBehaviour:
   slotInfoTMP: {fileID: 0}
   slotNameText: {fileID: 0}
   slotInfoText: {fileID: 3053035507380609705}
+  toolIconSpacing: 0.08
 --- !u!1 &803339981069819700
 GameObject:
   m_ObjectHideFlags: 0
@@ -4474,6 +4475,7 @@ MonoBehaviour:
   slotInfoTMP: {fileID: 0}
   slotNameText: {fileID: 0}
   slotInfoText: {fileID: 4058166819172185720}
+  toolIconSpacing: 0.08
 --- !u!1 &2513242741514862772
 GameObject:
   m_ObjectHideFlags: 0
@@ -7310,7 +7312,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1284069602, guid: 30d38bdd1c781ed4f954e19403d46f2a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8d4bfb5fe902caf4c90252e479e06d01, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -12240,6 +12242,7 @@ MonoBehaviour:
   slotInfoTMP: {fileID: 0}
   slotNameText: {fileID: 0}
   slotInfoText: {fileID: 3841942898196880151}
+  toolIconSpacing: 0.08
 --- !u!1 &8019256926906382114
 GameObject:
   m_ObjectHideFlags: 0
