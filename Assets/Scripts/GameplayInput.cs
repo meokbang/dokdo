@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 이동/상호작용/대화가 같은 입력 경로를 사용한다. 두 입력 시스템의 키 입력을 모두 지원.
@@ -83,6 +83,8 @@ public static class GameplayInput
             return pressed;
         }
     }
+    public static Vector2 MovementAxes => new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+
     public static bool ConfirmPressed => WasPressed(ConfigurableAction.Confirm);
     public static bool ConfirmHeld => IsHeld(ConfigurableAction.Confirm);
     public static bool MenuPressed => WasPressed(ConfigurableAction.MenuBack);

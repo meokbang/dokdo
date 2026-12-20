@@ -3220,20 +3220,10 @@ MonoBehaviour:
   cell: {x: 0, y: 0}
   initialType: 0
   replacementType: 0
-  initialColor:
-    r: 1
-    g: 0.9271424
-    b: 0
-    a: 1
-  replacementColor:
-    r: 1
-    g: 0.9271424
-    b: 0
-    a: 1
+  initialColor: {r: 1, g: 0.9271424, b: 0, a: 1}
+  replacementColor: {r: 1, g: 0.9271424, b: 0, a: 1}
   replacementPreview: {fileID: 0}
   remainingDurability: 0
-  tileRenderer: {fileID: 0}
-  currentType: 0
 --- !u!212 &416538618
 SpriteRenderer:
   serializedVersion: 2
@@ -7831,19 +7821,6 @@ MonoBehaviour:
   playerOffset: {x: 0, y: 0}
   climbingSortingOrder: 20
   climbingSprite: {fileID: 0}
-  startTile: {fileID: 0}
-  currentTile: {fileID: 0}
-  player: {fileID: 0}
-  body: {fileID: 0}
-  animationController: {fileID: 0}
-  playerRenderer: {fileID: 0}
-  black: {fileID: 0}
-  groundPosition: {x: 0, y: 0, z: 0}
-  originalSimulated: 0
-  inputReleased: 0
-  busy: 0
-  transitioning: 0
-  originalSortingOrder: 0
 --- !u!212 &882301012
 SpriteRenderer:
   serializedVersion: 2
@@ -10928,20 +10905,10 @@ MonoBehaviour:
   cell: {x: 0, y: 1}
   initialType: 2
   replacementType: 2
-  initialColor:
-    r: 1
-    g: 0.54145044
-    b: 0
-    a: 1
-  replacementColor:
-    r: 1
-    g: 0.54145044
-    b: 0
-    a: 1
+  initialColor: {r: 1, g: 0.54145044, b: 0, a: 1}
+  replacementColor: {r: 1, g: 0.54145044, b: 0, a: 1}
   replacementPreview: {fileID: 0}
   remainingDurability: 0
-  tileRenderer: {fileID: 0}
-  currentType: 0
 --- !u!212 &1223436625
 SpriteRenderer:
   serializedVersion: 2
@@ -15490,20 +15457,10 @@ MonoBehaviour:
   cell: {x: 0, y: 2}
   initialType: 3
   replacementType: 3
-  initialColor:
-    r: 0.74509805
-    g: 0.74509805
-    b: 0.74509805
-    a: 1
-  replacementColor:
-    r: 0.74509805
-    g: 0.74509805
-    b: 0.74509805
-    a: 1
+  initialColor: {r: 0.74509805, g: 0.74509805, b: 0.74509805, a: 1}
+  replacementColor: {r: 0.74509805, g: 0.74509805, b: 0.74509805, a: 1}
   replacementPreview: {fileID: 0}
   remainingDurability: 0
-  tileRenderer: {fileID: 0}
-  currentType: 0
 --- !u!212 &1572771151
 SpriteRenderer:
   serializedVersion: 2
@@ -20196,20 +20153,10 @@ MonoBehaviour:
   cell: {x: 1, y: 1}
   initialType: 1
   replacementType: 3
-  initialColor:
-    r: 1
-    g: 0
-    b: 0
-    a: 1
-  replacementColor:
-    r: 0.74509805
-    g: 0.74509805
-    b: 0.74509805
-    a: 1
+  initialColor: {r: 1, g: 0, b: 0, a: 1}
+  replacementColor: {r: 0.74509805, g: 0.74509805, b: 0.74509805, a: 1}
   replacementPreview: {fileID: 1567699025}
   remainingDurability: 0
-  tileRenderer: {fileID: 0}
-  currentType: 0
 --- !u!212 &1959581563
 SpriteRenderer:
   serializedVersion: 2
@@ -20318,20 +20265,10 @@ MonoBehaviour:
   cell: {x: 1, y: 0}
   initialType: 1
   replacementType: 3
-  initialColor:
-    r: 1
-    g: 0
-    b: 0
-    a: 1
-  replacementColor:
-    r: 0.74509805
-    g: 0.74509805
-    b: 0.74509805
-    a: 1
+  initialColor: {r: 1, g: 0, b: 0, a: 1}
+  replacementColor: {r: 0.74509805, g: 0.74509805, b: 0.74509805, a: 1}
   replacementPreview: {fileID: 1918169497}
   remainingDurability: 0
-  tileRenderer: {fileID: 0}
-  currentType: 0
 --- !u!212 &1962859746
 SpriteRenderer:
   serializedVersion: 2

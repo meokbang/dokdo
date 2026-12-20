@@ -138,7 +138,7 @@ public class NotebookController : MonoBehaviour
     static void SceneLoaded(Scene scene, LoadSceneMode mode) { Install(scene); }
     static void Install(Scene scene)
     {
-        if (scene.path != "Assets/Scenes/a.unity" && scene.path != "Assets/Scenes/MainGameScene.unity") return;
+        if (scene.path != "Assets/Scenes/a.unity" && scene.path != "Assets/Scenes/MainGameScene.unity" && scene.path != "Assets/Scenes/b.unity") return;
         foreach (var root in scene.GetRootGameObjects())
             if (root.GetComponentInChildren<NotebookController>(true) != null) return;
         var owner = new GameObject("Notebook");
@@ -169,7 +169,7 @@ public class NotebookController : MonoBehaviour
         foreach (var text in dialogue.GetComponentsInChildren<TextMeshProUGUI>(true))
             if (text.font != null) { font = text.font; break; }
         Build();
-        if (gameObject.scene.path == "Assets/Scenes/MainGameScene.unity")
+        if (gameObject.scene.path == "Assets/Scenes/MainGameScene.unity" || gameObject.scene.path == "Assets/Scenes/b.unity")
         {
             // 메인씬의 기존 도착 연출을 유지하고 메모장용 시작 대사는 다시 출력하지 않습니다.
             while (OpeningSequence.IsRunning || GameSessionManager.Instance != null && GameSessionManager.Instance.IsLoading)
@@ -197,7 +197,7 @@ public class NotebookController : MonoBehaviour
 
     void Update()
     {
-        if (canvas == null || ActionQuickSlotController.IsBlocking) return;
+        if (canvas == null || ActionQuickSlotController.IsBlocking || RockClimbingBoard.IsTransitioning) return;
         if (isOpen && blockedFrame != Time.frameCount && GameplayInput.QuickSlotPressed)
             SetOpen(false);
         if (!isOpen) return;
@@ -337,7 +337,7 @@ public class NotebookController : MonoBehaviour
     {
         if (canvas == null || ActionQuickSlotController.IsBlocking) return;
         if (value && (!IsReady || DialogueSystem.AnyDialogueOpen || OpeningSequence.IsRunning ||
-            DialogueHistoryView.IsBlocking || MapTransitionManager.IsTravelInProgress)) return;
+            DialogueHistoryView.IsBlocking || RockClimbingBoard.IsTransitioning || MapTransitionManager.IsTravelInProgress)) return;
         ApplyOpen(value);
     }
 
@@ -345,7 +345,7 @@ public class NotebookController : MonoBehaviour
     public bool OpenFromQuickSlot()
     {
         if (!IsReady || DialogueSystem.AnyDialogueOpen || OpeningSequence.IsRunning ||
-            DialogueHistoryView.IsBlocking || MapTransitionManager.IsTravelInProgress) return false;
+            DialogueHistoryView.IsBlocking || RockClimbingBoard.IsTransitioning || MapTransitionManager.IsTravelInProgress) return false;
         ApplyOpen(true);
         return true;
     }
@@ -530,6 +530,14 @@ public class NotebookController : MonoBehaviour
             image.fillAmount = 0f;
             circleImages[i] = image;
             image.raycastTarget = false;
+            if (i == 0)
+            {
+                var islandIcon = Rect("DokdoIcon", circles[i], new Vector2(100, 100), Vector2.zero)
+                    .gameObject.AddComponent<UnityEngine.UI.Image>();
+                islandIcon.sprite = Resources.Load<Sprite>("Notebook/Dokdo");
+                islandIcon.preserveAspect = true;
+                islandIcon.raycastTarget = false;
+            }
             unreadBadges[i] = NotebookNoticeBadge.Create(circles[i], font, 30f);
             counters[i] = Label("KnownCount", node, new Vector2(130, 46), new Vector2(0, 88), 27);
             counters[i].alignment = TextAlignmentOptions.Center;

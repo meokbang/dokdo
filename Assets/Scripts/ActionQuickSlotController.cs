@@ -23,8 +23,9 @@ public sealed class ActionQuickSlotController : MonoBehaviour
     static int closedFrame = -1;
     public bool IsOpen { get; private set; }
     public static bool IsBlocking => (current != null && current.IsOpen) || closedFrame == Time.frameCount;
-    public bool LookUnlocked => ChiefDialogue.Progress >= ChiefDialogue.Stage.Accepted;
-    public bool NoiseUnlocked => ChiefDialogue.Progress >= ChiefDialogue.Stage.GlovesGiven;
+    RockClimbingBoard Climb => RockClimbingBoard.ForPlayer(player);
+    public bool LookUnlocked => guide != null && ChiefDialogue.Progress >= ChiefDialogue.Stage.Accepted;
+    public bool NoiseUnlocked => Climb != null || ChiefDialogue.Progress >= ChiefDialogue.Stage.GlovesGiven;
     bool NotebookAvailable => notebookButton != null && NotebookController.FindFor(gameObject)?.IsReady == true;
     public bool InRatPuzzle => player != null && ratPuzzleArea != null && ratPuzzleArea.OverlapPoint(player.transform.position);
 
@@ -73,15 +74,19 @@ public sealed class ActionQuickSlotController : MonoBehaviour
 
     public void Open()
     {
-        if (IsOpen || player == null || player.InputBlocked || DialogueSystem.AnyDialogueOpen ||
+        if (IsOpen || player == null || DialogueSystem.AnyDialogueOpen ||
             DialogueHistoryView.IsBlocking || NotebookController.IsBlocking ||
             MapTransitionManager.IsTravelInProgress || Time.timeScale == 0 ||
             puzzle != null && puzzle.IsCatchingPlayer) return;
+        var board = Climb;
+        if (board != null ? board.IsBusy || !player.CanControlClimbing : player.InputBlocked) return;
+        var label = noiseButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (label != null) label.text = board != null ? "갈매기 부르기" : "시끄럽게 하기";
         current = this;
         IsOpen = true;
         openedFrame = Time.frameCount;
         panel.SetActive(true);
-        selectedSlot = LookUnlocked ? 0 : NotebookAvailable ? 3 : 2;
+        selectedSlot = board != null ? 1 : LookUnlocked ? 0 : NotebookAvailable ? 3 : 2;
         Refresh();
         // 방향 선택과 확인은 직접 처리해 EventSystem의 기본 Submit과 중복되지 않게 합니다.
         EventSystem.current?.SetSelectedGameObject(null);
@@ -92,7 +97,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         FitWheel();
         lookButton.gameObject.SetActive(LookUnlocked);
         noiseButton.gameObject.SetActive(NoiseUnlocked);
-        noiseButton.interactable = InRatPuzzle;
+        noiseButton.interactable = Climb != null || InRatPuzzle;
         if (notebookButton != null) notebookButton.gameObject.SetActive(NotebookAvailable);
         emptyText.gameObject.SetActive(!LookUnlocked && !NoiseUnlocked && !NotebookAvailable);
         statusText.text = "방향키 선택 · 확인키 실행 · 마우스 클릭\nC / ESC 닫기";
@@ -129,6 +134,11 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         MarkSelection(notebookButton, selectedSlot == 3);
         if (selectionText == null) return;
         selectionText.gameObject.SetActive(LookUnlocked || NoiseUnlocked || NotebookAvailable);
+        if (selectedSlot == 1 && Climb != null)
+        {
+            selectionText.text = "<size=25>갈매기 부르기</size>\n\n등반 시작점에서\n다시하기";
+            return;
+        }
         selectionText.text = selectedSlot == 0 ? "<size=26>살펴보기</size>\n\n퀘스트 방향을\n5초 동안 표시" :
             selectedSlot == 1 ? (InRatPuzzle ? "<size=25>시끄럽게 하기</size>\n\n쥐를 불러\n퍼즐 다시하기" : "<size=25>시끄럽게 하기</size>\n\n쥐 퍼즐 안에서만\n사용할 수 있어요") :
             selectedSlot == 3 ? "<size=26>메모장</size>\n\n알아낸 내용을\n확인하기" :
@@ -190,6 +200,13 @@ public sealed class ActionQuickSlotController : MonoBehaviour
 
     public void MakeNoise()
     {
+        var board = Climb;
+        if (IsOpen && board != null && !board.IsBusy)
+        {
+            Close();
+            board.TryResetClimb();
+            return;
+        }
         if (!IsOpen || !NoiseUnlocked || !InRatPuzzle || puzzle == null || puzzle.IsCatchingPlayer) return;
         Close();
         puzzle.MakeNoise();
