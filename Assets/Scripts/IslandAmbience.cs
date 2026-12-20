@@ -116,8 +116,8 @@ public sealed class IslandAmbience : MonoBehaviour
     void ApplyVolume()
     {
         if (source == null) return;
-        // 소스에서는 원래 음량과 페이드만 처리하고 설정 음량은 믹서에서 적용합니다.
-        source.volume = fullVolume * volumeEnvelope;
+        // 기존 전체음향/효과음 분류와 원래 소스 음량을 유지하며 환경음 배율을 추가합니다.
+        source.volume = fullVolume * volumeEnvelope * (GameAudioSettings.GetPercentage(3) / 100f);
     }
 
     void ScheduleNextCheck()

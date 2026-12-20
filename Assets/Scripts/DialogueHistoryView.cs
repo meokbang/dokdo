@@ -23,6 +23,11 @@ public class DialogueHistoryView : MonoBehaviour
     Texture2D backdrop;
     Coroutine capture;
     int renderedVersion = -1;
+    public void RefreshFontSize()
+    {
+        renderedVersion = -1;
+        if (opened == this) Render();
+    }
     readonly List<TextMeshProUGUI> rows = new List<TextMeshProUGUI>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -254,6 +259,7 @@ public class DialogueHistoryView : MonoBehaviour
             if (string.IsNullOrEmpty(entry.text)) continue;
             if (used == rows.Count) rows.Add(Text("HistoryEntry", content, "", 22));
             var row = rows[used++];
+            row.fontSize = 22f * GameSettings.TextScale;
             row.gameObject.SetActive(true);
             row.alignment = string.IsNullOrWhiteSpace(entry.speaker) ? TextAlignmentOptions.Top :
                 entry.isPlayer ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft;

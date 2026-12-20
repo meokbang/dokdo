@@ -66,6 +66,7 @@
     <Compile Include="Assets\Scripts\ClimbingAxeGiver.cs" />
     <Compile Include="Assets\Scripts\IslandAmbience.cs" />
     <Compile Include="Assets\Scripts\enums.cs" />
+    <Compile Include="Assets\Scripts\GameSettings.cs" />
     <Compile Include="Assets\Scripts\DialogueDatabase.cs" />
     <Compile Include="Assets\Scripts\DataManager.cs" />
     <Compile Include="Assets\Scripts\RatPuzzleManager.cs" />

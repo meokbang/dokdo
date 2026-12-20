@@ -72,6 +72,29 @@ public class DialogueSystem : MonoBehaviour
     Vector2 arrowBasePosition;
     DialogueHistoryView historyView;
     DialogueHistoryView.Entry historyEntry;
+    bool fontSizesCaptured;
+    Vector3 bodyFontSizes, speakerFontSizes;
+
+    // 씬마다 지정한 원래 글자 크기를 기준으로 배율을 적용해 반복 적용 시 커지는 것을 막습니다.
+    public void ApplyFontSize()
+    {
+        if (!fontSizesCaptured)
+        {
+            if (bodyText != null) bodyFontSizes = new Vector3(bodyText.fontSize, bodyText.fontSizeMin, bodyText.fontSizeMax);
+            if (speakerText != null) speakerFontSizes = new Vector3(speakerText.fontSize, speakerText.fontSizeMin, speakerText.fontSizeMax);
+            fontSizesCaptured = true;
+        }
+        ApplyTextScale(bodyText, bodyFontSizes);
+        ApplyTextScale(speakerText, speakerFontSizes);
+    }
+
+    private static void ApplyTextScale(TMP_Text text, Vector3 original)
+    {
+        if (text == null) return;
+        text.fontSizeMin = original.y * GameSettings.TextScale;
+        text.fontSizeMax = original.z * GameSettings.TextScale;
+        text.fontSize = original.x * GameSettings.TextScale;
+    }
     bool eventPlayerLine;
     bool preserveHistoryBetweenLines;
     public static bool AnyDialogueOpen => FindObjectsByType<DialogueSystem>(FindObjectsSortMode.None).Any(d => d.IsOpen);
@@ -95,6 +118,7 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>대화창을 시작 시 숨기고, 화살표 애니메이션의 원래 위치를 기억합니다.</summary>
     void Awake()
     {
+        ApplyFontSize();
         MenuNavigationController.ApplyDialogueSettings(this);
         // 모든 씬의 대사를 테두리 안쪽으로 옮기고 오른쪽 끝 위치는 유지합니다.
         if (bodyText != null)

@@ -7,26 +7,49 @@ using UnityEngine.SceneManagement;
 public static class GameplayInput
 {
     /// <summary>조작 설정 화면에서 변경할 수 있는 공통 입력 동작입니다.</summary>
-    public enum ConfigurableAction { Confirm, FastDialogue, MenuBack }
+    public enum ConfigurableAction { Confirm, FastDialogue, MenuBack, History }
 
     // 슬롯 순서는 조작 설정 화면의 왼쪽부터 오른쪽까지 순서와 같습니다.
     private static readonly Key?[][] Bindings =
     {
         new Key?[] { Key.Z, Key.Space, Key.Enter },
         new Key?[] { Key.X, Key.LeftShift, null },
-        new Key?[] { Key.Escape, null, null }
+        new Key?[] { Key.Escape, null, null },
+        new Key?[] { Key.V, null, null }
     };
     private static int bindingChangedFrame = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void RegisterUiBindings()
     {
+        RestoreSavedBindings();
         bindingChangedFrame = -1;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => ApplyUiBindings();
+
+    private static void RestoreSavedBindings()
+    {
+        Key?[][] defaults =
+        {
+            new Key?[] { Key.Z, Key.Space, Key.Enter },
+            new Key?[] { Key.X, Key.LeftShift, null },
+            new Key?[] { Key.Escape, null, null },
+            new Key?[] { Key.V, null, null }
+        };
+        var used = new System.Collections.Generic.HashSet<Key>();
+        for (int action = 0; action < Bindings.Length; action++)
+            for (int slot = 0; slot < Bindings[action].Length; slot++)
+            {
+                int fallback = defaults[action][slot].HasValue ? (int)defaults[action][slot].Value : 0;
+                int saved = GameSettings.GetBinding(action, slot, fallback);
+                Key? key = saved != 0 && System.Enum.IsDefined(typeof(Key), saved) ? (Key)saved : null;
+                // 잘못된 키 코드나 중복 키는 설정을 손상시키지 않고 '없음'으로 읽습니다.
+                Bindings[action][slot] = key.HasValue && used.Add(key.Value) ? key : null;
+            }
+    }
 
     private static void ApplyUiBindings()
     {
@@ -87,6 +110,7 @@ public static class GameplayInput
 
         bool duplicate = key.HasValue && IsBoundElsewhere(action, slot, key.Value);
         slots[slot] = duplicate ? null : key;
+        GameSettings.SaveBinding((int)action, slot, slots[slot].HasValue ? (int)slots[slot].Value : 0);
         // 방금 지정한 키를 같은 프레임에 게임 조작으로 다시 처리하지 않습니다.
         bindingChangedFrame = Time.frameCount;
         ApplyUiBindings();
@@ -302,20 +326,7 @@ public static class GameplayInput
 #endif
         }
     }
-    public static bool HistoryPressed
-    {
-        get
-        {
-            bool pressed = false;
-#if ENABLE_INPUT_SYSTEM
-            pressed = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.vKey.wasPressedThisFrame;
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-            pressed |= Input.GetKeyDown(KeyCode.V);
-#endif
-            return pressed;
-        }
-    }
+    public static bool HistoryPressed => WasPressed(ConfigurableAction.History);
 
     public static bool HistoryClosePressed => MenuPressed;
 

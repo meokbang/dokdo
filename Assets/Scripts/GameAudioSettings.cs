@@ -4,8 +4,7 @@ using UnityEngine.Audio;
 /// <summary>타이틀과 게임 내 음향 설정을 공유하고 믹서 그룹의 음량을 조절합니다.</summary>
 public static class GameAudioSettings
 {
-    // 전체음향, 배경음악, 효과음 순서이며 씬을 바꿔도 현재 실행의 설정을 유지합니다.
-    private static readonly int[] percentages = { 50, 50, 50 };
+    // 전체음향, 배경음악, 효과음 순서이며 저장 슬롯과 별도로 유지됩니다.
     private static readonly string[] parameters = { "MasterVolume", "MusicVolume", "EffectsVolume" };
     private static AudioMixer mixer;
     private static AudioMixerGroup masterGroup;
@@ -32,22 +31,23 @@ public static class GameAudioSettings
         return cached;
     }
 
-    public static int GetPercentage(int index) => percentages[index];
+    public static int GetPercentage(int index) => GameSettings.GetVolume(index);
 
     public static void SetPercentage(int index, int value)
     {
         value = Mathf.Clamp(value, 0, 100);
-        percentages[index] = value;
+        GameSettings.SetVolume(index, value);
         ApplyVolumes();
     }
 
     private static void ApplyVolumes()
     {
         if (Mixer == null) return;
-        for (int i = 0; i < percentages.Length; i++)
+        for (int i = 0; i < parameters.Length; i++)
         {
             // 백분율을 데시벨로 변환합니다. 0%는 믹서의 최소 음량으로 처리합니다.
-            float decibels = percentages[i] == 0 ? -80f : 20f * Mathf.Log10(percentages[i] / 100f);
+            int percentage = GetPercentage(i);
+            float decibels = percentage == 0 ? -80f : 20f * Mathf.Log10(percentage / 100f);
             Mixer.SetFloat(parameters[i], decibels);
         }
         // Music/SFX는 Master의 자식이므로 전체음향 배율을 별도로 곱하지 않습니다.

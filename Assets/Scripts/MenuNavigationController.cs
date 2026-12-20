@@ -33,7 +33,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     // 각 가운데 항목에 연결된 오른쪽 값 버튼 묶음입니다.
     private readonly List<List<List<UButton>>> settingsRightButtons = new();
     private readonly List<GameObject> settingsPanels = new();
-    // 조작 설정 화면의 3행 × 3열 키 슬롯입니다.
+    // 조작 설정 화면의 4행 × 3열 키 슬롯입니다.
     private readonly List<UButton> keyBindingButtons = new();
 
     private GameObject dimmer;
@@ -49,7 +49,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private RectTransform questPointer;
     private RectTransform questCard;
     private Slider dialogueSpeedSlider;
-    private readonly Slider[] soundSliders = new Slider[3];
+    private readonly Slider[] soundSliders = new Slider[4];
     private DialogueSystem dialogueSystem;
     private UButton dialogueAutoAccelerationButton;
     private Action closeTitleSettings;
@@ -90,11 +90,10 @@ public sealed class MenuNavigationController : MonoBehaviour
     private bool waitingForKeyBinding;
     private int keyBindingFinishedFrame = -1;
     private int keyBindingStartedFrame;
-    // 대화 속도는 1~5의 정수이며, 새 게임에서 기본값 3으로 시작합니다.
-    private static int dialogueSpeedValue = 3;
-    private static bool dialogueSpeedChanged;
+    // 새 게임이나 슬롯 불러오기도 사용자가 저장한 설정을 유지합니다. 최초 기본값은 3입니다.
+    private static int dialogueSpeedValue { get => GameSettings.DialogueSpeed; set => GameSettings.DialogueSpeed = value; }
     // 자동 가속은 기본적으로 꺼져 있으며, 켜면 X 키 없이도 빠른 대사 표시를 사용합니다.
-    private static bool dialogueAutoAccelerationEnabled;
+    private static bool dialogueAutoAccelerationEnabled { get => GameSettings.AutoAcceleration; set => GameSettings.AutoAcceleration = value; }
     private SettingsStage settingsStage;
     // 메뉴를 열지 않은 초기 상태에서 Awake/CloseAll이 이동 상태를 바꾸지 않게 합니다.
     private bool movementLocked;
@@ -737,6 +736,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         settingsRightButtons.Clear();
         settingsPanels.Clear();
         settingsBackButton = Find("SettingsMenu/GoBacktoInv(Esc)")?.GetComponent<UButton>();
+        EnsureExtraSettingsRows();
 
         // 기존 화면 패널을 그대로 사용합니다. 왼쪽 카테고리를 선택하는 즉시
         // 해당 패널(가운데 설명과 오른쪽 값 버튼)을 미리 표시합니다.
@@ -753,22 +753,130 @@ public sealed class MenuNavigationController : MonoBehaviour
         AddSettingsItem(0, "GeneralSettingsName1 (1)", "OnOffbutton1");
         EnsureQuestGuideSetting();
         AddSettingsItem(0, "QuestGuideLabel", "QuestGuideToggle");
+        AddSettingsItem(0, "FontSizeLabel", "FontSizeSmall", "FontSizeNormal", "FontSizeLarge");
         for (int i = 0; i < soundSliders.Length; i++)
             AddSettingsItem(1, "SoundLabel" + i);
         AddSettingsItem(2, "GeneralSettingsName1", "Key1", "Key2", "Key3");
         AddSettingsItem(2, "GeneralSettingsName1 (1)", "Key1 (1)", "Key2 (1)", "FastKey3");
         AddSettingsItem(2, "MenuSettingsName", "MenuKey1", "MenuKey2", "MenuKey3");
+        AddSettingsItem(2, "HistorySettingsName", "HistoryKey1", "HistoryKey2", "HistoryKey3");
         // 프리팹에 남은 이전 행이 실제 키 설정 행 위에 겹치지 않도록 숨깁니다.
         SetActive(Find("SettingsMenu/ControlSettingsWindow/GeneralSettingsName1 (2)"), false);
         SetActive(Find("SettingsMenu/ControlSettingsWindow/Key1 (2)"), false);
         SetActive(Find("SettingsMenu/ControlSettingsWindow/Key2 (2)"), false);
         SetActive(Find("SettingsMenu/ControlSettingsWindow/Key3 (2)"), false);
+        SetActive(Find("SettingsMenu/ControlSettingsWindow/Key3 (1)"), false);
         ConfigureResolutionOptions();
         AddSettingsItem(GraphicsCategoryIndex, "GeneralSettingsName1", "Key1", "Key2", "Key3");
+        AddSettingsItem(GraphicsCategoryIndex, "ScreenModeLabel", "FullScreenButton", "WindowedButton");
 
         ConfigureDialogueSpeedSlider();
         ConfigureDialogueAutoAccelerationButton();
         ConfigureKeyBindingButtons();
+        LayoutAdditionalSettingsRows();
+    }
+
+    // 기존 글자와 버튼 모양을 재사용하며 구버전 씬에는 같은 이름으로 보충합니다.
+    private void EnsureExtraSettingsRows()
+    {
+        var general = Find("SettingsMenu/GeneralSettingsWindow")?.transform;
+        var controls = Find("SettingsMenu/ControlSettingsWindow")?.transform;
+        var graphics = Find("SettingsMenu/GraphicSettingsWindow")?.transform;
+        if (general == null || controls == null || graphics == null) return;
+        var textTemplate = general.Find("GeneralSettingsName1")?.GetComponent<Text>();
+        var buttonTemplate = controls.Find("Key1")?.GetComponent<UButton>();
+        if (textTemplate == null || buttonTemplate == null) return;
+        EnsureSettingLabel(general, "FontSizeLabel", "글자 크기", textTemplate, -90f);
+        string[] names = { "FontSizeSmall", "FontSizeNormal", "FontSizeLarge" };
+        string[] captions = { "작게", "기본", "크게" };
+        int[] percentages = { 80, 100, 120 };
+        for (int i = 0; i < names.Length; i++)
+        {
+            var button = EnsureSettingButton(general, names[i], captions[i], buttonTemplate, -90f);
+            int percentage = percentages[i];
+            button.onClick.AddListener(() => GameSettings.TextSizePercent = percentage);
+        }
+        EnsureSettingLabel(controls, "HistorySettingsName", "대화 기록 보기", textTemplate, -90f);
+        for (int i = 1; i <= 3; i++)
+            EnsureSettingButton(controls, "HistoryKey" + i, i == 1 ? "V" : "없음", buttonTemplate, -90f);
+        EnsureSettingLabel(graphics, "ScreenModeLabel", "화면 모드", textTemplate, 100f);
+        EnsureSettingButton(graphics, "FullScreenButton", "전체화면", buttonTemplate, 100f)
+            .onClick.AddListener(() => GameSettings.SetFullScreen(true));
+        EnsureSettingButton(graphics, "WindowedButton", "창모드", buttonTemplate, 100f)
+            .onClick.AddListener(() => GameSettings.SetFullScreen(false));
+    }
+
+    private static void EnsureSettingLabel(Transform parent, string name, string caption, Text template, float y)
+    {
+        var label = parent.Find(name)?.GetComponent<Text>();
+        if (label == null) { label = Instantiate(template, parent); label.name = name; }
+        label.gameObject.SetActive(true);
+        label.text = caption;
+        label.font = template.font;
+        label.fontStyle = template.fontStyle;
+        label.color = template.color;
+        label.rectTransform.anchoredPosition = new Vector2(-190f, y);
+        FitSettingsText(label, 18);
+    }
+
+    private static UButton EnsureSettingButton(Transform parent, string name, string caption, UButton template, float y)
+    {
+        var button = parent.Find(name)?.GetComponent<UButton>();
+        if (button == null)
+        {
+            button = Instantiate(template, parent);
+            button.name = name;
+            button.onClick = new UButton.ButtonClickedEvent();
+        }
+        button.gameObject.SetActive(true);
+        // 씬에서 덮어쓴 버튼 그림과 글자색도 새 항목에 반영합니다.
+        var sourceImage = template.GetComponent<Image>();
+        var targetImage = button.GetComponent<Image>();
+        if (sourceImage != null && targetImage != null)
+        {
+            targetImage.sprite = sourceImage.sprite;
+            targetImage.color = sourceImage.color;
+            targetImage.type = sourceImage.type;
+            targetImage.material = sourceImage.material;
+        }
+        button.colors = template.colors;
+        var rect = button.GetComponent<RectTransform>();
+        rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y);
+        var label = button.GetComponentInChildren<Text>(true);
+        if (label != null)
+        {
+            label.text = caption;
+            var sourceLabel = template.GetComponentInChildren<Text>(true);
+            if (sourceLabel != null) { label.font = sourceLabel.font; label.fontStyle = sourceLabel.fontStyle; label.color = sourceLabel.color; }
+        }
+        return button;
+    }
+
+    private void LayoutAdditionalSettingsRows()
+    {
+        var general = Find("SettingsMenu/GeneralSettingsWindow")?.transform;
+        SetSettingRowY(general, 85f, "GeneralSettingsName1", "DialogueSpeedSlider", "EtcNumber");
+        SetSettingRowY(general, 25f, "GeneralSettingsName1 (1)", "OnOffbutton1");
+        SetSettingRowY(general, -35f, "QuestGuideLabel", "QuestGuideToggle");
+        SetSettingRowY(general, -95f, "FontSizeLabel", "FontSizeSmall", "FontSizeNormal", "FontSizeLarge");
+        var controls = Find("SettingsMenu/ControlSettingsWindow")?.transform;
+        SetSettingRowY(controls, 85f, "GeneralSettingsName1", "Key1", "Key2", "Key3");
+        SetSettingRowY(controls, 25f, "GeneralSettingsName1 (1)", "Key1 (1)", "Key2 (1)", "FastKey3");
+        SetSettingRowY(controls, -35f, "MenuSettingsName", "MenuKey1", "MenuKey2", "MenuKey3");
+        SetSettingRowY(controls, -95f, "HistorySettingsName", "HistoryKey1", "HistoryKey2", "HistoryKey3");
+        var graphics = Find("SettingsMenu/GraphicSettingsWindow")?.transform;
+        SetSettingRowY(graphics, 85f, "GeneralSettingsName1", "Key1", "Key2", "Key3");
+        SetSettingRowY(graphics, 5f, "ScreenModeLabel", "FullScreenButton", "WindowedButton");
+    }
+
+    private static void SetSettingRowY(Transform panel, float y, params string[] names)
+    {
+        if (panel == null) return;
+        foreach (string name in names)
+        {
+            var rect = panel.Find(name) as RectTransform;
+            if (rect != null) rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y);
+        }
     }
 
     private void EnsureSoundSettings()
@@ -788,10 +896,19 @@ public sealed class MenuNavigationController : MonoBehaviour
                 Destroy(child.gameObject);
             }
         }
-        var names = new[] { "전체음향", "배경음악", "효과음" };
+        // 프리팹과 씬의 패널 크기가 달라도 현재 일반 설정 영역에 맞춥니다.
+        panel.anchorMin = general.anchorMin;
+        panel.anchorMax = general.anchorMax;
+        panel.pivot = general.pivot;
+        panel.anchoredPosition = general.anchoredPosition;
+        panel.sizeDelta = general.sizeDelta;
+        panel.localScale = general.localScale;
+        var background = panel.GetComponent<Image>();
+        if (background != null) background.enabled = false;
+        var names = new[] { "전체음향", "배경음악", "효과음", "환경음" };
         for (int i = 0; i < names.Length; i++)
         {
-            float y = 85f - i * 80f;
+            float y = 85f - i * 55f;
             var label = panel.Find("SoundLabel" + i)?.GetComponent<Text>();
             if (label == null)
             {
@@ -799,6 +916,8 @@ public sealed class MenuNavigationController : MonoBehaviour
                 label.name = "SoundLabel" + i;
             }
             label.text = names[i];
+            label.color = textTemplate.color;
+            label.font = textTemplate.font;
             label.rectTransform.anchoredPosition = new Vector2(-150f, y);
             label.rectTransform.sizeDelta = new Vector2(120f, 36f);
             FitSettingsText(label, 18);
@@ -809,6 +928,8 @@ public sealed class MenuNavigationController : MonoBehaviour
                 valueLabel.name = "SoundValue" + i;
             }
             valueLabel.rectTransform.anchoredPosition = new Vector2(180f, y);
+            valueLabel.color = textTemplate.color;
+            valueLabel.font = textTemplate.font;
             valueLabel.rectTransform.sizeDelta = new Vector2(65f, 36f);
             FitSettingsText(valueLabel, 16);
             var slider = panel.Find("SoundSlider" + i)?.GetComponent<Slider>();
@@ -827,7 +948,7 @@ public sealed class MenuNavigationController : MonoBehaviour
             slider.SetValueWithoutNotify(GameAudioSettings.GetPercentage(i));
             valueLabel.text = GameAudioSettings.GetPercentage(i) + "%";
             int index = i;
-            // 같은 실행의 모든 효과음에 설정값 변경을 알립니다.
+            // 각 음량 채널에 변경을 적용하고 다음 실행에서도 유지하도록 저장합니다.
             slider.onValueChanged.AddListener(value =>
             {
                 GameAudioSettings.SetPercentage(index, Mathf.RoundToInt(value));
@@ -846,10 +967,10 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (label != null) label.text = "해상도";
         var first = panel.Find("Key1")?.GetComponent<UButton>();
         var second = panel.Find("Key2")?.GetComponent<UButton>();
-        if (first == null || second == null || panel.Find("Key3") != null) return;
+        if (first == null || second == null) return;
 
-        var third = Instantiate(first, panel);
-        third.name = "Key3";
+        var third = panel.Find("Key3")?.GetComponent<UButton>();
+        if (third == null) { third = Instantiate(first, panel); third.name = "Key3"; }
         var buttons = new[] { first, second, third };
         for (int i = 0; i < buttons.Length; i++)
         {
@@ -858,7 +979,7 @@ public sealed class MenuNavigationController : MonoBehaviour
             var caption = button.GetComponentInChildren<Text>(true);
             if (caption != null) caption.text = $"{resolution.x}×{resolution.y}";
             // 화면비에 맞춰 카메라를 자르는 대신 실제 출력 해상도를 바꿉니다.
-            button.onClick.AddListener(() => Screen.SetResolution(resolution.x, resolution.y, Screen.fullScreenMode));
+            button.onClick.AddListener(() => GameSettings.SetResolution(resolution));
         }
     }
 
@@ -979,7 +1100,6 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void OnDialogueSpeedSliderChanged(float value)
     {
         dialogueSpeedValue = Mathf.Clamp(Mathf.RoundToInt(value), 1, 5);
-        dialogueSpeedChanged = true;
         // wholeNumbers가 켜져 있어도 외부 코드가 소수 값을 넣을 수 있으므로 정수로 되돌립니다.
         if (!Mathf.Approximately(dialogueSpeedSlider.value, dialogueSpeedValue))
             dialogueSpeedSlider.SetValueWithoutNotify(dialogueSpeedValue);
@@ -1021,7 +1141,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (label != null) label.text = dialogueAutoAccelerationEnabled ? "켜짐" : "꺼짐";
     }
 
-    /// <summary>조작 설정의 9개 슬롯을 기본 키 표시와 클릭 기반 키 캡처에 연결합니다.</summary>
+    /// <summary>조작 설정의 12개 슬롯을 키 표시와 클릭 기반 키 캡처에 연결합니다.</summary>
     private void ConfigureKeyBindingButtons()
     {
         keyBindingButtons.Clear();
@@ -1029,7 +1149,8 @@ public sealed class MenuNavigationController : MonoBehaviour
         {
             "Key1", "Key2", "Key3",
             "Key1 (1)", "Key2 (1)", "FastKey3",
-            "MenuKey1", "MenuKey2", "MenuKey3"
+            "MenuKey1", "MenuKey2", "MenuKey3",
+            "HistoryKey1", "HistoryKey2", "HistoryKey3"
         };
 
         foreach (string name in names)
@@ -1091,7 +1212,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         SelectKeyBinding(selectedKeyBindingIndex);
     }
 
-    /// <summary>9개 버튼 인덱스를 동작 3종×각 3슬롯 구조로 변환해 표시 문자열을 갱신합니다.</summary>
+    /// <summary>12개 버튼 인덱스를 동작 4종×각 3슬롯 구조로 변환해 표시 문자열을 갱신합니다.</summary>
     private void RefreshKeyBindingLabels()
     {
         for (int i = 0; i < keyBindingButtons.Count; i++)
@@ -1108,7 +1229,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (text != null) text.text = label;
     }
 
-    /// <summary>조작 키 3×3 배치에서 포인터를 일반 메뉴처럼 행과 열로 이동합니다.</summary>
+    /// <summary>조작 키 행 수에 맞춰 포인터를 상하좌우로 이동합니다.</summary>
     private void UpdateKeyBindingNavigation(bool moveUp, bool moveDown, bool confirm)
     {
         if (keyBindingButtons.Count < 9) return;
@@ -1120,10 +1241,11 @@ public sealed class MenuNavigationController : MonoBehaviour
 
         int row = selectedKeyBindingIndex / 3;
         int column = selectedKeyBindingIndex % 3;
-        if (moveUp) row = (row + 2) % 3;
+        int rows = keyBindingButtons.Count / 3;
+        if (moveUp) row = (row + rows - 1) % rows;
         else if (moveDown)
         {
-            if (row == 2) { SelectSettingsBack(); return; }
+            if (row == rows - 1) { SelectSettingsBack(); return; }
             row++;
         }
         else if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame)
@@ -1184,7 +1306,7 @@ public sealed class MenuNavigationController : MonoBehaviour
             UButton rightButton = panel.transform.Find(buttonName)?.GetComponent<UButton>();
             if (rightButton != null) rightButtons.Add(rightButton);
         }
-        if (rightButtons.Count == 3)
+        if (rightButtons.Count >= 2 && rightButtons.Count <= 3)
             LayoutThreeButtonRow((RectTransform)panel.transform, middleText, rightButtons,
                 categoryIndex == GraphicsCategoryIndex ? 13 : 16);
         for (int i = 0; i < rightButtons.Count; i++)
@@ -1317,7 +1439,7 @@ public sealed class MenuNavigationController : MonoBehaviour
 
         // 맨 오른쪽 값 버튼에서 오른쪽으로 이동하면 뒤로가기를 선택합니다.
         if (rightButtons.Count == 0) return;
-        if (settingsLeftIndex == GraphicsCategoryIndex && confirm)
+        if ((settingsLeftIndex == GraphicsCategoryIndex || settingsLeftIndex == 0 && settingsMiddleIndex == 3) && confirm)
         {
             rightButtons[settingsRightIndex].onClick.Invoke();
             return;
@@ -1461,7 +1583,6 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void SetDialogueSpeed(int value)
     {
         dialogueSpeedValue = Mathf.Clamp(value, 1, 5);
-        dialogueSpeedChanged = true;
         if (dialogueSpeedSlider != null)
             dialogueSpeedSlider.SetValueWithoutNotify(dialogueSpeedValue);
         ApplyDialogueSpeed();
@@ -1469,7 +1590,7 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     internal static void ApplyDialogueSettings(DialogueSystem dialogue)
     {
-        if (dialogueSpeedChanged) dialogue.CharactersPerSecond = 5f * dialogueSpeedValue + 5f;
+        dialogue.CharactersPerSecond = 5f * dialogueSpeedValue + 5f;
         dialogue.AutoFastForward = dialogueAutoAccelerationEnabled;
     }
 
