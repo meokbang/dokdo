@@ -16,7 +16,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     
 
     // 현재 보이는 메뉴 종류입니다. 한 번에 한 창만 열립니다.
-    private enum Window { None, Menu, SaveLoad, Relic, Quest, Settings }
+    private enum Window { None, Menu, SaveLoad, Relic, Quest, Settings, ExitWarning }
     // SaveLoadWindow는 공유하지만, 저장과 불러오기 중 어떤 경로인지 기록합니다.
     private enum SaveLoadMode { Save, Load }
     // 설정 화면 안에서 포인터가 머무는 열입니다.
@@ -43,6 +43,19 @@ public sealed class MenuNavigationController : MonoBehaviour
     private GameObject relicDetailWindow;
     private GameObject questWindow;
     private GameObject settingsWindow;
+    private GameObject exitWarningWindow;
+    private GameObject exitWarningBackdrop;
+    private bool resumeViewAfterExitCancel;
+    private static MenuNavigationController exitWarningOwner;
+    private static int exitWarningClosedFrame = -1;
+    public static bool IsExitConfirmationBlocking =>
+        (exitWarningOwner != null && exitWarningOwner.currentWindow == Window.ExitWarning) || exitWarningClosedFrame == Time.frameCount;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetExitConfirmation() { exitWarningOwner = null; exitWarningClosedFrame = -1; }
+    private readonly List<UButton> exitWarningButtons = new();
+    private int exitWarningSelected, exitWarningOpenedFrame;
+    private bool exitWarningAwaitRelease;
     private RectTransform menuPointer;
     private RectTransform savePointer;
     private RectTransform settingsPointer;
@@ -177,6 +190,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         InitializeQuestNavigation();
         InitializeSettingsNavigation();
 
+        ConfigureExitWarning();
         InitializeMenuSlide();
         CloseAll();
     }
@@ -189,6 +203,11 @@ public sealed class MenuNavigationController : MonoBehaviour
             return;
         }
         UpdateMenuSlide();
+        if (currentWindow == Window.ExitWarning)
+        {
+            if (GameSessionManager.Instance?.IsLoading != true) UpdateExitWarningInput();
+            return;
+        }
         if (RockClimbingBoard.IsTransitioning || OpeningSequence.IsRunning || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || PaperNote.IsBlocking) return;
         // 포획 및 복귀 연출 중에는 암전 뒤에서 메뉴가 열리지 않도록 합니다.
         if (GameplayInput.MenuPressed && RatPuzzleManager.FindFor(gameObject)?.IsCatchingPlayer == true) return;
@@ -414,6 +433,8 @@ public sealed class MenuNavigationController : MonoBehaviour
     }
     private void CloseAllImmediate()
     {
+        if (exitWarningOwner == this) { exitWarningOwner = null; exitWarningClosedFrame = Time.frameCount; }
+        SetActive(exitWarningBackdrop, false);
         // 모든 창과 반투명 배경을 함께 숨깁니다.
         SetActive(menu, false);
         SetActive(saveLoadWindow, false);
@@ -421,6 +442,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         SetActive(relicDetailWindow, false);
         SetActive(questWindow, false);
         SetActive(settingsWindow, false);
+        SetActive(exitWarningWindow, false);
         SetPointerVisibility(Window.None);
         SetActive(dimmer, false);
         SetPlayerMovementLocked(false);
@@ -447,8 +469,22 @@ public sealed class MenuNavigationController : MonoBehaviour
         SetActive(relicDetailWindow, false);
         SetActive(questWindow, target == Window.Quest);
         SetActive(settingsWindow, target == Window.Settings);
+        SetActive(exitWarningWindow, target == Window.ExitWarning);
+        SetActive(exitWarningBackdrop, target == Window.ExitWarning);
+        if (target == Window.ExitWarning)
+        {
+            // 비활성 상태의 중첩 Canvas는 활성화할 때 정렬값이 초기화될 수 있어 표시 후 지정합니다.
+            var backdropCanvas = exitWarningBackdrop.GetComponent<Canvas>();
+            backdropCanvas.overrideSorting = true;
+            backdropCanvas.sortingOrder = 32759;
+            var warningCanvas = exitWarningWindow.GetComponent<Canvas>();
+            warningCanvas.overrideSorting = true;
+            warningCanvas.sortingOrder = 32760;
+        }
+        if (target == Window.ExitWarning) exitWarningOwner = this;
+        else if (exitWarningOwner == this) { exitWarningOwner = null; exitWarningClosedFrame = Time.frameCount; }
         SetPointerVisibility(target);
-        SetActive(dimmer, target != Window.None);
+        SetActive(dimmer, target != Window.None && target != Window.ExitWarning);
         currentWindow = target;
         menuClosing = false;
         if (target == Window.Menu)
@@ -1026,7 +1062,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         label.verticalOverflow = VerticalWrapMode.Truncate;
     }
 
-    /// <summary>대화 속도 슬라이더를 1~5 정수 범위로 초기화하고 마우스 드래그 값을 받습니다.</summary>
+    // 퀘스트 안내 항목도 현재 씬의 일반 설정 디자인을 그대로 사용합니다.
     private UButton questGuideToggle;
     private void EnsureQuestGuideSetting()
     {
@@ -1053,9 +1089,64 @@ public sealed class MenuNavigationController : MonoBehaviour
             questGuideToggle.onClick = new UButton.ButtonClickedEvent();
         }
         if (questGuideToggle == null) return;
+        // 이미 계층에 있는 항목도 다시 맞춰 씬별 글꼴이나 버튼 이미지 변경을 반영합니다.
+        if (label != null && templateLabel != null)
+        {
+            float y = label.rectTransform.anchoredPosition.y;
+            CopySettingTextStyle(label, templateLabel);
+            label.rectTransform.anchoredPosition = new Vector2(templateLabel.rectTransform.anchoredPosition.x, y);
+            FitSettingsText(label, templateLabel.fontSize);
+        }
+        if (templateButton != null)
+        {
+            var rect = questGuideToggle.GetComponent<RectTransform>();
+            var sourceRect = templateButton.GetComponent<RectTransform>();
+            float y = rect.anchoredPosition.y;
+            rect.anchorMin = sourceRect.anchorMin;
+            rect.anchorMax = sourceRect.anchorMax;
+            rect.pivot = sourceRect.pivot;
+            rect.sizeDelta = sourceRect.sizeDelta;
+            rect.anchoredPosition = new Vector2(sourceRect.anchoredPosition.x, y);
+            var image = questGuideToggle.GetComponent<Image>();
+            var sourceImage = templateButton.GetComponent<Image>();
+            if (image != null && sourceImage != null)
+            {
+                image.sprite = sourceImage.sprite;
+                image.color = sourceImage.color;
+                image.type = sourceImage.type;
+                image.preserveAspect = sourceImage.preserveAspect;
+            }
+            questGuideToggle.transition = templateButton.transition;
+            questGuideToggle.colors = templateButton.colors;
+            questGuideToggle.spriteState = templateButton.spriteState;
+            CopySettingTextStyle(questGuideToggle.GetComponentInChildren<Text>(true), templateButton.GetComponentInChildren<Text>(true));
+        }
         questGuideToggle.onClick.RemoveListener(ToggleQuestGuide);
         questGuideToggle.onClick.AddListener(ToggleQuestGuide);
         RefreshQuestGuideLabel();
+    }
+
+    private static void CopySettingTextStyle(Text target, Text source)
+    {
+        if (target == null || source == null) return;
+        target.font = source.font;
+        target.fontSize = source.fontSize;
+        target.fontStyle = source.fontStyle;
+        target.color = source.color;
+        target.alignment = source.alignment;
+        target.lineSpacing = source.lineSpacing;
+        target.resizeTextForBestFit = source.resizeTextForBestFit;
+        target.resizeTextMinSize = source.resizeTextMinSize;
+        target.resizeTextMaxSize = source.resizeTextMaxSize;
+        target.horizontalOverflow = source.horizontalOverflow;
+        target.verticalOverflow = source.verticalOverflow;
+        var rect = target.rectTransform;
+        var sourceRect = source.rectTransform;
+        rect.anchorMin = sourceRect.anchorMin;
+        rect.anchorMax = sourceRect.anchorMax;
+        rect.pivot = sourceRect.pivot;
+        rect.sizeDelta = sourceRect.sizeDelta;
+        rect.anchoredPosition = sourceRect.anchoredPosition;
     }
 
     private void ToggleQuestGuide()
@@ -1707,24 +1798,9 @@ private void SaveCurrentGame(int slot)
     }
 
     // 현재 상태를 저장 데이터에 담습니다.
-    SaveData data = new SaveData
-    {
-        scenePath = playerScene.path,
-        playerName = PlayerIdentity.Name,
-        hasCarpentryGloves = PlayerTools.HasCarpentryGloves,
-        hasClimbingAxe = PlayerTools.HasClimbingAxe,
-        gloveRequiredNoticeShown = GloveRequiredNotice.HasShown,
-        chiefDialogueStage = (int)ChiefDialogue.Progress,
-        villageArrivalNarrationShown = ChiefDialogue.VillageArrivalNarrationShown,
-        protectSamguksagiQuestStarted = QuestRegistry.GetState("protect_samguksagi") != QuestState.NotStarted,
-        collectedTrashCount = TrashCollection.Count,
-        collectedTrashIds = TrashCollection.CollectedIds,
-        playerPosition = playerMove.transform.position,
-        playTimeSeconds = timeManager.PlayTimeSeconds
-    };
+    SaveData data = GameProgressSnapshot.Capture(playerMove, timeManager.PlayTimeSeconds);
 
     // 파일 저장에 성공했을 때만 성공 메시지를 출력합니다.
-    StorageBookState.Capture(data);
     bool success = SaveFileManager.Save(slot, data);
 
     if (success)
@@ -1748,6 +1824,13 @@ private void SaveCurrentGame(int slot)
 }
     
 
+    // 창 닫기를 취소하면 진행 중이던 대화/메모장을 그대로 이어갈 수 있게 보존합니다.
+    public void RequestExitConfirmation()
+    {
+        resumeViewAfterExitCancel = DialogueSystem.AnyDialogueOpen || NotebookController.IsBlocking || DialogueHistoryView.IsBlocking;
+        ReturnToTitle();
+    }
+
    private void ReturnToTitle()
 {
     if (GameSessionManager.Instance == null)
@@ -1756,8 +1839,223 @@ private void SaveCurrentGame(int slot)
         return;
     }
 
+    if (GameProgressSnapshot.HasUnsavedChanges(playerMove))
+    {
+        ConfigureExitWarning();
+        SetWindow(Window.ExitWarning);
+        exitWarningOpenedFrame = Time.frameCount;
+        exitWarningAwaitRelease = IsSubmitHeld();
+        SelectExitWarning(0);
+        return;
+    }
     GameSessionManager.Instance.ReturnToTitle();
 }
+
+    // 확인창도 현재 씬의 메뉴 배경과 보라색 뒤로가기 버튼 디자인을 공유합니다.
+    private void ConfigureExitWarning()
+    {
+        exitWarningBackdrop = Find("UnsavedExitBackdrop");
+        if (exitWarningBackdrop == null)
+        {
+            var backdrop = CreateExitRect("UnsavedExitBackdrop", transform, Vector2.zero, Vector2.zero);
+            backdrop.anchorMin = Vector2.zero;
+            backdrop.anchorMax = Vector2.one;
+            var veil = backdrop.gameObject.AddComponent<Image>();
+            veil.color = new Color(0, 0, 0, .5f);
+            var veilCanvas = backdrop.gameObject.AddComponent<Canvas>();
+            veilCanvas.overrideSorting = true;
+            veilCanvas.sortingOrder = 32759;
+            backdrop.gameObject.AddComponent<GraphicRaycaster>();
+            exitWarningBackdrop = backdrop.gameObject;
+            exitWarningBackdrop.SetActive(false);
+        }
+        exitWarningWindow = Find("UnsavedExitWarning");
+        var art = Find("SaveLoadWindow/Save1/ButtonArtwork")?.GetComponent<Image>();
+        if (art == null) art = Find("SaveLoadWindow/Save1")?.GetComponent<Image>();
+        var template = Find("SaveLoadWindow/Save1/SaveName1")?.GetComponent<Text>();
+        if (template == null) template = GetComponentInChildren<Text>(true);
+        if (exitWarningWindow == null)
+        {
+            var panel = CreateExitRect("UnsavedExitWarning", transform, new Vector2(420, 420), Vector2.zero);
+            exitWarningWindow = panel.gameObject;
+            var image = panel.gameObject.AddComponent<Image>();
+            image.sprite = art != null ? art.sprite : null;
+            image.color = Color.white;
+            image.type = image.sprite != null && image.sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
+            CreateExitLabel("Title", panel, new Vector2(350, 45), new Vector2(0, 150), "저장 확인", 25, template);
+            CreateExitLabel("Message", panel, new Vector2(330, 150), new Vector2(0, 45),
+                "저장하지 않은 진행이 있습니다.\n\n메뉴로 돌아가 저장하시겠습니까?", 21, template);
+            CreateExitLabel("Hint", panel, new Vector2(330, 65), new Vector2(0, -65),
+                "아니오를 선택하면 저장하지 않고\n타이틀로 돌아갑니다.", 16, template);
+            CreateExitButton("Yes", panel, new Vector2(-85, -145), "예", art, template);
+            CreateExitButton("No", panel, new Vector2(85, -145), "아니오", art, template);
+            exitWarningWindow.SetActive(false);
+        }
+        var menuBackground = Find("Menu")?.GetComponent<Image>();
+        var buttonTemplate = Find("Menu/CloseMenu")?.GetComponent<UButton>();
+        var buttonImage = buttonTemplate != null ? buttonTemplate.GetComponent<Image>() : art;
+        var panelImage = exitWarningWindow.GetComponent<Image>();
+        if (menuBackground != null)
+        {
+            panelImage.sprite = menuBackground.sprite;
+            panelImage.type = menuBackground.type;
+            panelImage.color = menuBackground.color;
+        }
+        if (template != null)
+            foreach (var text in exitWarningWindow.GetComponentsInChildren<Text>(true)) text.font = template.font;
+        foreach (var text in exitWarningWindow.GetComponentsInChildren<Text>(true))
+        {
+            text.color = Color.black;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+        }
+        // 이미지 안쪽에 여백을 확보하고 긴 문장도 버튼 영역을 침범하지 않게 제한합니다.
+        FitExitLabel("Title", new Vector2(.08f, .80f), new Vector2(.92f, .91f), 25);
+        exitWarningWindow.transform.Find("Title").GetComponent<RectTransform>().anchoredPosition += Vector2.down * 30f;
+        FitExitLabel("Message", new Vector2(.10f, .43f), new Vector2(.90f, .75f), 20);
+        FitExitLabel("Hint", new Vector2(.10f, .27f), new Vector2(.90f, .40f), 16);
+        // 보라색 버튼 원본의 투명 여백과 오른쪽 위 장식을 제외한 종이 안쪽에 글자를 배치합니다.
+        FitExitLabel("Yes/Label", new Vector2(.20f, .25f), new Vector2(.80f, .70f), 20);
+        FitExitLabel("No/Label", new Vector2(.20f, .25f), new Vector2(.80f, .70f), 20);
+        var modalCanvas = exitWarningWindow.GetComponent<Canvas>();
+        if (modalCanvas == null) modalCanvas = exitWarningWindow.AddComponent<Canvas>();
+        modalCanvas.overrideSorting = true;
+        modalCanvas.sortingOrder = 32760;
+        if (exitWarningWindow.GetComponent<GraphicRaycaster>() == null) exitWarningWindow.AddComponent<GraphicRaycaster>();
+        var message = exitWarningWindow.transform.Find("Message")?.GetComponent<Text>();
+        if (message != null) message.text = resumeViewAfterExitCancel
+            ? "저장하지 않은 진행이 있습니다.\n\n종료를 취소하고 계속하시겠습니까?"
+            : "저장하지 않은 진행이 있습니다.\n\n메뉴로 돌아가 저장하시겠습니까?";
+        exitWarningButtons.Clear();
+        var yes = exitWarningWindow.transform.Find("Yes").GetComponent<UButton>();
+        var no = exitWarningWindow.transform.Find("No").GetComponent<UButton>();
+        yes.onClick.RemoveListener(CancelExitWarning);
+        yes.onClick.AddListener(CancelExitWarning);
+        no.onClick.RemoveListener(LeaveWithoutSaving);
+        no.onClick.AddListener(LeaveWithoutSaving);
+        exitWarningButtons.Add(yes);
+        exitWarningButtons.Add(no);
+        for (int i = 0; i < exitWarningButtons.Count; i++)
+        {
+            var button = exitWarningButtons[i];
+            var image = button.GetComponent<Image>();
+            if (buttonImage != null)
+            {
+                image.sprite = buttonImage.sprite;
+                image.type = buttonImage.type;
+                image.color = buttonImage.color;
+            }
+            image.raycastTarget = true;
+            button.targetGraphic = image;
+            if (buttonTemplate != null) button.colors = buttonTemplate.colors;
+            // 마우스로 가리킨 버튼을 키보드 확인키로도 선택할 수 있도록 선택 상태를 통일합니다.
+            var trigger = button.GetComponent<EventTrigger>();
+            if (trigger == null) trigger = button.gameObject.AddComponent<EventTrigger>();
+            trigger.triggers.RemoveAll(entry => entry.eventID == EventTriggerType.PointerEnter);
+            int index = i;
+            var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            enter.callback.AddListener(_ => { if (currentWindow == Window.ExitWarning) SelectExitWarning(index); });
+            trigger.triggers.Add(enter);
+        }
+    }
+
+    private void FitExitLabel(string path, Vector2 min, Vector2 max, int fontSize)
+    {
+        var text = exitWarningWindow.transform.Find(path)?.GetComponent<Text>();
+        if (text == null) return;
+        var rect = text.rectTransform;
+        rect.anchorMin = min;
+        rect.anchorMax = max;
+        rect.pivot = new Vector2(.5f, .5f);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        text.fontSize = fontSize;
+        text.resizeTextForBestFit = true;
+        text.resizeTextMinSize = Mathf.Max(12, fontSize - 4);
+        text.resizeTextMaxSize = fontSize;
+    }
+
+    private static RectTransform CreateExitRect(string name, Transform parent, Vector2 size, Vector2 position)
+    {
+        var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+        rect.SetParent(parent, false);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
+        rect.sizeDelta = size;
+        rect.anchoredPosition = position;
+        return rect;
+    }
+
+    private static void CreateExitLabel(string name, Transform parent, Vector2 size, Vector2 position, string caption, int fontSize, Text template)
+    {
+        var text = CreateExitRect(name, parent, size, position).gameObject.AddComponent<Text>();
+        text.font = template != null ? template.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontSize = fontSize;
+        text.fontStyle = FontStyle.Bold;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.color = new Color(.2f, .13f, .07f);
+        text.raycastTarget = false;
+        text.text = caption;
+    }
+
+    private static void CreateExitButton(string name, Transform parent, Vector2 position, string caption, Image art, Text template)
+    {
+        var rect = CreateExitRect(name, parent, new Vector2(140, 60), position);
+        var image = rect.gameObject.AddComponent<Image>();
+        image.sprite = art != null ? art.sprite : null;
+        image.color = Color.white;
+        var button = rect.gameObject.AddComponent<UButton>();
+        button.targetGraphic = image;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        var outline = rect.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(1f, .85f, .05f);
+        outline.effectDistance = new Vector2(2, 2);
+        CreateExitLabel("Label", rect, new Vector2(120, 45), Vector2.zero, caption, 21, template);
+    }
+
+    private void SelectExitWarning(int index)
+    {
+        exitWarningSelected = (index + 2) % 2;
+        for (int i = 0; i < exitWarningButtons.Count; i++)
+            exitWarningButtons[i].GetComponent<Outline>().enabled = i == exitWarningSelected;
+        EventSystem.current?.SetSelectedGameObject(null);
+    }
+
+    private void UpdateExitWarningInput()
+    {
+        if (Time.frameCount <= exitWarningOpenedFrame) return;
+        if (exitWarningAwaitRelease)
+        {
+            if (!IsSubmitHeld()) exitWarningAwaitRelease = false;
+            return;
+        }
+        if (GameplayInput.MenuPressed) { CancelExitWarning(); return; }
+        var keyboard = Keyboard.current;
+        if (keyboard == null) return;
+        if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame ||
+            keyboard.rightArrowKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
+            SelectExitWarning(1 - exitWarningSelected);
+        else if (GameplayInput.ConfirmPressed) exitWarningButtons[exitWarningSelected].onClick.Invoke();
+    }
+
+    private void CancelExitWarning()
+    {
+        if (currentWindow != Window.ExitWarning) return;
+        if (resumeViewAfterExitCancel)
+        {
+            resumeViewAfterExitCancel = false;
+            CloseAllImmediate();
+            ignoreMenuInputFrame = Time.frameCount;
+            return;
+        }
+        ReturnToMenu();
+    }
+
+    private void LeaveWithoutSaving()
+    {
+        if (currentWindow != Window.ExitWarning) return;
+        EventSystem.current?.SetSelectedGameObject(null);
+        GameSessionManager.Instance?.ReturnToTitle();
+    }
 
     private GameObject Find(string relativePath)
     {

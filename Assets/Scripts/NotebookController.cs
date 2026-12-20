@@ -114,6 +114,7 @@ public class NotebookController : MonoBehaviour
 
     void Update()
     {
+        if (MenuNavigationController.IsExitConfirmationBlocking) return;
         if (canvas == null) return;
         // 같은 프레임에 갱신이 다시 호출돼도 열기/닫기 전환은 한 번만 처리합니다.
         if (GameplayInput.NotebookPressed && blockedFrame != Time.frameCount)

@@ -15,9 +15,9 @@ public static class GameAudioSettings
     public static AudioMixerGroup MusicGroup => GetGroup(ref musicGroup, "Music");
     public static AudioMixerGroup EffectsGroup => GetGroup(ref effectsGroup, "SFX");
 
-    // 믹서의 음량 변경은 Awake/OnEnable 이후에 실행해야 정상적으로 적용됩니다.
+    // 믹서가 기본 스냅샷을 준비한 뒤 Start에서 적용해야 저장 음량이 덮어써지지 않습니다.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Initialize() => ApplyVolumes();
+    private static void Initialize() => new GameObject("GameAudioSettingsStartup").AddComponent<GameAudioSettingsStartup>();
 
     private static AudioMixer Mixer => mixer != null ? mixer : (mixer = Resources.Load<AudioMixer>("GameAudio"));
 
@@ -40,7 +40,7 @@ public static class GameAudioSettings
         ApplyVolumes();
     }
 
-    private static void ApplyVolumes()
+    internal static void ApplyVolumes()
     {
         if (Mixer == null) return;
         for (int i = 0; i < parameters.Length; i++)

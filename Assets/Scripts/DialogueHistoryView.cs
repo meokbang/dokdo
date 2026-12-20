@@ -114,6 +114,7 @@ public class DialogueHistoryView : MonoBehaviour
 
     void Update()
     {
+        if (MenuNavigationController.IsExitConfirmationBlocking) return;
         if (opened != this) return;
         if (GameplayInput.HistoryClosePressed) { Hide(); return; }
         int step = GameplayInput.ChoiceNavigation;

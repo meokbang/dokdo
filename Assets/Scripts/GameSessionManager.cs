@@ -15,6 +15,7 @@ public class GameSessionManager : MonoBehaviour
 
     public void BeginNewGameSession()
     {
+        GameProgressSnapshot.Reset();
         IsLoadedFromSave = false;
         MainGameIntroductionPlayed = false;
         PlayerTools.Restore(false);
@@ -120,6 +121,23 @@ public class GameSessionManager : MonoBehaviour
 
         // 씬 로딩 직후 플레이어 입력과 시간 측정을 제어합니다.
         SceneManager.sceneLoaded += OnSceneLoaded;
+        Application.wantsToQuit += ConfirmApplicationQuit;
+    }
+
+    // 게임 창의 닫기도 저장하지 않은 진행이 있으면 같은 확인창을 거치게 합니다.
+    private bool ConfirmApplicationQuit()
+    {
+        if (!Application.isPlaying || IsLoading || OpeningSequence.IsRunning) return true;
+        var scene = SceneManager.GetActiveScene();
+        var player = FindPlayer(scene);
+        if (!GameProgressSnapshot.HasUnsavedChanges(player)) return true;
+        foreach (var menu in FindObjectsByType<MenuNavigationController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (menu.gameObject.scene == scene)
+            {
+                menu.RequestExitConfirmation();
+                return false;
+            }
+        return true;
     }
 
     private IEnumerator Start()
@@ -292,6 +310,8 @@ public class GameSessionManager : MonoBehaviour
             ChiefDialogue.RestoreVillageArrivalNarration(data.villageArrivalNarrationShown);
             StorageBookState.Restore(data);
             MarkLoadedSession();
+            // 이전 세이브에서 빠진 항목까지 복원한 뒤의 상태를 비교 기준으로 삼습니다.
+            GameProgressSnapshot.MarkLoaded(player);
         }
         else
         {
@@ -339,6 +359,7 @@ public class GameSessionManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        Application.wantsToQuit -= ConfirmApplicationQuit;
         if (Instance != this)
             return;
 

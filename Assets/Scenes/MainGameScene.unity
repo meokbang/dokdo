@@ -72512,6 +72512,10 @@ PrefabInstance:
       propertyPath: m_FontData.m_LineSpacing
       value: 1.05
       objectReference: {fileID: 0}
+    - target: {fileID: 3275203623696932105, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3287538913480312439, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Color.b
       value: 0.08
@@ -75771,6 +75775,14 @@ PrefabInstance:
     - target: {fileID: 7072161748121675795, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7118903583743675654, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7118903583743675654, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -30
       objectReference: {fileID: 0}
     - target: {fileID: 7127499530758791542, guid: 686c028e39257af4095279b3a3636324, type: 3}
       propertyPath: m_Type

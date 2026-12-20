@@ -296,6 +296,7 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>대화 진행, 클릭 판정, 선택지 입력, 다음 화살표의 상하 애니메이션을 갱신합니다.</summary>
     void Update()
     {
+        if (MenuNavigationController.IsExitConfirmationBlocking) return;
         if (NotebookController.IsBlocking || !IsOpen || Time.frameCount <= openedFrame) return;
         if (GameplayInput.HistoryPressed) { ToggleHistory(); return; }
         if (DialogueHistoryView.IsBlocking) return;
