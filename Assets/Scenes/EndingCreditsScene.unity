@@ -667,6 +667,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d387677344555f442be6c447ea09a1df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EndingCredits
+  thankYouText: {fileID: 2058850827}
 --- !u!224 &1214262759
 RectTransform:
   m_ObjectHideFlags: 0

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -65,7 +65,7 @@ public class GameSessionManager : MonoBehaviour
         var ambience = FindFirstObjectByType<IslandAmbience>();
         while (ambience != null && ambience.IsPlaying) yield return null;
         AsyncOperation operation = null;
-        try { operation = SceneManager.LoadSceneAsync(TitleScenePath); }
+        try { operation = SceneLoadingScreen.Load(TitleScenePath); }
         catch (System.Exception exception) { Debug.LogError($"타이틀 이동 실패: {exception.Message}"); }
         if (operation == null)
         {
@@ -75,6 +75,7 @@ public class GameSessionManager : MonoBehaviour
         else
         {
             yield return operation;
+            while (SceneLoadingScreen.Busy) yield return null;
             // 타이틀에 도착하면 이전 게임 메뉴의 일시정지 상태를 해제합니다.
             PlayTimeManager.Instance?.SetPaused("Menu", false);
         }
@@ -203,7 +204,7 @@ public class GameSessionManager : MonoBehaviour
             yield return transition.FadeBlack(black, 0f, 1f);
 
             AsyncOperation operation = null;
-            try { operation = SceneManager.LoadSceneAsync(data.scenePath); }
+            try { operation = SceneLoadingScreen.Load(data.scenePath, waitForSetup: true); }
             catch (System.Exception exception) { Debug.LogError($"씬 로딩 실패: {exception.Message}"); }
 
             if (operation == null)
@@ -312,6 +313,8 @@ public class GameSessionManager : MonoBehaviour
             }
 
             // 플레이어와 카메라가 모두 저장 위치에 도착한 뒤 화면을 밝힙니다.
+            SceneLoadingScreen.SetupComplete();
+            while (SceneLoadingScreen.Busy) yield return null;
             yield return MapTransitionManager.Instance.FadeBlack(black, 1f, 0f);
         }
 

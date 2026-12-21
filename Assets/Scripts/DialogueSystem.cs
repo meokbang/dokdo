@@ -98,6 +98,14 @@ public class DialogueSystem : MonoBehaviour
     void Awake()
     {
         UpdateDialogueViewport();
+        // 한글과 영문은 글자 폭이 달라 이름판의 실제 너비에 맞춰 한 줄로 축소한다.
+        if (speakerText != null)
+        {
+            speakerText.fontSizeMax = speakerText.fontSize;
+            speakerText.fontSizeMin = Mathf.Min(6f, speakerText.fontSizeMax);
+            speakerText.textWrappingMode = TextWrappingModes.NoWrap;
+            speakerText.enableAutoSizing = true;
+        }
         // 모든 씬의 대사를 테두리 안쪽으로 옮기고 오른쪽 끝 위치는 유지합니다.
         if (bodyText != null)
         {

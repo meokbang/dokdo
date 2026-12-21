@@ -8,6 +8,9 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
     public const string LastDialogueId = "village_dispute_04";
     [SerializeField] GameObject participants;
     [SerializeField] GameObject ordinaryChief;
+    [Tooltip("비워 두면 이 씬의 최상위 마을주민- 오브젝트를 자동으로 찾습니다.")]
+    [SerializeField] GameObject[] ordinaryVillagers;
+    bool[] villagerWasActive;
     [SerializeField] Transform approachCenter;
     [SerializeField, Min(.1f)] float approachDistance = 3f;
     [SerializeField] DialogueDatabase dialogueDatabase;
@@ -130,6 +133,10 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
     void Awake()
     {
         ordinaryChiefWasActive = ordinaryChief != null && ordinaryChief.activeSelf;
+        if (ordinaryVillagers == null || ordinaryVillagers.Length == 0)
+            ordinaryVillagers = System.Array.FindAll(gameObject.scene.GetRootGameObjects(),
+                root => root.name.StartsWith("마을주민-", System.StringComparison.Ordinal));
+        villagerWasActive = System.Array.ConvertAll(ordinaryVillagers, villager => villager != null && villager.activeSelf);
         RefreshParticipants();
     }
     void RefreshParticipants()
@@ -138,6 +145,9 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         displayedStage = VictoryStage;
         bool aftermath = VictoryStage == 1 || VictoryStage == 3;
         bool atEncounter = aftermath || (VictoryStage == 0 && readyLastFrame);
+        for (int i = 0; i < ordinaryVillagers.Length; i++)
+            if (ordinaryVillagers[i] != null && villagerWasActive[i])
+                ordinaryVillagers[i].SetActive(!atEncounter);
         if (participants != null) participants.SetActive(atEncounter);
         if (victoryChief != null) victoryChief.SetActive(atEncounter);
         if (fisherman != null) fisherman.SetActive(VictoryStage == 0 || VictoryStage == 1);
