@@ -69,20 +69,6 @@ public static class GameplayInput
 
     // 키 변경 대기 중 마우스 클릭은 새 키가 아니라 해당 슬롯을 비우라는 입력으로 사용합니다.
     public static bool AnyMouseButtonPressedThisFrame => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
-    public static bool GrantAllToolsPressed
-    {
-        get
-        {
-            bool pressed = false;
-#if ENABLE_INPUT_SYSTEM
-            pressed = Keyboard.current != null && Keyboard.current.pKey.wasPressedThisFrame;
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-            pressed |= Input.GetKeyDown(KeyCode.P);
-#endif
-            return pressed;
-        }
-    }
     public static bool ConfirmPressed => WasPressed(ConfigurableAction.Confirm);
     public static bool ConfirmHeld => IsHeld(ConfigurableAction.Confirm);
     public static bool MenuPressed => WasPressed(ConfigurableAction.MenuBack);
