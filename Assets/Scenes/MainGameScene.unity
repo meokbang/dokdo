@@ -4343,7 +4343,10 @@ MonoBehaviour:
   playerRespawnPosition: {x: -0.5, y: 0.5}
   cellSize: 1
   detectionCooldown: 0.5
+  catchStopDistance: 0.8
   catchFadeDuration: 0.4
+  chargeDistance: 8
+  chargeDuration: 0.75
 --- !u!4 &114906582
 Transform:
   m_ObjectHideFlags: 0
@@ -5514,6 +5517,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VillageDiscussionEncounter
   participants: {fileID: 1048037966}
   ordinaryChief: {fileID: 1562165905}
+  ordinaryVillagers: []
   approachCenter: {fileID: 1309349012}
   approachDistance: 3
   dialogueDatabase: {fileID: 11400000, guid: 4676f68616b892a44aa166832a018c4e, type: 2}
