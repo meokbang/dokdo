@@ -5,6 +5,8 @@ public sealed class StorageBookInteraction : MonoBehaviour
 {
     [SerializeField, Range(0, 3)] int shelfSlot;
     [SerializeField] DialogueDatabase bookDatabase;
+    [Tooltip("상호작용 범위와 분리하여 표시하는 반짝임입니다.")]
+    [SerializeField] SpriteRenderer sparkleVisual;
     DialogueSystem dialogue;
     Move reader;
     bool takeSelected;
@@ -26,7 +28,8 @@ public sealed class StorageBookInteraction : MonoBehaviour
     {
         bool available = StorageBookState.BooksAvailable;
         lastAvailability = available;
-        GetComponent<SpriteRenderer>().enabled = available;
+        GetComponent<SpriteRenderer>().enabled = available && sparkleVisual == null;
+        if (sparkleVisual != null) sparkleVisual.gameObject.SetActive(available);
         GetComponent<BoxCollider2D>().enabled = available;
     }
 

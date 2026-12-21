@@ -65,6 +65,7 @@
     <Compile Include="Assets\Scripts\TrashCleanupQuestController.cs" />
     <Compile Include="Assets\Scripts\QuestRegistry.cs" />
     <Compile Include="Assets\Scripts\RatObstacle.cs" />
+    <Compile Include="Assets\Scripts\HoneysuckleInteraction.cs" />
     <Compile Include="Assets\Scripts\ChiefDialogue.cs" />
     <Compile Include="Assets\Scripts\PlayerSpriteAnimation.cs" />
     <Compile Include="Assets\Scripts\TrashPickup.cs" />
@@ -97,6 +98,8 @@
     <Compile Include="Assets\Scripts\QuestGuideController.cs" />
     <Compile Include="Assets\Scripts\MenuSelectionScale.cs" />
     <Compile Include="Assets\Scripts\ActionWheelGraphic.cs" />
+    <Compile Include="Assets\Scripts\SeagullNest.cs" />
+    <Compile Include="Assets\Scripts\AmbientSeagullSpawner.cs" />
     <Compile Include="Assets\Scripts\NotebookUpdateToast.cs" />
     <Compile Include="Assets\Scripts\OpeningSequence.cs" />
     <Compile Include="Assets\Scripts\DiscussionScenario.cs" />
