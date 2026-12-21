@@ -14,6 +14,7 @@ public class RatPuzzleManager : MonoBehaviour
     [Min(0.01f)] public float cellSize = 1f;
     [Min(0f)] public float detectionCooldown = 0.5f;
     [Header("잡혔을 때 암전")]
+    [SerializeField, Min(0f)] float catchStopDistance = 0.8f;
     [SerializeField, Min(0f)] float catchFadeDuration = 0.4f;
     bool returningAfterCatch;
     GameObject catchFadeCanvas;
@@ -41,6 +42,12 @@ public class RatPuzzleManager : MonoBehaviour
         BeginReturn(resetPuzzle: true, summonRat: true);
     }
 
+    public Vector2 CatchStopPoint(Vector2 start, Vector2 target, float extraRadius = 0f)
+    {
+        // 이미 가까우면 뒤로 튕기지 않고 그 자리에서 암전한다.
+        return Vector2.MoveTowards(target, start, catchStopDistance + extraRadius);
+    }
+
     IEnumerator ChargeAtPlayer()
     {
         // 원래 쥐가 모두 사라져도 초기 배치의 방향별 그림은 사용할 수 있습니다.
@@ -54,25 +61,29 @@ public class RatPuzzleManager : MonoBehaviour
         var runner = CreateEffect("SummonedRat", start);
         runner.sprite = direction.x < 0 ? template.westSprite : template.eastSprite;
         var source = template.GetComponentInChildren<SpriteRenderer>(true);
-        runner.transform.localScale = source.transform.lossyScale * 1.6f;
+        const float chargeScale = 1.6f;
+        runner.transform.localScale = source.transform.lossyScale * chargeScale;
         runner.sortingLayerID = source.sortingLayerID;
         runner.sortingOrder = 30000;
 
         // 한 프레임에 여러 칸을 이동해도 지나간 경로 전체를 검사합니다.
         Physics2D.SyncTransforms();
         Vector2 size = runner.bounds.size;
+        // 소환 쥐는 일반 쥐보다 1.6배 커서 늘어난 반폭만큼 더 일찍 멈춘다.
+        Vector2 stop = CatchStopPoint(start, target, size.x * (1f - 1f / chargeScale) * 0.5f);
+        target = new Vector3(stop.x, stop.y, target.z);
+        float duration = chargeDuration * Vector3.Distance(start, target) / chargeDistance;
         float elapsed = 0f;
-        while (elapsed < chargeDuration)
+        while (elapsed < duration)
         {
             elapsed += Time.unscaledDeltaTime;
-            Vector3 next = Vector3.Lerp(start, target, elapsed / chargeDuration);
+            Vector3 next = Vector3.Lerp(start, target, elapsed / duration);
             Vector3 previous = runner.transform.position;
             foreach (var hit in Physics2D.BoxCastAll(runner.bounds.center, size, 0f, direction, (next - previous).magnitude))
                 KnockAway(hit.collider, direction);
             runner.transform.position = next;
-            yield return null;
+            if (elapsed < duration) yield return null;
         }
-        yield return new WaitForSecondsRealtime(.12f);
     }
 
     SpriteRenderer CreateEffect(string effectName, Vector3 position)

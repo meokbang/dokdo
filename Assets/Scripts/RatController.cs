@@ -224,8 +224,8 @@ public class RatController : MonoBehaviour
     IEnumerator CatchRoutine(Move player)
     {
         Vector2 start = transform.position;
-        Vector2 target = player.transform.position;
-        Vector2 delta = target - start;
+        Vector2 delta = (Vector2)player.transform.position - start;
+        Vector2 target = manager.CatchStopPoint(start, player.transform.position);
         if (delta.sqrMagnitude > 0.0001f) SetFacing(delta);
         // 시야 판정이 끝난 뒤의 짧은 포획 연출입니다. 이동 중 물리 충돌로 플레이어를 밀지 않습니다.
         var collider = GetComponent<BoxCollider2D>();
@@ -233,6 +233,7 @@ public class RatController : MonoBehaviour
         collider.isTrigger = true;
         float duration = Mathf.Clamp(delta.magnitude / Mathf.Max(.01f, catchSpeed),
             Mathf.Max(.01f, minimumCatchDuration), Mathf.Max(minimumCatchDuration, maximumCatchDuration));
+        duration *= Vector2.Distance(start, target) / Mathf.Max(delta.magnitude, .0001f);
         float elapsed = 0f;
         try
         {
@@ -242,7 +243,7 @@ public class RatController : MonoBehaviour
                 elapsed += Time.unscaledDeltaTime;
                 Vector2 position = Vector2.Lerp(start, target, Mathf.Clamp01(elapsed / duration));
                 body.position = position;
-                yield return null;
+                if (elapsed < duration) yield return null;
             }
         }
         finally
