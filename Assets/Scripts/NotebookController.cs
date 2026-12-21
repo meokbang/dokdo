@@ -138,7 +138,7 @@ public class NotebookController : MonoBehaviour
     static void SceneLoaded(Scene scene, LoadSceneMode mode) { Install(scene); }
     static void Install(Scene scene)
     {
-        if (scene.path != "Assets/Scenes/a.unity" && scene.path != "Assets/Scenes/MainGameScene.unity") return;
+        if (scene.path != "Assets/Scenes/a.unity" && !MapTransitionManager.IsTimePeriodScene(scene.path)) return;
         foreach (var root in scene.GetRootGameObjects())
             if (root.GetComponentInChildren<NotebookController>(true) != null) return;
         var owner = new GameObject("Notebook");
@@ -169,7 +169,7 @@ public class NotebookController : MonoBehaviour
         foreach (var text in dialogue.GetComponentsInChildren<TextMeshProUGUI>(true))
             if (text.font != null) { font = text.font; break; }
         Build();
-        if (gameObject.scene.path == "Assets/Scenes/MainGameScene.unity")
+        if (MapTransitionManager.IsTimePeriodScene(gameObject.scene.path))
         {
             // 메인씬의 기존 도착 연출을 유지하고 메모장용 시작 대사는 다시 출력하지 않습니다.
             while (OpeningSequence.IsRunning || GameSessionManager.Instance != null && GameSessionManager.Instance.IsLoading)

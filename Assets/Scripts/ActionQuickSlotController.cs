@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -14,6 +15,12 @@ public sealed class ActionQuickSlotController : MonoBehaviour
     int openedFrame;
     RectTransform wheel;
     GameObject notebookUnreadBadge;
+    bool timeMenuOpen, timeTransitionRunning;
+    GameObject timeFadeCanvas;
+    [SerializeField, Min(0.05f)] float timeFadeDuration = 0.4f;
+    ButtonView lookView, rightView, notebookView;
+    public bool IsTimeMenuOpen => IsOpen && timeMenuOpen;
+    public bool IsTimeTransitionRunning => timeTransitionRunning;
     public int SelectedSlot => selectedSlot;
     public Move player;
     public QuestGuideController guide;
@@ -22,11 +29,35 @@ public sealed class ActionQuickSlotController : MonoBehaviour
     static ActionQuickSlotController current;
     static int closedFrame = -1;
     public bool IsOpen { get; private set; }
-    public static bool IsBlocking => (current != null && current.IsOpen) || closedFrame == Time.frameCount;
+    public static bool IsBlocking => (current != null && (current.IsOpen || current.timeTransitionRunning)) || closedFrame == Time.frameCount;
     public bool LookUnlocked => ChiefDialogue.Progress >= ChiefDialogue.Stage.Accepted;
     public bool NoiseUnlocked => ChiefDialogue.Progress >= ChiefDialogue.Stage.GlovesGiven;
     bool NotebookAvailable => notebookButton != null && NotebookController.FindFor(gameObject)?.IsReady == true;
     public bool InRatPuzzle => player != null && ratPuzzleArea != null && ratPuzzleArea.OverlapPoint(player.transform.position);
+    // 오른쪽 행동을 현재 사용할 수 없으면 시간대 변경을 대신 제공합니다.
+    public bool RightActionAvailable => NoiseUnlocked && InRatPuzzle && puzzle != null && !puzzle.IsCatchingPlayer;
+
+    sealed class ButtonView
+    {
+        readonly TMPro.TMP_Text label;
+        readonly Vector2 originalPosition, originalSize;
+        readonly GameObject icon;
+        public ButtonView(UnityEngine.UI.Button button)
+        {
+            if (button == null) return;
+            label = button.transform.Find("Label")?.GetComponent<TMPro.TMP_Text>();
+            icon = button.transform.Find("Icon")?.gameObject;
+            if (label != null) { originalPosition = label.rectTransform.anchoredPosition; originalSize = label.rectTransform.sizeDelta; }
+        }
+        public void Show(string text, bool textOnly)
+        {
+            if (icon != null) icon.SetActive(!textOnly);
+            if (label == null) return;
+            label.text = text;
+            label.rectTransform.anchoredPosition = textOnly ? Vector2.zero : originalPosition;
+            label.rectTransform.sizeDelta = textOnly ? new Vector2(88, 36) : originalSize;
+        }
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() { current = null; closedFrame = -1; }
@@ -45,18 +76,22 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         }
         NotebookProgress.Changed += RefreshNotebookNotice;
         RefreshNotebookNotice();
+        lookView = new ButtonView(lookButton);
+        rightView = new ButtonView(noiseButton);
+        notebookView = new ButtonView(notebookButton);
         panel.SetActive(false);
     }
 
     void RefreshNotebookNotice()
     {
-        if (notebookUnreadBadge != null) notebookUnreadBadge.SetActive(NotebookProgress.HasUnread);
+        if (notebookUnreadBadge != null) notebookUnreadBadge.SetActive(NotebookProgress.HasUnread && !timeMenuOpen);
     }
 
     void OnDestroy() { NotebookProgress.Changed -= RefreshNotebookNotice; }
 
     void Update()
     {
+        if (timeTransitionRunning) return;
         if (IsOpen)
         {
             if (DialogueSystem.AnyDialogueOpen || MapTransitionManager.IsTravelInProgress ||
@@ -73,11 +108,12 @@ public sealed class ActionQuickSlotController : MonoBehaviour
 
     public void Open()
     {
-        if (IsOpen || player == null || player.InputBlocked || DialogueSystem.AnyDialogueOpen ||
+        if (IsOpen || timeTransitionRunning || player == null || player.InputBlocked || DialogueSystem.AnyDialogueOpen ||
             DialogueHistoryView.IsBlocking || NotebookController.IsBlocking ||
             MapTransitionManager.IsTravelInProgress || Time.timeScale == 0 ||
             puzzle != null && puzzle.IsCatchingPlayer) return;
         current = this;
+        timeMenuOpen = false;
         IsOpen = true;
         openedFrame = Time.frameCount;
         panel.SetActive(true);
@@ -89,15 +125,25 @@ public sealed class ActionQuickSlotController : MonoBehaviour
 
     void Refresh()
     {
+        RefreshNotebookNotice();
         FitWheel();
-        lookButton.gameObject.SetActive(LookUnlocked);
-        noiseButton.gameObject.SetActive(NoiseUnlocked);
-        noiseButton.interactable = InRatPuzzle;
-        if (notebookButton != null) notebookButton.gameObject.SetActive(NotebookAvailable);
-        emptyText.gameObject.SetActive(!LookUnlocked && !NoiseUnlocked && !NotebookAvailable);
+        lookButton.gameObject.SetActive(timeMenuOpen || LookUnlocked);
+        noiseButton.gameObject.SetActive(true);
+        noiseButton.interactable = true;
+        if (notebookButton != null) notebookButton.gameObject.SetActive(timeMenuOpen || NotebookAvailable);
+        emptyText.gameObject.SetActive(false);
+        lookView.Show(timeMenuOpen ? "시간대 1" : "살펴보기", timeMenuOpen);
+        rightView.Show(timeMenuOpen ? "시간대 3" : RightActionAvailable ? "시끄럽게 하기" : "시간대 변경", timeMenuOpen);
+        notebookView.Show(timeMenuOpen ? "시간대 2" : "메모장", timeMenuOpen);
+        var rightIcon = noiseButton.transform.Find("Icon")?.GetComponent<ActionWheelGraphic>();
+        if (rightIcon != null)
+        {
+            var shape = RightActionAvailable ? ActionWheelGraphic.Shape.Sound : ActionWheelGraphic.Shape.Clock;
+            if (rightIcon.shape != shape) { rightIcon.shape = shape; rightIcon.SetVerticesDirty(); }
+        }
         statusText.text = "방향키 선택 · 확인키 실행 · 마우스 클릭\nC / ESC 닫기";
-        if (selectedSlot == 0 && !LookUnlocked || selectedSlot == 1 && !NoiseUnlocked ||
-            selectedSlot == 3 && !NotebookAvailable) selectedSlot = 2;
+        if (!timeMenuOpen && (selectedSlot == 0 && !LookUnlocked ||
+            selectedSlot == 3 && !NotebookAvailable)) selectedSlot = 2;
         UpdateSelection();
     }
 
@@ -115,8 +161,8 @@ public sealed class ActionQuickSlotController : MonoBehaviour
 
     public void SelectSlot(int slot)
     {
-        if (!IsOpen || slot < 0 || slot > 3 || slot == 0 && !LookUnlocked ||
-            slot == 1 && !NoiseUnlocked || slot == 3 && !NotebookAvailable) return;
+        if (!IsOpen || slot < 0 || slot > 3 || !timeMenuOpen &&
+            (slot == 0 && !LookUnlocked || slot == 3 && !NotebookAvailable)) return;
         selectedSlot = slot;
         UpdateSelection();
     }
@@ -128,9 +174,16 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         MarkSelection(closeButton, selectedSlot == 2);
         MarkSelection(notebookButton, selectedSlot == 3);
         if (selectionText == null) return;
-        selectionText.gameObject.SetActive(LookUnlocked || NoiseUnlocked || NotebookAvailable);
+        selectionText.gameObject.SetActive(true);
+        if (timeMenuOpen)
+        {
+            int period = selectedSlot == 0 ? 1 : selectedSlot == 3 ? 2 : 3;
+            selectionText.text = selectedSlot == 2 ? "<size=26>닫기</size>\n\n모험으로 돌아가기" :
+                $"<size=26>시간대 {period}</size>\n\n확인키로 선택";
+            return;
+        }
         selectionText.text = selectedSlot == 0 ? "<size=26>살펴보기</size>\n\n퀘스트 방향을\n5초 동안 표시" :
-            selectedSlot == 1 ? (InRatPuzzle ? "<size=25>시끄럽게 하기</size>\n\n쥐를 불러\n퍼즐 다시하기" : "<size=25>시끄럽게 하기</size>\n\n쥐 퍼즐 안에서만\n사용할 수 있어요") :
+            selectedSlot == 1 ? (RightActionAvailable ? "<size=25>시끄럽게 하기</size>\n\n쥐를 불러\n퍼즐 다시하기" : "<size=25>시간대 변경</size>\n\n시간대 선택하기") :
             selectedSlot == 3 ? "<size=26>메모장</size>\n\n알아낸 내용을\n확인하기" :
             "<size=26>닫기</size>\n\n모험으로 돌아가기";
     }
@@ -164,7 +217,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         if (left) SelectSlot(0);
         else if (right) SelectSlot(1);
         else if (down) SelectSlot(2);
-        else if (up) SelectSlot(NotebookAvailable ? 3 : 2);
+        else if (up) SelectSlot(timeMenuOpen || NotebookAvailable ? 3 : 2);
         if (!GameplayInput.ConfirmPressed) return;
         if (selectedSlot == 0) Look();
         else if (selectedSlot == 1) MakeNoise();
@@ -183,6 +236,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
 
     public void Look()
     {
+        if (IsTimeMenuOpen) { SelectTimePeriod(1); return; }
         if (!IsOpen || !LookUnlocked || guide == null) return;
         Close();
         guide.ShowLocationGuide();
@@ -190,13 +244,16 @@ public sealed class ActionQuickSlotController : MonoBehaviour
 
     public void MakeNoise()
     {
-        if (!IsOpen || !NoiseUnlocked || !InRatPuzzle || puzzle == null || puzzle.IsCatchingPlayer) return;
+        if (IsTimeMenuOpen) { SelectTimePeriod(3); return; }
+        if (!IsOpen) return;
+        if (!RightActionAvailable) { OpenTimeMenu(); return; }
         Close();
         puzzle.MakeNoise();
     }
 
     public void OpenNotebook()
     {
+        if (IsTimeMenuOpen) { SelectTimePeriod(2); return; }
         if (!IsOpen || !NotebookAvailable) return;
         var notebook = NotebookController.FindFor(gameObject);
         Close();
@@ -204,8 +261,70 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         notebook.OpenFromQuickSlot();
     }
 
+    public void OpenTimeMenu()
+    {
+        if (!IsOpen || timeMenuOpen || RightActionAvailable) return;
+        timeMenuOpen = true;
+        selectedSlot = 0;
+        // 상위 메뉴의 확인 입력으로 시간대까지 바로 선택되지 않게 합니다.
+        openedFrame = Time.frameCount;
+        EventSystem.current?.SetSelectedGameObject(null);
+        Refresh();
+    }
+
+    public void SelectTimePeriod(int period)
+    {
+        if (!IsTimeMenuOpen || timeTransitionRunning || Time.frameCount <= openedFrame || period < 1 || period > 3) return;
+        if (period <= 2)
+        {
+            // 씬이 바뀌어도 남아 있는 관리자가 흰색 전환과 플레이어 배치를 마무리합니다.
+            if (MapTransitionManager.Instance.ChangeTimePeriod(player, period)) Close();
+            return;
+        }
+        timeTransitionRunning = true;
+        Close();
+        StartCoroutine(ShowTimeTransition());
+    }
+
+    IEnumerator ShowTimeTransition()
+    {
+        // 화면 전체를 흰색으로 덮고 다시 걷어 내는 임시 전환 효과입니다.
+        timeFadeCanvas = new GameObject("TimePeriodWhiteFade", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.Image));
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(timeFadeCanvas, gameObject.scene);
+        var canvas = timeFadeCanvas.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 32760;
+        var image = timeFadeCanvas.GetComponent<UnityEngine.UI.Image>();
+        image.raycastTarget = true;
+        try
+        {
+            for (int phase = 0; phase < 2; phase++)
+            {
+                for (float elapsed = 0; elapsed < timeFadeDuration; elapsed += Time.unscaledDeltaTime)
+                {
+                    float t = Mathf.SmoothStep(0, 1, elapsed / timeFadeDuration);
+                    image.color = new Color(1, 1, 1, phase == 0 ? t : 1 - t);
+                    yield return null;
+                }
+                image.color = new Color(1, 1, 1, phase == 0 ? 1 : 0);
+                yield return null;
+            }
+        }
+        finally { ClearTimeTransition(); }
+    }
+
+    void ClearTimeTransition()
+    {
+        if (timeFadeCanvas != null) { timeFadeCanvas.SetActive(false); Destroy(timeFadeCanvas); }
+        timeFadeCanvas = null;
+        timeTransitionRunning = false;
+        closedFrame = Time.frameCount;
+    }
+
     void OnDisable()
     {
+        StopAllCoroutines();
+        ClearTimeTransition();
         Close();
         if (current == this) current = null;
     }

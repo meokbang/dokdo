@@ -4,7 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class ActionWheelGraphic : UnityEngine.UI.MaskableGraphic, ICanvasRaycastFilter
 {
-    public enum Shape { Disc, Ring, Eye, Sound, Cross }
+    public enum Shape { Disc, Ring, Eye, Sound, Cross, Notebook, Sun, Clock }
     public Shape shape;
     [Range(.005f, .3f)] public float thickness = .025f;
 
@@ -64,6 +64,34 @@ public sealed class ActionWheelGraphic : UnityEngine.UI.MaskableGraphic, ICanvas
             case Shape.Cross:
                 Line(new Vector2(-.5f,-.5f),new Vector2(.5f,.5f),.12f);
                 Line(new Vector2(-.5f,.5f),new Vector2(.5f,-.5f),.12f); break;
+            case Shape.Notebook:
+                // 다른 행동 아이콘과 같은 밝은 선으로 메모장 테두리와 글줄을 그립니다.
+                Line(new Vector2(-.6f,-.75f),new Vector2(.6f,-.75f),.09f);
+                Line(new Vector2(.6f,-.75f),new Vector2(.6f,.75f),.09f);
+                Line(new Vector2(.6f,.75f),new Vector2(-.6f,.75f),.09f);
+                Line(new Vector2(-.6f,.75f),new Vector2(-.6f,-.75f),.09f);
+                for (int i=0;i<3;i++)
+                {
+                    float y=.4f-i*.4f;
+                    Line(new Vector2(-.25f,y),new Vector2(.35f,y),.08f);
+                    Line(new Vector2(-.78f,y),new Vector2(-.43f,y),.09f);
+                }
+                break;
+            case Shape.Sun:
+                Arc(Vector2.zero,.42f,0,Mathf.PI*2,.09f);
+                for(int i=0;i<8;i++)
+                {
+                    float angle=i*Mathf.PI/4;
+                    var direction=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
+                    Line(direction*.61f,direction*.88f,.09f);
+                }
+                break;
+            case Shape.Clock:
+                // 원형 테두리 안에 시침과 분침을 그려 시간대 변경을 표시합니다.
+                Arc(Vector2.zero,.84f,0,Mathf.PI*2,.09f);
+                Line(Vector2.zero,new Vector2(0,.52f),.1f);
+                Line(Vector2.zero,new Vector2(.38f,-.22f),.1f);
+                break;
         }
     }
 
