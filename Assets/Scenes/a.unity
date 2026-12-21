@@ -248,6 +248,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &17963476
 Rigidbody2D:
   serializedVersion: 5
@@ -433,6 +436,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &26428744
 Rigidbody2D:
   serializedVersion: 5
@@ -1048,6 +1054,9 @@ MonoBehaviour:
   deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
+  catchSpeed: 28
+  minimumCatchDuration: 0.075
+  maximumCatchDuration: 0.375
 --- !u!61 &83931799
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -1879,6 +1888,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &145505153
 Rigidbody2D:
   serializedVersion: 5
@@ -3068,6 +3080,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &321400027
 Rigidbody2D:
   serializedVersion: 5
@@ -5530,6 +5545,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &399604405
 Rigidbody2D:
   serializedVersion: 5
@@ -6726,6 +6744,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &472809442
 Rigidbody2D:
   serializedVersion: 5
@@ -7796,6 +7817,9 @@ MonoBehaviour:
   deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
+  catchSpeed: 28
+  minimumCatchDuration: 0.075
+  maximumCatchDuration: 0.375
 --- !u!61 &574409472
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -8304,6 +8328,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &614000663
 Rigidbody2D:
   serializedVersion: 5
@@ -8489,6 +8516,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &618983162
 Rigidbody2D:
   serializedVersion: 5
@@ -8911,9 +8941,15 @@ MonoBehaviour:
     - {fileID: 8062532011860119625, guid: 379eaf995129af2499f208ab85b5f868, type: 3}
     - {fileID: 7583154898206624909, guid: 81eb50ba4fe23294882f066a8429d7a9, type: 3}
     - {fileID: 476228682996697574, guid: d7bd9982261f5a749b46216f31fca4fe, type: 3}
+  pushFrames:
+    down: []
+    up: []
+    left: []
+    right: []
   idleFramesPerSecond: 6
   walkFramesPerSecond: 8
   runFramesPerSecond: 12
+  pushFramesPerSecond: 12
 --- !u!1 &628354797
 GameObject:
   m_ObjectHideFlags: 0
@@ -9679,6 +9715,7 @@ MonoBehaviour:
   playerRespawnPosition: {x: -1, y: 0}
   cellSize: 1
   detectionCooldown: 0.5
+  catchFadeDuration: 0.4
 --- !u!4 &743365657
 Transform:
   m_ObjectHideFlags: 0
@@ -11718,6 +11755,103 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1001 &909995547
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3826675623414053312, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6616787260287508827, guid: 686c028e39257af4095279b3a3636324, type: 3}
+      propertyPath: m_Name
+      value: MenuCanvas
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 686c028e39257af4095279b3a3636324, type: 3}
 --- !u!1 &945694855
 GameObject:
   m_ObjectHideFlags: 0
@@ -12637,6 +12771,9 @@ MonoBehaviour:
   deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
+  catchSpeed: 28
+  minimumCatchDuration: 0.075
+  maximumCatchDuration: 0.375
 --- !u!61 &1021274813
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -13964,6 +14101,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &1133280395
 Rigidbody2D:
   serializedVersion: 5
@@ -14884,6 +15024,9 @@ MonoBehaviour:
   deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
+  catchSpeed: 28
+  minimumCatchDuration: 0.075
+  maximumCatchDuration: 0.375
 --- !u!61 &1179662134
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -16007,6 +16150,9 @@ MonoBehaviour:
   deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
+  catchSpeed: 28
+  minimumCatchDuration: 0.075
+  maximumCatchDuration: 0.375
 --- !u!61 &1261240593
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -17024,6 +17170,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &1301508945
 Rigidbody2D:
   serializedVersion: 5
@@ -18041,6 +18190,9 @@ MonoBehaviour:
   deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
+  catchSpeed: 28
+  minimumCatchDuration: 0.075
+  maximumCatchDuration: 0.375
 --- !u!61 &1357110933
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -18402,6 +18554,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &1394798961
 Rigidbody2D:
   serializedVersion: 5
@@ -18678,6 +18833,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &1421939978
 Rigidbody2D:
   serializedVersion: 5
@@ -19001,6 +19159,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &1452379146
 Rigidbody2D:
   serializedVersion: 5
@@ -20774,6 +20935,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &1585661584
 Rigidbody2D:
   serializedVersion: 5
@@ -21232,6 +21396,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &1611258500
 Rigidbody2D:
   serializedVersion: 5
@@ -24717,6 +24884,9 @@ MonoBehaviour:
   deathEffectPrefab: {fileID: 4085840532664437783, guid: c8cdd27ac42ada644bdfce36daf7347b, type: 3}
   moveDuration: 0.25
   turnDuration: 0.2
+  catchSpeed: 28
+  minimumCatchDuration: 0.075
+  maximumCatchDuration: 0.375
 --- !u!61 &1978040740
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -25457,6 +25627,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &2084135891
 Rigidbody2D:
   serializedVersion: 5
@@ -25642,6 +25815,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &2088514443
 Rigidbody2D:
   serializedVersion: 5
@@ -25827,6 +26003,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &2089885908
 Rigidbody2D:
   serializedVersion: 5
@@ -26012,6 +26191,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &2094563897
 Rigidbody2D:
   serializedVersion: 5
@@ -26335,6 +26517,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  limitMinimumX: 0
+  minimumX: 0.5
+  pushSoundSpeedMultiplier: 1
 --- !u!50 &2119159031
 Rigidbody2D:
   serializedVersion: 5
@@ -27052,3 +27237,4 @@ SceneRoots:
   - {fileID: 68995158}
   - {fileID: 7626068493723104434}
   - {fileID: 436168143}
+  - {fileID: 909995547}

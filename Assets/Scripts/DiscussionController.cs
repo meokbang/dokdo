@@ -102,7 +102,7 @@ public class DiscussionController : MonoBehaviour
         SetPhase(Phase.Evidence);
         evidenceView.Show(names.ToArray(), ChooseEvidence, icons.ToArray());
         int previous = available.IndexOf(selectedEvidence);
-        if (previous >= 0) evidenceView.MoveSelection(previous);
+        if (previous >= 0) evidenceView.SelectImmediate(previous);
     }
 
     public void ChooseEvidence(int visibleIndex)

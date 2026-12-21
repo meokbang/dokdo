@@ -64,7 +64,6 @@ public class PlayerInteraction : MonoBehaviour
     void Awake() { movement = GetComponent<Move>(); body = GetComponent<Collider2D>(); }
     void Update()
     {
-        if (GameplayInput.GrantAllToolsPressed) PlayerTools.AcquireAll();
         // 대화 대상은 Z뿐 아니라 Enter와 Space로도 시작할 수 있습니다.
         if (GameplayInput.DialoguePressed) TryInteract();
     }
@@ -156,6 +155,10 @@ public class PlayerInteraction : MonoBehaviour
         lastInteractionStatus = "대상: " + target.name;
         var door = target.GetComponent<SceneTransition>();
         if (door != null) { door.TryInteract(movement); return; }
+        var nest = target.GetComponent<SeagullNest>();
+        if (nest != null) { nest.TryExamine(movement); return; }
+        var honeysuckle = target.GetComponent<HoneysuckleInteraction>();
+        if (honeysuckle != null) { honeysuckle.TryTaste(movement); return; }
         var book = target.GetComponent<StorageBookInteraction>();
         if (book != null) { book.TryRead(movement); return; }
         var paper = target.GetComponent<PaperNote>();

@@ -90,10 +90,18 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
             Debug.LogError("메인게임씬을 빌드 목록에 등록하세요.");
             return;
         }
+        if (MapTransitionManager.IsTravelInProgress) return;
+        int previousStage = VictoryStage;
+        bool previousEntered = HasEnteredDiscussion, previousPending = returnPending;
+        System.Action restore = () => {
+            VictoryStage = previousStage;
+            HasEnteredDiscussion = previousEntered;
+            returnPending = previousPending;
+        };
         VictoryStage = 1;
         HasEnteredDiscussion = true;
         returnPending = true;
-        SceneLoadingScreen.Load(StorageBookState.MainScenePath);
+        if (!MapTransitionManager.Instance.TransitionToScene(StorageBookState.MainScenePath, restore)) restore();
     }
     void Start()
     {
@@ -175,6 +183,7 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
         FindPlayer();
         if (conversationStarted && !DialogueSystem.AnyDialogueOpen) conversationStarted = false;
         if (player == null || MapTransitionManager.IsTravelInProgress) return;
+        if (player.transform.position.y > villageArrivalY) NotebookProgress.VisitedVillage();
         if (VictoryStage == 1 || VictoryStage == 3)
         {
             if (!IsAftermathRunning && !player.InputBlocked) StartCoroutine(AfterVictory());

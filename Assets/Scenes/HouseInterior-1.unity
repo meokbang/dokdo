@@ -200,6 +200,9 @@ MonoBehaviour:
   destinationSpawnId: Entrance
   returnPoint: {fileID: 0}
   interactionKey: 101
+  exitOnContact: 0
+  fallbackReturnScene: 
+  fallbackReturnPosition: {x: 0, y: 0, z: 0}
 --- !u!61 &499324551
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -356,6 +359,9 @@ MonoBehaviour:
   uphillSpeed: 2.5
   downhillSpeed: 4
   slopeSideSpeed: 3
+  runSpeedMultiplier: 2
+  interactionFacingLockDuration: 0.5
+  simultaneousInputWindow: 0.1
 --- !u!50 &1277766633
 Rigidbody2D:
   serializedVersion: 5
@@ -665,6 +671,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
   player: {fileID: 0}
   followSpeed: 5
+  lookAheadDistance: 10
 --- !u!114 &1833507381
 MonoBehaviour:
   m_ObjectHideFlags: 0
