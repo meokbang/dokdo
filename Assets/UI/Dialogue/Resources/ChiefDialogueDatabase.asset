@@ -66,9 +66,10 @@ MonoBehaviour:
     nextDialogueIdOnFinish: chief_first_player_reply
     speakerName: "\uAE40\uC11D\uB3CC(\uCD0C\uC7A5)"
     lines:
-    - "\uC774\uACF3\uC740 \uC6B0\uC0B0\uB3C4\uC57C. \uC815\uD655\uD788\uB294 \uC6B0\uC0B0\uB3C4\uC758
-      \uB3D9\uCABD\uC12C\uC774\uC9C0. \uB10C \uC5B4\uB5BB\uAC8C \uC5EC\uAE30\uC5D0
-      \uC654\uB2C8? \uC124\uB9C8 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uB2C8?"
+    - "\uC774\uACF3\uC740 <color=red><b>\uC6B0\uC0B0\uB3C4</b></color>\uC57C. \uC815\uD655\uD788\uB294
+      \uC6B0\uC0B0\uB3C4\uC758 \uB3D9\uCABD\uC12C\uC774\uC9C0. \uB10C \uC5B4\uB5BB\uAC8C
+      \uC5EC\uAE30\uC5D0 \uC654\uB2C8? \uC124\uB9C8 \uB2E4\uB978 \uB098\uB77C\uC758
+      \uC5B4\uBD80\uB2C8?"
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
@@ -337,9 +338,9 @@ MonoBehaviour:
     nextDialogueIdOnFinish: 
     speakerName: "\uAE40\uC11D\uB3CC"
     lines:
-    - "\uCC3D\uACE0\uC5D0\uC11C \uC0BC\uAD6D\uC0AC\uAE30\uB97C \uCC3E\uC544\uC624\uB834.
-      \uCC3D\uACE0\uB294 \uB9C8\uC744\uC5D0\uC11C \uAC00\uC7A5 \uB192\uC740 \uACF3\uC5D0
-      \uC788\uB2E8\uB2E4."
+    - "\uCC3D\uACE0\uC5D0\uC11C <color=red><b>\uC0BC\uAD6D\uC0AC\uAE30</b></color>\uB97C
+      \uCC3E\uC544\uC624\uB834. \uCC3D\uACE0\uB294 \uB9C8\uC744\uC5D0\uC11C \uAC00\uC7A5
+      \uB192\uC740 \uACF3\uC5D0 \uC788\uB2E8\uB2E4."
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0

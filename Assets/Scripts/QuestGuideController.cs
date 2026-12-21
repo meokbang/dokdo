@@ -129,7 +129,14 @@ public sealed class QuestGuideController : MonoBehaviour
             player.InputBlocked || PaperNote.IsBlocking || DialogueSystem.AnyDialogueOpen ||
             MapTransitionManager.IsTravelInProgress) return;
         dialogue.ShowConversation("", new[] { "쓰레기를 전부 치웠다", "이제 촌장님께 돌아가자" },
-            QuestGuideState.CompleteCleanupNotice, speakerPlayer: player);
+            CompleteCleanupNotice, speakerPlayer: player);
+    }
+
+    void CompleteCleanupNotice()
+    {
+        // 마지막 대사까지 확인하고 대화창이 닫힌 다음에만 암전과 입구 귀환을 진행합니다.
+        QuestGuideState.CompleteCleanupNotice();
+        if (player != null) RatPuzzleManager.FindFor(player.gameObject)?.ReturnPlayerAfterCleanup();
     }
 
     void LateUpdate()

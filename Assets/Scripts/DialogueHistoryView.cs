@@ -23,6 +23,11 @@ public class DialogueHistoryView : MonoBehaviour
     Texture2D backdrop;
     Coroutine capture;
     int renderedVersion = -1;
+    public void RefreshFontSize()
+    {
+        renderedVersion = -1;
+        if (opened == this) Render();
+    }
     readonly List<TextMeshProUGUI> rows = new List<TextMeshProUGUI>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -109,6 +114,7 @@ public class DialogueHistoryView : MonoBehaviour
 
     void Update()
     {
+        if (MenuNavigationController.IsExitConfirmationBlocking) return;
         if (opened != this) return;
         if (GameplayInput.HistoryClosePressed) { Hide(); return; }
         int step = GameplayInput.ChoiceNavigation;
@@ -201,7 +207,7 @@ public class DialogueHistoryView : MonoBehaviour
         close.anchoredPosition = new Vector2(-18, -12);
         Image(close, new Color(0.12f, 0.12f, 0.12f, 0.8f));
         close.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(Hide);
-        var closeLabel = Text("Label", close, "닫기 · V / Esc", 17);
+        var closeLabel = Text("Label", close, "닫기 · 메뉴 키", 17);
         Fill(closeLabel.rectTransform, Vector2.zero, Vector2.one);
         closeLabel.alignment = TextAlignmentOptions.Center;
 
@@ -254,6 +260,7 @@ public class DialogueHistoryView : MonoBehaviour
             if (string.IsNullOrEmpty(entry.text)) continue;
             if (used == rows.Count) rows.Add(Text("HistoryEntry", content, "", 22));
             var row = rows[used++];
+            row.fontSize = 22f * GameSettings.TextScale;
             row.gameObject.SetActive(true);
             row.alignment = string.IsNullOrWhiteSpace(entry.speaker) ? TextAlignmentOptions.Top :
                 entry.isPlayer ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft;

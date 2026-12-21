@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -72,6 +72,29 @@ public class DialogueSystem : MonoBehaviour
     Vector2 arrowBasePosition;
     DialogueHistoryView historyView;
     DialogueHistoryView.Entry historyEntry;
+    bool fontSizesCaptured;
+    Vector3 bodyFontSizes, speakerFontSizes;
+
+    // 씬마다 지정한 원래 글자 크기를 기준으로 배율을 적용해 반복 적용 시 커지는 것을 막습니다.
+    public void ApplyFontSize()
+    {
+        if (!fontSizesCaptured)
+        {
+            if (bodyText != null) bodyFontSizes = new Vector3(bodyText.fontSize, bodyText.fontSizeMin, bodyText.fontSizeMax);
+            if (speakerText != null) speakerFontSizes = new Vector3(speakerText.fontSize, speakerText.fontSizeMin, speakerText.fontSizeMax);
+            fontSizesCaptured = true;
+        }
+        ApplyTextScale(bodyText, bodyFontSizes);
+        ApplyTextScale(speakerText, speakerFontSizes);
+    }
+
+    private static void ApplyTextScale(TMP_Text text, Vector3 original)
+    {
+        if (text == null) return;
+        text.fontSizeMin = original.y * GameSettings.TextScale;
+        text.fontSizeMax = original.z * GameSettings.TextScale;
+        text.fontSize = original.x * GameSettings.TextScale;
+    }
     bool eventPlayerLine;
     bool preserveHistoryBetweenLines;
     RectTransform dialogueViewport;
@@ -106,6 +129,8 @@ public class DialogueSystem : MonoBehaviour
             speakerText.textWrappingMode = TextWrappingModes.NoWrap;
             speakerText.enableAutoSizing = true;
         }
+        ApplyFontSize();
+        MenuNavigationController.ApplyDialogueSettings(this);
         // 모든 씬의 대사를 테두리 안쪽으로 옮기고 오른쪽 끝 위치는 유지합니다.
         if (bodyText != null)
         {
@@ -313,6 +338,7 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>대화 진행, 클릭 판정, 선택지 입력, 다음 화살표의 상하 애니메이션을 갱신합니다.</summary>
     void Update()
     {
+        if (MenuNavigationController.IsExitConfirmationBlocking) return;
         if (NotebookController.IsBlocking || !IsOpen || Time.frameCount <= openedFrame) return;
         if (GameplayInput.HistoryPressed) { ToggleHistory(); return; }
         if (DialogueHistoryView.IsBlocking) return;
@@ -432,6 +458,8 @@ public class DialogueSystem : MonoBehaviour
 
     void ApplyCompletionReward()
     {
+        if (current != null && current.rewardClimbingAxe)
+            PlayerTools.AcquireClimbingAxe();
         // 대사를 끝까지 본 경우에만 DialogueDatabase에 설정된 유물을 보유 처리합니다.
         // -1은 보상 없음이며, 유물 번호는 RelicInventoryController의 목록 순서를 사용합니다.
         if (current != null && current.rewardRelicIndex >= 0)

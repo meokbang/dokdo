@@ -70,10 +70,13 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
     public static void CaptureVictory(SaveData data)
     {
         data.discussionVictoryStage = VictoryStage;
+        data.chapter = ChapterForVictoryStage(VictoryStage);
         data.discussionCrowdMask = remainingSpectatorMask;
         data.discussionCrowdSelected = crowdSelected;
         data.seaLionEncounterCompleted = QuestRegistry.GetState(SeaLionEncounter.QuestId) == QuestState.Completed;
     }
+
+    internal static int ChapterForVictoryStage(int stage) => stage == 2 ? 2 : 1;
     public static void RestoreVictory(SaveData data)
     {
         VictoryStage = Mathf.Clamp(data.discussionVictoryStage, 0, 3);
@@ -321,6 +324,8 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
             while (!adviceDone && view.IsOpen) yield return null;
             if (!adviceDone) yield break;
             yield return Fade(black, 0, 1);
+            yield return ShowChapterComplete(screen, view);
+            // 계속하기를 확인한 뒤부터 챕터 2의 진행 상태와 퀘스트를 적용합니다.
             VictoryStage = 2;
             QuestRegistry.StartQuest(SeaLionEncounter.QuestId);
             RefreshParticipants();
@@ -335,6 +340,71 @@ public sealed class VillageDiscussionEncounter : MonoBehaviour
             PlayTimeManager.Instance?.SetPaused("VillageVictoryDeparture", false);
         }
     }
+
+    IEnumerator ShowChapterComplete(GameObject screen, DialogueSystem view)
+    {
+        var scaler = screen.AddComponent<UnityEngine.UI.CanvasScaler>();
+        scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(800, 600);
+        scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
+        var content = new GameObject("ChapterComplete", typeof(RectTransform)).GetComponent<RectTransform>();
+        content.SetParent(screen.transform, false);
+        content.anchorMin = Vector2.zero;
+        content.anchorMax = Vector2.one;
+        content.offsetMin = content.offsetMax = Vector2.zero;
+        var dialogueText = view.GetComponentInChildren<TMPro.TMP_Text>(true);
+        var title = CreateChapterText("Title", content, dialogueText, "챕터 1 완료!", 36);
+        title.rectTransform.anchoredPosition = new Vector2(0, 40);
+        title.rectTransform.sizeDelta = new Vector2(600, 80);
+
+        var button = new GameObject("Continue", typeof(RectTransform), typeof(UnityEngine.UI.Image),
+            typeof(UnityEngine.UI.Button)).GetComponent<UnityEngine.UI.Button>();
+        button.transform.SetParent(content, false);
+        var rect = (RectTransform)button.transform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = new Vector2(0, -70);
+        rect.sizeDelta = new Vector2(220, 58);
+        button.targetGraphic = button.GetComponent<UnityEngine.UI.Image>();
+        button.targetGraphic.color = new Color(0.24f, 0.19f, 0.12f, 1);
+        button.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
+        var label = CreateChapterText("Label", rect, dialogueText, "계속하기", 24);
+        label.rectTransform.anchorMin = Vector2.zero;
+        label.rectTransform.anchorMax = Vector2.one;
+        label.rectTransform.offsetMin = new Vector2(8, 4);
+        label.rectTransform.offsetMax = new Vector2(-8, -4);
+
+        bool continued = false;
+        button.onClick.AddListener(() => continued = true);
+        button.interactable = false;
+        UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
+        // 마지막 대사를 넘긴 확인 키나 클릭을 완료 화면에서 다시 사용하지 않습니다.
+        yield return null;
+        while (GameplayInput.ConfirmHeld ||
+            (UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.isPressed))
+            yield return null;
+        button.interactable = true;
+        while (!continued && !GameplayInput.ConfirmPressed) yield return null;
+        content.gameObject.SetActive(false);
+        UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
+    }
+
+    static TMPro.TextMeshProUGUI CreateChapterText(string name, Transform parent, TMPro.TMP_Text template,
+        string text, float size)
+    {
+        var label = new GameObject(name, typeof(RectTransform), typeof(TMPro.TextMeshProUGUI))
+            .GetComponent<TMPro.TextMeshProUGUI>();
+        label.transform.SetParent(parent, false);
+        label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        if (template != null) label.font = template.font;
+        label.text = text;
+        label.fontSize = size;
+        label.fontStyle = TMPro.FontStyles.Bold;
+        label.alignment = TMPro.TextAlignmentOptions.Center;
+        label.color = Color.white;
+        label.raycastTarget = false;
+        return label;
+    }
+
     IEnumerator Fade(UnityEngine.UI.Image image, float from, float to)
     {
         float duration = Mathf.Max(.01f, departureFadeDuration);

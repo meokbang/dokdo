@@ -89,6 +89,7 @@ public static class SaveFileManager
                 File.Move(tempPath, path);
             }
 
+            GameProgressSnapshot.MarkSaved(data);
             return true;
         }
         catch (Exception exception)

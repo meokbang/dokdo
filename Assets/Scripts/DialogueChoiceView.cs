@@ -75,7 +75,7 @@ public class DialogueChoiceView : MonoBehaviour
             rt.sizeDelta = new Vector2(0f, height);
             rt.anchoredPosition = new Vector2(0f, -i * (height + spacing));
             labels[i].font = font;
-            labels[i].fontSizeMax = centered ? 24f : Mathf.Min(fontSize, height * 0.42f);
+            labels[i].fontSizeMax = (centered ? 24f : Mathf.Min(fontSize, height * 0.42f)) * GameSettings.TextScale;
             labels[i].fontSizeMin = Mathf.Min(centered ? 14f : 10f, labels[i].fontSizeMax);
             labels[i].fontSize = labels[i].fontSizeMax;
             labels[i].text = (i < 9 ? (i + 1) + ". " : "") + PlayerIdentity.ResolveText(choices[i]?.text);
@@ -128,6 +128,7 @@ public class DialogueChoiceView : MonoBehaviour
 
     public void PollInput(bool allowZ, bool allowClick)
     {
+        if (MenuNavigationController.IsExitConfirmationBlocking) return;
         if (NotebookController.IsBlocking || DialogueHistoryView.IsBlocking || !IsVisible || Time.frameCount <= shownFrame) return;
         Vector2 pointer = GameplayInput.PointerPosition;
         int hovered = -1;

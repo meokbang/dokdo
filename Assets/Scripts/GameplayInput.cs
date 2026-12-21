@@ -1,19 +1,99 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 
 // 이동/상호작용/대화가 같은 입력 경로를 사용한다. 두 입력 시스템의 키 입력을 모두 지원.
 public static class GameplayInput
 {
     /// <summary>조작 설정 화면에서 변경할 수 있는 공통 입력 동작입니다.</summary>
-    public enum ConfigurableAction { Confirm, FastDialogue, MenuBack }
+    public enum ConfigurableAction { Confirm, FastDialogue, MenuBack, History }
 
     // 슬롯 순서는 조작 설정 화면의 왼쪽부터 오른쪽까지 순서와 같습니다.
     private static readonly Key?[][] Bindings =
     {
         new Key?[] { Key.Z, Key.Space, Key.Enter },
         new Key?[] { Key.X, Key.LeftShift, null },
-        new Key?[] { Key.Escape, null, null }
+        new Key?[] { Key.Escape, null, null },
+        new Key?[] { Key.V, null, null }
     };
+    private static int bindingChangedFrame = -1;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RegisterUiBindings()
+    {
+        RestoreSavedBindings();
+        bindingChangedFrame = -1;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => ApplyUiBindings();
+
+    private static void RestoreSavedBindings()
+    {
+        Key?[][] defaults =
+        {
+            new Key?[] { Key.Z, Key.Space, Key.Enter },
+            new Key?[] { Key.X, Key.LeftShift, null },
+            new Key?[] { Key.Escape, null, null },
+            new Key?[] { Key.V, null, null }
+        };
+        var used = new System.Collections.Generic.HashSet<Key>();
+        for (int action = 0; action < Bindings.Length; action++)
+            for (int slot = 0; slot < Bindings[action].Length; slot++)
+            {
+                int fallback = defaults[action][slot].HasValue ? (int)defaults[action][slot].Value : 0;
+                int saved = GameSettings.GetBinding(action, slot, fallback);
+                Key? key = saved != 0 && System.Enum.IsDefined(typeof(Key), saved) ? (Key)saved : null;
+                // 잘못된 키 코드나 중복 키는 설정을 손상시키지 않고 '없음'으로 읽습니다.
+                Bindings[action][slot] = key.HasValue && used.Add(key.Value) ? key : null;
+            }
+    }
+
+    private static void ApplyUiBindings()
+    {
+        var keyboard = Keyboard.current;
+        if (keyboard == null) return;
+        foreach (var module in Object.FindObjectsByType<InputSystemUIInputModule>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            ApplyUiAction(module.submit?.action, ConfigurableAction.Confirm, keyboard);
+            ApplyUiAction(module.cancel?.action, ConfigurableAction.MenuBack, keyboard);
+        }
+    }
+
+    private static void ApplyUiAction(InputAction uiAction, ConfigurableAction action, Keyboard keyboard)
+    {
+        if (uiAction == null) return;
+        const string slotName = "Configured keyboard slot";
+        for (int i = 0; i < uiAction.bindings.Count; i++)
+        {
+            var binding = uiAction.bindings[i];
+            if (binding.name == slotName) continue;
+            if (binding.path == "*/{Submit}" || binding.path == "*/{Cancel}")
+                uiAction.ApplyBindingOverride(i, "<Gamepad>" + binding.path.Substring(1));
+            else if (binding.path.StartsWith("<Keyboard>/", System.StringComparison.OrdinalIgnoreCase))
+                uiAction.ApplyBindingOverride(i, "");
+        }
+
+        int slot = 0;
+        for (int i = 0; i < uiAction.bindings.Count; i++)
+        {
+            if (uiAction.bindings[i].name != slotName) continue;
+            Key? key = GetBinding(action, slot++);
+            uiAction.ApplyBindingOverride(i, key.HasValue ? "<Keyboard>/" + keyboard[key.Value].name : "");
+        }
+        for (; slot < Bindings[(int)action].Length; slot++)
+        {
+            Key? key = GetBinding(action, slot);
+            uiAction.AddBinding(new InputBinding
+            {
+                name = slotName,
+                path = key.HasValue ? "<Keyboard>/" + keyboard[key.Value].name : "",
+                groups = "Keyboard&Mouse"
+            });
+        }
+    }
 
     /// <summary>지정한 동작의 키 슬롯을 읽습니다. 잘못된 슬롯은 비어 있는 키로 처리합니다.</summary>
     public static Key? GetBinding(ConfigurableAction action, int slot)
@@ -28,14 +108,13 @@ public static class GameplayInput
         Key?[] slots = Bindings[(int)action];
         if (slot < 0 || slot >= slots.Length) return false;
 
-        if (key.HasValue && IsBoundElsewhere(action, slot, key.Value))
-        {
-            slots[slot] = null;
-            return false;
-        }
-
-        slots[slot] = key;
-        return true;
+        bool duplicate = key.HasValue && IsBoundElsewhere(action, slot, key.Value);
+        slots[slot] = duplicate ? null : key;
+        GameSettings.SaveBinding((int)action, slot, slots[slot].HasValue ? (int)slots[slot].Value : 0);
+        // 방금 지정한 키를 같은 프레임에 게임 조작으로 다시 처리하지 않습니다.
+        bindingChangedFrame = Time.frameCount;
+        ApplyUiBindings();
+        return !duplicate;
     }
 
     /// <summary>설정 메뉴 버튼에 표시할 사람이 읽기 쉬운 키 이름을 반환합니다.</summary>
@@ -69,6 +148,7 @@ public static class GameplayInput
 
     // 키 변경 대기 중 마우스 클릭은 새 키가 아니라 해당 슬롯을 비우라는 입력으로 사용합니다.
     public static bool AnyMouseButtonPressedThisFrame => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+    public static Vector2 MovementAxes => new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
     public static bool ConfirmPressed => WasPressed(ConfigurableAction.Confirm);
     public static bool ConfirmHeld => IsHeld(ConfigurableAction.Confirm);
     public static bool MenuPressed => WasPressed(ConfigurableAction.MenuBack);
@@ -90,6 +170,7 @@ public static class GameplayInput
     /// <summary>여러 키를 하나의 동작으로 묶기 위해 슬롯 중 하나라도 이번 프레임에 눌렸는지 확인합니다.</summary>
     private static bool WasPressed(ConfigurableAction action)
     {
+        if (Time.frameCount == bindingChangedFrame) return false;
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return false;
         foreach (Key? key in Bindings[(int)action])
@@ -204,21 +285,7 @@ public static class GameplayInput
         }
     }
 
-    public static bool CancelPressed
-    {
-        get
-        {
-            bool pressed = false;
-#if ENABLE_INPUT_SYSTEM
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            pressed = keyboard != null && keyboard.xKey.wasPressedThisFrame;
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-            pressed |= Input.GetKeyDown(KeyCode.X);
-#endif
-            return pressed;
-        }
-    }
+    public static bool CancelPressed => MenuPressed || WasPressed(ConfigurableAction.FastDialogue);
 
     /// <summary>대화 가속 키를 누르고 있는지 반환합니다. 자동 가속 여부는 DialogueSystem이 별도로 합칩니다.</summary>
     public static bool FastDialogueHeld
@@ -229,35 +296,8 @@ public static class GameplayInput
         }
     }
 
-    public static bool HistoryPressed
-    {
-        get
-        {
-            bool pressed = false;
-#if ENABLE_INPUT_SYSTEM
-            pressed = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.vKey.wasPressedThisFrame;
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-            pressed |= Input.GetKeyDown(KeyCode.V);
-#endif
-            return pressed;
-        }
-    }
-
-    public static bool HistoryClosePressed
-    {
-        get
-        {
-            bool pressed = false;
-#if ENABLE_INPUT_SYSTEM
-            pressed = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-            pressed |= Input.GetKeyDown(KeyCode.Escape);
-#endif
-            return pressed;
-        }
-    }
+    public static bool HistoryPressed => WasPressed(ConfigurableAction.History);
+    public static bool HistoryClosePressed => MenuPressed;
 
     public static bool CameraPeekHeld
     {

@@ -138,7 +138,7 @@ public class NotebookController : MonoBehaviour
     static void SceneLoaded(Scene scene, LoadSceneMode mode) { Install(scene); }
     static void Install(Scene scene)
     {
-        if (scene.path != "Assets/Scenes/a.unity" && !MapTransitionManager.IsTimePeriodScene(scene.path)) return;
+        if (scene.path != "Assets/Scenes/a.unity" && !MapTransitionManager.IsTimePeriodScene(scene.path) && scene.path != "Assets/Scenes/b.unity") return;
         foreach (var root in scene.GetRootGameObjects())
             if (root.GetComponentInChildren<NotebookController>(true) != null) return;
         var owner = new GameObject("Notebook");
@@ -169,7 +169,7 @@ public class NotebookController : MonoBehaviour
         foreach (var text in dialogue.GetComponentsInChildren<TextMeshProUGUI>(true))
             if (text.font != null) { font = text.font; break; }
         Build();
-        if (MapTransitionManager.IsTimePeriodScene(gameObject.scene.path))
+        if (MapTransitionManager.IsTimePeriodScene(gameObject.scene.path) || gameObject.scene.path == "Assets/Scenes/b.unity")
         {
             // 메인씬의 기존 도착 연출을 유지하고 메모장용 시작 대사는 다시 출력하지 않습니다.
             while (OpeningSequence.IsRunning || GameSessionManager.Instance != null && GameSessionManager.Instance.IsLoading)
@@ -197,6 +197,9 @@ public class NotebookController : MonoBehaviour
 
     void Update()
     {
+        if (MenuNavigationController.IsExitConfirmationBlocking || RockClimbingBoard.IsTransitioning) return;
+        // The standalone climbing test has no action wheel. Keep its C-key notebook.
+        if (!isOpen && gameObject.scene.path == "Assets/Scenes/b.unity" && GameplayInput.QuickSlotPressed && blockedFrame != Time.frameCount) SetOpen(true);
         if (canvas == null || ActionQuickSlotController.IsBlocking) return;
         if (isOpen && blockedFrame != Time.frameCount && GameplayInput.QuickSlotPressed)
             SetOpen(false);

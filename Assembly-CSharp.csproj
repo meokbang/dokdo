@@ -141,6 +141,16 @@
     <Compile Include="Assets\Scripts\Move.cs" />
     <Compile Include="Assets\Scripts\DialogueSystem.cs" />
     <Compile Include="Assets\Scripts\CarpentryGlovesIcon.cs" />
+    <Compile Include="Assets\Scripts\ClimbingEntrance.cs" />
+    <Compile Include="Assets\Scripts\ClimbingTile.cs" />
+    <Compile Include="Assets\Scripts\ClimbingAxeGiver.cs" />
+    <Compile Include="Assets\Scripts\GameSettings.cs" />
+    <Compile Include="Assets\Scripts\ClimbingAxeIcon.cs" />
+    <Compile Include="Assets\Scripts\GameAudioSettings.cs" />
+    <Compile Include="Assets\Scripts\RockClimbingBoard.cs" />
+    <Compile Include="Assets\Scripts\SceneBackgroundMusic.cs" />
+    <Compile Include="Assets\Scripts\GameAudioSettingsStartup.cs" />
+    <Compile Include="Assets\Scripts\GameProgressSnapshot.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />

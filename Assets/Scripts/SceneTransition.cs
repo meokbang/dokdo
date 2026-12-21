@@ -27,8 +27,6 @@ public class SceneTransition : MonoBehaviour
     [Tooltip("비워두면 입장 직전 플레이어 위치로 복귀")]
     [SerializeField] Transform returnPoint;
 
-    // 문을 사용하는 키입니다.
-    [SerializeField] KeyCode interactionKey = KeyCode.E;
     [SerializeField] bool exitOnContact;
     [SerializeField] string fallbackReturnScene;
     [SerializeField] Vector3 fallbackReturnPosition;
@@ -70,7 +68,7 @@ public class SceneTransition : MonoBehaviour
 
     void Update()
     {
-        if (!exitOnContact && !Input.GetKeyDown(interactionKey)) return;
+        if (!exitOnContact && !GameplayInput.InteractPressed) return;
         foreach (var pair in nearbyPlayers)
         {
             if (pair.Key == null || !pair.Key.enabled || !pair.Key.gameObject.activeInHierarchy) continue;

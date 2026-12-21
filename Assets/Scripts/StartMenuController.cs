@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UIButton = UnityEngine.UI.Button;
+using UnityEngine.UI;
+using UButton = UnityEngine.UI.Button;
 
 // 같은 시작 씬 안에서 제목 화면과 게임 선택 창을 전환합니다.
 // 화면이 바뀔 때 첫 번째 버튼을 선택해 키보드로 바로 조작할 수 있게 합니다.
@@ -19,6 +21,9 @@ public class StartMenuController : MonoBehaviour
     [SerializeField] private UIButton backButton;
     [SerializeField] private UIButton[] deleteButtons;
     private const int NewGameRequest = -1;
+    private UButton settingsButton;
+    private MenuNavigationController titleSettings;
+    private int settingsClosedFrame = -1;
 
     // 슬롯 선택 창을 열었을 때 가장 먼저 선택할 버튼입니다.
     [SerializeField] private UIButton firstSlotButton;
@@ -61,6 +66,7 @@ public class StartMenuController : MonoBehaviour
 
     private void Start()
     {
+        CreateSettingsButton();
         pendingDeleteSlot = 0;
         pendingStartSlot = 0;
         if (startConfirmPanel != null) startConfirmPanel.SetActive(false);
@@ -78,10 +84,87 @@ public class StartMenuController : MonoBehaviour
         ShowTitle();
     }
 
+    private void CreateSettingsButton()
+    {
+        if (settingsButton != null || startButton == null || titlePanel == null) return;
+        var scaler = titlePanel.GetComponentInParent<CanvasScaler>();
+        if (scaler != null && scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize)
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        settingsButton = titlePanel.transform.Find("SettingsButton")?.GetComponent<UButton>();
+        if (settingsButton == null)
+        {
+            settingsButton = Instantiate(startButton, titlePanel.transform);
+            settingsButton.name = "SettingsButton";
+            settingsButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            var rect = (RectTransform)settingsButton.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(-32f, 28f);
+            rect.localScale = Vector3.one * 0.65f;
+        }
+        settingsButton.onClick = new UButton.ButtonClickedEvent();
+        settingsButton.onClick.AddListener(OpenSettings);
+        var label = settingsButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (label == null) return;
+        var koreanLabel = deleteConfirmMessage != null ? deleteConfirmMessage : startConfirmMessage;
+        if (koreanLabel != null && koreanLabel.font != null)
+        {
+            label.font = koreanLabel.font;
+            label.fontSharedMaterial = koreanLabel.font.material;
+        }
+        label.text = "설정";
+    }
+
+    private void OpenSettings()
+    {
+        if (!titlePanel.activeInHierarchy || OpeningSequence.IsRunning) return;
+        if (titleSettings == null)
+        {
+            var prefab = Resources.Load<GameObject>("ExplorationMenu");
+            var settingsPanel = Resources.Load<GameObject>("MainGameSettings");
+            if (prefab == null || settingsPanel == null)
+            {
+                Debug.LogError("메인게임 설정 창을 찾을 수 없습니다.", this);
+                return;
+            }
+
+            var root = new GameObject("TitleSettingsCanvas", typeof(RectTransform));
+            root.SetActive(false);
+            var canvas = root.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 100;
+            var scaler = root.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = prefab.GetComponent<CanvasScaler>().referenceResolution;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            root.AddComponent<GraphicRaycaster>();
+            var dimmer = prefab.transform.Find("imagethatappearswhenthemenuisopen");
+            if (dimmer != null) Instantiate(dimmer, root.transform).name = dimmer.name;
+            Instantiate(settingsPanel, root.transform).name = "SettingsMenu";
+            titleSettings = root.AddComponent<MenuNavigationController>();
+        }
+        EventSystem.current?.SetSelectedGameObject(null);
+        titlePanel.SetActive(false);
+        titleSettings.OpenTitleSettings(CloseSettings);
+    }
+
+    private void CloseSettings()
+    {
+        titlePanel.SetActive(true);
+        settingsClosedFrame = Time.frameCount;
+    }
+
     // 타이틀 버튼은 키를 새로 누를 때 한 번씩 직접 전환합니다.
     private void Update()
     {
         if (SceneLoadingScreen.Busy) return;
+        if (settingsButton == null) CreateSettingsButton();
+        if (Time.frameCount == settingsClosedFrame) return;
+        if (settingsClosedFrame >= 0)
+        {
+            settingsClosedFrame = -1;
+            SelectButton(settingsButton);
+        }
         UpdateFileSelectionLock();
         MaintainKeyboardSelection();
         if (!OpeningSequence.IsRunning && !fileSelectionLocked && GameplayInput.CancelPressed)
@@ -91,19 +174,27 @@ public class StartMenuController : MonoBehaviour
             else if (gameSelectPanel.activeInHierarchy) ShowTitle();
             return;
         }
-        if (titlePanel == null || !titlePanel.activeInHierarchy ||
+        if (settingsButton == null || titlePanel == null || !titlePanel.activeInHierarchy ||
             pendingDeleteSlot != 0 || OpeningSequence.IsRunning) return;
         var keyboard = UnityEngine.InputSystem.Keyboard.current;
         if (keyboard == null || EventSystem.current == null) return;
         bool up = keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame;
         bool down = keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame;
-        if (!up && !down) return;
+        bool left = keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame;
+        bool right = keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame;
         var current = EventSystem.current.currentSelectedGameObject;
+        if (right) { SelectButton(settingsButton); return; }
+        if (current == settingsButton.gameObject)
+        {
+            if (left || up) SelectButton(startButton);
+            return;
+        }
+        if (!up && !down) return;
         var next = current != null && current.transform.IsChildOf(titlePanel.transform)
             ? current.GetComponent<UIButton>() : null;
         if (next == null) next = startButton;
-        else next = (up ? next.FindSelectableOnUp() : next.FindSelectableOnDown()) as UIButton;
-        SelectButton(next != null ? next : startButton);
+        else next = (up ? next.FindSelectableOnUp() : next.FindSelectableOnDown()) as UnityEngine.UI.Button;
+        SelectButton(next != null ? next : down ? settingsButton : startButton);
     }
 
     private GameObject lastSelectionPanel;
