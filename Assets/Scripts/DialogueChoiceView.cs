@@ -27,7 +27,7 @@ public class DialogueChoiceView : MonoBehaviour
     Camera eventCamera;
     public bool IsVisible => root != null && root.gameObject.activeSelf;
 
-    public void Show(RectTransform panel, TMP_FontAsset font, DialogueDatabase.Choice[] choices, Action<int> choose, bool centered = false, Vector2 centeredInsets = default)
+    public void Show(RectTransform panel, TMP_FontAsset font, DialogueDatabase.Choice[] choices, Action<int> choose, bool centered = false, Vector2 centeredInsets = default, float textHeightScale = 1f)
     {
         if (root == null)
         {
@@ -79,8 +79,11 @@ public class DialogueChoiceView : MonoBehaviour
             labels[i].fontSizeMin = Mathf.Min(centered ? 14f : 10f, labels[i].fontSizeMax);
             labels[i].fontSize = labels[i].fontSizeMax;
             labels[i].text = (i < 9 ? (i + 1) + ". " : "") + PlayerIdentity.ResolveText(choices[i]?.text);
-            labels[i].rectTransform.offsetMin = new Vector2(centered ? Mathf.Max(44f, centeredTextLeftPadding) : 24f, centered ? 14f : 4f);
-            labels[i].rectTransform.offsetMax = new Vector2(centered ? -44f : -18f, centered ? -14f : -4f);
+            // 버튼 크기는 유지하고 텍스트 영역만 중앙을 기준으로 세로 여백을 늘립니다.
+            float baseInset = centered ? 14f : 4f;
+            float textInset = baseInset + Mathf.Max(0f, height - baseInset * 2f) * (1f - Mathf.Clamp01(textHeightScale)) * .5f;
+            labels[i].rectTransform.offsetMin = new Vector2(centered ? Mathf.Max(44f, centeredTextLeftPadding) : 24f, textInset);
+            labels[i].rectTransform.offsetMax = new Vector2(centered ? -44f : -18f, -textInset);
             labels[i].color = centered ? Color.black : textColor;
             labels[i].overflowMode = centered ? TextOverflowModes.Truncate : TextOverflowModes.Ellipsis;
         }

@@ -95,7 +95,7 @@ public class DiscussionController : MonoBehaviour
             var item = scenario.evidence[i];
             if (!RelicInventoryController.IsOwned(item.relicIndex)) continue;
             available.Add(i);
-            names.Add((i + 1) + ". " + item.displayName);
+            names.Add(item.displayName);
             // 미보유 증거품을 제외한 뒤 이름과 이미지가 같은 순서를 유지하게 합니다.
             icons.Add(item.icon);
         }
@@ -138,7 +138,7 @@ public class DiscussionController : MonoBehaviour
         choiceHost.gameObject.SetActive(true);
         choiceTitle.text = title;
         var choices = Array.ConvertAll(options, s => new DialogueDatabase.Choice { text = s });
-        choiceView.Show(choiceHost, font, choices, choose, true, new Vector2(116f, 68f));
+        choiceView.Show(choiceHost, font, choices, choose, true, new Vector2(116f, 68f), .8f);
     }
 
     void LayoutSelectionUI()
