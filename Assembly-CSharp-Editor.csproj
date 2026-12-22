@@ -51,6 +51,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\Editor\HeightPerspectiveWindow.cs" />
+    <Compile Include="Assets\Scripts\Editor\SeamTilesPlacer.cs" />
+    <Compile Include="Assets\Scripts\Editor\FootstepDustWindow.cs" />
+    <Compile Include="Assets\Scripts\Editor\DayNightWeatherWindow.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine">
