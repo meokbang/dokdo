@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <!-- Generated file, do not modify, your changes will be overwritten (use AssetPostprocessor.OnGeneratedCSProject) -->
   <PropertyGroup>
@@ -60,7 +60,6 @@
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.3.23f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.Properties.SourceGenerator.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.3.23f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.UIToolkit.SourceGenerator.dll" />
     <Analyzer Include="C:\Users\DaGyeong\OneDrive\문서\GitHub\dokdo\Library\PackageCache\com.unity.pipeline@363b8bb9e91d\Runtime\Analyzers\IlInterpreterAnalyzer.dll" />
-    <Compile Include="Assets\Scripts\SealEndingCutscene.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\TrashCleanupQuestController.cs" />
@@ -70,6 +69,7 @@
     <Compile Include="Assets\Scripts\ChiefDialogue.cs" />
     <Compile Include="Assets\Scripts\ClimbingGull.cs" />
     <Compile Include="Assets\Scripts\PlayerSpriteAnimation.cs" />
+    <Compile Include="Assets\Scripts\SealEndingCutscene.cs" />
     <Compile Include="Assets\Scripts\TrashPickup.cs" />
     <Compile Include="Assets\Scripts\ClimbingEntrance.cs" />
     <Compile Include="Assets\Scripts\StartMenuController.cs" />
