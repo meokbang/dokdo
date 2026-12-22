@@ -211,6 +211,7 @@ public sealed class SeagullNest : MonoBehaviour
     void ShowSparkle(bool visible)
     {
         if (sparkleVisual != null) sparkleVisual.SetActive(visible);
+        if (visible) InteractionSparkle.RefreshTarget(gameObject);
     }
 
     void FinishVisit()

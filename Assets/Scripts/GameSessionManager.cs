@@ -24,6 +24,7 @@ public class GameSessionManager : MonoBehaviour
         ChiefDialogue.RestoreProgress(0);
         ChiefDialogue.RestoreVillageArrivalNarration(false);
         RelicInventoryController.RestoreOwnedIndices(null);
+        InteractionSparkle.ResetProgress();
         DialogueSystem.RestoreEvidenceTutorial(false);
         QuestGuideState.Reset();
         VillageDiscussionEncounter.RestoreProgress(false);

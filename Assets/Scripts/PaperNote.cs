@@ -51,6 +51,7 @@ public sealed class PaperNote : MonoBehaviour
         reading = true;
         openedFrame = Time.frameCount;
         BuildPage();
+        InteractionSparkle.MarkInteracted(gameObject);
         collected = true;
         TrashCollection.Collect(pickupId);
         HideWorldPaper();

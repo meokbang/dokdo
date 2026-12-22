@@ -80,6 +80,7 @@
     <Compile Include="Assets\Scripts\NotebookNoticeBadge.cs" />
     <Compile Include="Assets\Scripts\ClimbingTile.cs" />
     <Compile Include="Assets\Scripts\VillageDiscussionEncounter.cs" />
+    <Compile Include="Assets\Scripts\InteractionSparkle.cs" />
     <Compile Include="Assets\Scripts\ClimbingAxeGiver.cs" />
     <Compile Include="Assets\Scripts\IslandAmbience.cs" />
     <Compile Include="Assets\Scripts\enums.cs" />

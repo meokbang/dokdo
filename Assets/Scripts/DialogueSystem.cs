@@ -250,6 +250,7 @@ public class DialogueSystem : MonoBehaviour
         panel.SetActive(true);
         SetSpeaker(string.IsNullOrEmpty(entry.speakerName) ? target.name : entry.speakerName);
         ShowLine();
+        InteractionSparkle.MarkInteracted(target);
         return true;
     }
 

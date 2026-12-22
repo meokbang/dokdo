@@ -43,6 +43,8 @@ public class SaveData
     public int[] notebookUnlockedEntries;
     public int[] notebookReadEntries;
     public int[] notebookDrawnTopics;
+    // 한 번 조사한 대상의 반짝임은 씬 이동/불러오기 뒤에도 숨깁니다.
+    public string[] inspectedInteractionIds;
 
     // 저장 당시 플레이어의 월드 좌표입니다.
     // x, y, z 위치를 함께 보관합니다.

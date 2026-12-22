@@ -21,6 +21,7 @@ public sealed class TrashPickup : MonoBehaviour
     public void Collect()
     {
         if (removed) return;
+        InteractionSparkle.MarkInteracted(gameObject);
         TrashCollection.Collect(pickupId);
         Remove();
     }
