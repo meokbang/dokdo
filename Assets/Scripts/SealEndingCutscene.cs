@@ -34,9 +34,26 @@ public sealed class SealEndingCutscene : MonoBehaviour
     void Update()
     {
         if (seal == null) seal = FindSeal();
+        if (Input.GetKeyDown(KeyCode.F8))
+        {
+            if (seal == null) seal = CreateTestSeal();
+            if (!running) StartCoroutine(PlayEnding());
+            return;
+        }
         if (played || running || player == null || seal == null) return;
         if (Vector2.Distance(player.transform.position, seal.position) <= triggerDistance)
             StartCoroutine(PlayEnding());
+    }
+
+    Transform CreateTestSeal()
+    {
+        var test = new GameObject("강치 (엔딩 테스트)");
+        test.transform.position = player.transform.position + Vector3.right * 1.8f;
+        var renderer = test.AddComponent<SpriteRenderer>();
+        var frames = LoadFrames("Ending/SealEndingFrames");
+        if (frames.Length > 0) renderer.sprite = frames[0];
+        renderer.sortingOrder = 10;
+        return test.transform;
     }
 
     Transform FindSeal()
@@ -129,7 +146,7 @@ public sealed class SealEndingCutscene : MonoBehaviour
         var text = textObject.AddComponent<Text>();
         text.alignment = TextAnchor.MiddleCenter;
         text.color = Color.white;
-        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         text.fontSize = 32;
         text.text = "Dokdo\n\n제작진\n\n플레이해 주셔서 감사합니다";
         var rect = text.rectTransform;
