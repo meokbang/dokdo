@@ -143,6 +143,7 @@ GameObject:
   m_Component:
   - component: {fileID: 28866001}
   - component: {fileID: 28866002}
+  - component: {fileID: 28866003}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uB0A8\uC790_09"
   m_TagString: Untagged
@@ -214,7 +215,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -5614078753536934271, guid: 040d04f23ac3d524eadbeae023d43935, type: 3}
+  m_Sprite: {fileID: 21300000, guid: dd9a9d0c4641af2408351014e3b43323, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -224,6 +225,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &28866003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 28866000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: dd9a9d0c4641af2408351014e3b43323, type: 3}
+  back: {fileID: 21300000, guid: f7126e175612ebb4f9df77c5bd1f0fc1, type: 3}
+  left: {fileID: 21300000, guid: 81646918cfddceb42b5fe7b57d8a3cb5, type: 3}
+  right: {fileID: 21300000, guid: b5ad940aa4db6254f818ce74ccc9636c, type: 3}
+  returnToIdle: 1
+  idleDirection: 0
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!1 &36581287
 GameObject:
   m_ObjectHideFlags: 0
@@ -234,6 +258,7 @@ GameObject:
   m_Component:
   - component: {fileID: 36581288}
   - component: {fileID: 36581289}
+  - component: {fileID: 36581290}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uC5EC\uC790\uC544\uC774_08"
   m_TagString: Untagged
@@ -305,7 +330,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7431953070721902442, guid: a7d466192c07b6f4f885cf280fc80a22, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 298ff4bdbbfcede49b83bae43d857cea, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -315,6 +340,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &36581290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 36581287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: 85fce68987fa54442922cc0158a1ba7e, type: 3}
+  back: {fileID: 21300000, guid: 7b0326c640a608645b5e88d7b4d19452, type: 3}
+  left: {fileID: 21300000, guid: 298ff4bdbbfcede49b83bae43d857cea, type: 3}
+  right: {fileID: 21300000, guid: b4fd1e0f3f349f44bb6d86b59977d696, type: 3}
+  returnToIdle: 1
+  idleDirection: 2
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!1 &199944502
 GameObject:
   m_ObjectHideFlags: 0
@@ -325,6 +373,7 @@ GameObject:
   m_Component:
   - component: {fileID: 199944503}
   - component: {fileID: 199944504}
+  - component: {fileID: 199944505}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uB0A8\uC790_03"
   m_TagString: Untagged
@@ -396,7 +445,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -5614078753536934271, guid: 040d04f23ac3d524eadbeae023d43935, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f7126e175612ebb4f9df77c5bd1f0fc1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -406,6 +455,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &199944505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 199944502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: dd9a9d0c4641af2408351014e3b43323, type: 3}
+  back: {fileID: 21300000, guid: f7126e175612ebb4f9df77c5bd1f0fc1, type: 3}
+  left: {fileID: 21300000, guid: 81646918cfddceb42b5fe7b57d8a3cb5, type: 3}
+  right: {fileID: 21300000, guid: b5ad940aa4db6254f818ce74ccc9636c, type: 3}
+  returnToIdle: 1
+  idleDirection: 1
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!114 &217618543
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -509,6 +581,7 @@ GameObject:
   m_Component:
   - component: {fileID: 334273334}
   - component: {fileID: 334273335}
+  - component: {fileID: 334273336}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uB0A8\uC790_11"
   m_TagString: Untagged
@@ -580,7 +653,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -5614078753536934271, guid: 040d04f23ac3d524eadbeae023d43935, type: 3}
+  m_Sprite: {fileID: 21300000, guid: dd9a9d0c4641af2408351014e3b43323, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -590,6 +663,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &334273336
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 334273333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: dd9a9d0c4641af2408351014e3b43323, type: 3}
+  back: {fileID: 21300000, guid: f7126e175612ebb4f9df77c5bd1f0fc1, type: 3}
+  left: {fileID: 21300000, guid: 81646918cfddceb42b5fe7b57d8a3cb5, type: 3}
+  right: {fileID: 21300000, guid: b5ad940aa4db6254f818ce74ccc9636c, type: 3}
+  returnToIdle: 1
+  idleDirection: 0
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!114 &466802009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -659,6 +755,7 @@ GameObject:
   m_Component:
   - component: {fileID: 534626353}
   - component: {fileID: 534626354}
+  - component: {fileID: 534626355}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uC5EC\uC790_04"
   m_TagString: Untagged
@@ -730,7 +827,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -3382562407870259834, guid: 5d36dd6813d7a79448041271100b9205, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bedc59bc923eb09448ba44ffa62af7d8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -740,6 +837,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &534626355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534626352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: ae0e3ebbb533a9b46a55750d9f8bd7f2, type: 3}
+  back: {fileID: 21300000, guid: bedc59bc923eb09448ba44ffa62af7d8, type: 3}
+  left: {fileID: 21300000, guid: e2ca72ed1e7436d4785e4c52448072d2, type: 3}
+  right: {fileID: 21300000, guid: dd1a01c65eedb6c478d90d187e204011, type: 3}
+  returnToIdle: 1
+  idleDirection: 1
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!1 &747994647
 GameObject:
   m_ObjectHideFlags: 0
@@ -785,6 +905,7 @@ GameObject:
   m_Component:
   - component: {fileID: 782860288}
   - component: {fileID: 782860289}
+  - component: {fileID: 782860290}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uB0A8\uC790_06"
   m_TagString: Untagged
@@ -856,7 +977,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -5614078753536934271, guid: 040d04f23ac3d524eadbeae023d43935, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 81646918cfddceb42b5fe7b57d8a3cb5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -866,6 +987,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &782860290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 782860287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: dd9a9d0c4641af2408351014e3b43323, type: 3}
+  back: {fileID: 21300000, guid: f7126e175612ebb4f9df77c5bd1f0fc1, type: 3}
+  left: {fileID: 21300000, guid: 81646918cfddceb42b5fe7b57d8a3cb5, type: 3}
+  right: {fileID: 21300000, guid: b5ad940aa4db6254f818ce74ccc9636c, type: 3}
+  returnToIdle: 1
+  idleDirection: 2
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!1 &825054832
 GameObject:
   m_ObjectHideFlags: 0
@@ -876,6 +1020,7 @@ GameObject:
   m_Component:
   - component: {fileID: 825054833}
   - component: {fileID: 825054834}
+  - component: {fileID: 825054835}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uB0A8\uC790_10"
   m_TagString: Untagged
@@ -947,7 +1092,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -5614078753536934271, guid: 040d04f23ac3d524eadbeae023d43935, type: 3}
+  m_Sprite: {fileID: 21300000, guid: dd9a9d0c4641af2408351014e3b43323, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -957,6 +1102,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &825054835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 825054832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: dd9a9d0c4641af2408351014e3b43323, type: 3}
+  back: {fileID: 21300000, guid: f7126e175612ebb4f9df77c5bd1f0fc1, type: 3}
+  left: {fileID: 21300000, guid: 81646918cfddceb42b5fe7b57d8a3cb5, type: 3}
+  right: {fileID: 21300000, guid: b5ad940aa4db6254f818ce74ccc9636c, type: 3}
+  returnToIdle: 1
+  idleDirection: 0
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!114 &934531309
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -981,6 +1149,7 @@ GameObject:
   m_Component:
   - component: {fileID: 973282309}
   - component: {fileID: 973282310}
+  - component: {fileID: 973282311}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uB0A8\uC790_14"
   m_TagString: Untagged
@@ -1052,7 +1221,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -5614078753536934271, guid: 040d04f23ac3d524eadbeae023d43935, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b5ad940aa4db6254f818ce74ccc9636c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1062,6 +1231,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &973282311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 973282308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: dd9a9d0c4641af2408351014e3b43323, type: 3}
+  back: {fileID: 21300000, guid: f7126e175612ebb4f9df77c5bd1f0fc1, type: 3}
+  left: {fileID: 21300000, guid: 81646918cfddceb42b5fe7b57d8a3cb5, type: 3}
+  right: {fileID: 21300000, guid: b5ad940aa4db6254f818ce74ccc9636c, type: 3}
+  returnToIdle: 1
+  idleDirection: 3
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!1 &1038203029
 GameObject:
   m_ObjectHideFlags: 0
@@ -1072,6 +1264,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1038203030}
   - component: {fileID: 1038203031}
+  - component: {fileID: 1038203032}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uC5EC\uC790_13"
   m_TagString: Untagged
@@ -1143,7 +1336,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -3382562407870259834, guid: 5d36dd6813d7a79448041271100b9205, type: 3}
+  m_Sprite: {fileID: 21300000, guid: ae0e3ebbb533a9b46a55750d9f8bd7f2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1153,6 +1346,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1038203032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1038203029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: ae0e3ebbb533a9b46a55750d9f8bd7f2, type: 3}
+  back: {fileID: 21300000, guid: bedc59bc923eb09448ba44ffa62af7d8, type: 3}
+  left: {fileID: 21300000, guid: e2ca72ed1e7436d4785e4c52448072d2, type: 3}
+  right: {fileID: 21300000, guid: dd1a01c65eedb6c478d90d187e204011, type: 3}
+  returnToIdle: 1
+  idleDirection: 0
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!1 &1128171564
 GameObject:
   m_ObjectHideFlags: 0
@@ -9766,6 +9982,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1648798630}
   - component: {fileID: 1648798631}
+  - component: {fileID: 1648798632}
   m_Layer: 0
   m_Name: "\uD1A0\uB860_\uB098\uC05C\uC5B4\uBD80"
   m_TagString: Untagged
@@ -9837,7 +10054,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3320090605599123876, guid: 7d0e8f1c2facb48468060d37044a82c5, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 329b46be4d17fef40b19135c590fac5d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -9847,6 +10064,30 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1648798632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1648798629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: f1b7b6dd7a16f9c4ba5feb06f2e5cf35, type: 3}
+  back: {fileID: 21300000, guid: 4d52f790d91c93e42a25293c579fe02d, type: 3}
+  left: {fileID: 21300000, guid: 329b46be4d17fef40b19135c590fac5d, type: 3}
+  right: {fileID: 21300000, guid: 88d3d9a15625ed94092d64ef615ca488, type: 3}
+  returnToIdle: 1
+  idleDirection: 2
+  watchesSpeaker: 1
+  speakerNames:
+  - "\uB098\uC05C \uC5B4\uBD80"
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!114 &1657428720
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11829,6 +12070,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1789736720}
   - component: {fileID: 1789736721}
+  - component: {fileID: 1789736722}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uC5EC\uC790_12"
   m_TagString: Untagged
@@ -11900,7 +12142,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -3382562407870259834, guid: 5d36dd6813d7a79448041271100b9205, type: 3}
+  m_Sprite: {fileID: 21300000, guid: ae0e3ebbb533a9b46a55750d9f8bd7f2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -11910,6 +12152,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1789736722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1789736719}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: ae0e3ebbb533a9b46a55750d9f8bd7f2, type: 3}
+  back: {fileID: 21300000, guid: bedc59bc923eb09448ba44ffa62af7d8, type: 3}
+  left: {fileID: 21300000, guid: e2ca72ed1e7436d4785e4c52448072d2, type: 3}
+  right: {fileID: 21300000, guid: dd1a01c65eedb6c478d90d187e204011, type: 3}
+  returnToIdle: 1
+  idleDirection: 0
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!1 &1820166415
 GameObject:
   m_ObjectHideFlags: 0
@@ -11920,6 +12185,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1820166416}
   - component: {fileID: 1820166417}
+  - component: {fileID: 1820166418}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uB0A8\uC790_05"
   m_TagString: Untagged
@@ -11991,7 +12257,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -5614078753536934271, guid: 040d04f23ac3d524eadbeae023d43935, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f7126e175612ebb4f9df77c5bd1f0fc1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -12001,6 +12267,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1820166418
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1820166415}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: dd9a9d0c4641af2408351014e3b43323, type: 3}
+  back: {fileID: 21300000, guid: f7126e175612ebb4f9df77c5bd1f0fc1, type: 3}
+  left: {fileID: 21300000, guid: 81646918cfddceb42b5fe7b57d8a3cb5, type: 3}
+  right: {fileID: 21300000, guid: b5ad940aa4db6254f818ce74ccc9636c, type: 3}
+  returnToIdle: 1
+  idleDirection: 1
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!114 &1835034527
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14794,6 +15083,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1851337012}
   - component: {fileID: 1851337013}
+  - component: {fileID: 1851337014}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uC5EC\uC790_02"
   m_TagString: Untagged
@@ -14865,7 +15155,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -3382562407870259834, guid: 5d36dd6813d7a79448041271100b9205, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bedc59bc923eb09448ba44ffa62af7d8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -14875,6 +15165,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1851337014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851337011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: ae0e3ebbb533a9b46a55750d9f8bd7f2, type: 3}
+  back: {fileID: 21300000, guid: bedc59bc923eb09448ba44ffa62af7d8, type: 3}
+  left: {fileID: 21300000, guid: e2ca72ed1e7436d4785e4c52448072d2, type: 3}
+  right: {fileID: 21300000, guid: dd1a01c65eedb6c478d90d187e204011, type: 3}
+  returnToIdle: 1
+  idleDirection: 1
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!1 &1861017606
 GameObject:
   m_ObjectHideFlags: 0
@@ -14885,6 +15198,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1861017607}
   - component: {fileID: 1861017608}
+  - component: {fileID: 1861017609}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uB0A8\uC790_01"
   m_TagString: Untagged
@@ -14956,7 +15270,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -5614078753536934271, guid: 040d04f23ac3d524eadbeae023d43935, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f7126e175612ebb4f9df77c5bd1f0fc1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -14966,6 +15280,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1861017609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1861017606}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: dd9a9d0c4641af2408351014e3b43323, type: 3}
+  back: {fileID: 21300000, guid: f7126e175612ebb4f9df77c5bd1f0fc1, type: 3}
+  left: {fileID: 21300000, guid: 81646918cfddceb42b5fe7b57d8a3cb5, type: 3}
+  right: {fileID: 21300000, guid: b5ad940aa4db6254f818ce74ccc9636c, type: 3}
+  returnToIdle: 1
+  idleDirection: 1
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!1 &1978415588
 GameObject:
   m_ObjectHideFlags: 0
@@ -14976,6 +15313,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1978415589}
   - component: {fileID: 1978415590}
+  - component: {fileID: 1978415591}
   m_Layer: 0
   m_Name: "\uAD6C\uACBD\uAFBC_\uC5EC\uC790_07"
   m_TagString: Untagged
@@ -15047,7 +15385,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -3382562407870259834, guid: 5d36dd6813d7a79448041271100b9205, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e2ca72ed1e7436d4785e4c52448072d2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -15057,6 +15395,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1978415591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1978415588}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e5a67aabbe4c24596d74175d9c559b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcFacing
+  front: {fileID: 21300000, guid: ae0e3ebbb533a9b46a55750d9f8bd7f2, type: 3}
+  back: {fileID: 21300000, guid: bedc59bc923eb09448ba44ffa62af7d8, type: 3}
+  left: {fileID: 21300000, guid: e2ca72ed1e7436d4785e4c52448072d2, type: 3}
+  right: {fileID: 21300000, guid: dd1a01c65eedb6c478d90d187e204011, type: 3}
+  returnToIdle: 1
+  idleDirection: 2
+  watchesSpeaker: 1
+  speakerNames: []
+  playerStandIn: {fileID: 1157085671}
+  reactionSeconds: {x: 0.05, y: 0.35}
+  lingerSeconds: 1.2
 --- !u!1 &2033482145
 GameObject:
   m_ObjectHideFlags: 0

@@ -55,6 +55,10 @@ public class DialogueSystem : MonoBehaviour
     /// <summary>켜져 있으면 X 키를 누르지 않아도 빠른 대사 표시 배율을 사용합니다.</summary>
     public bool AutoFastForward { get; set; }
     public bool IsOpen { get; private set; }
+    /// <summary>지금 말을 건 대상입니다. 주민이 말 건 사람을 바라볼 때(NpcFacing) 읽습니다.</summary>
+    public GameObject InteractionTarget => IsOpen ? interactionTarget : null;
+    /// <summary>지금 이름판에 표시된 말하는 사람입니다. 내레이션이거나 대화가 없으면 빈 문자열입니다.</summary>
+    public string CurrentSpeaker => IsOpen && speakerText != null ? speakerText.text : "";
     public DialogueDatabase Database { get => database; set => database = value; }
     System.Action completionCallback;
     DialogueDatabase.Entry current;

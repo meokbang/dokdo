@@ -13,3 +13,4 @@
 2. fix_A/B/C/N 실행 → bump_현무암가장자리.py 로 각 결과에 돌기
 3. build_tiles.py (regions.json: bump_*.png) → 메뉴 Dokdo > 연결 타일 다시 깔기
 4. 남쪽 전체(x -44..44, y -32..56)를 타일 켠 채 다시 찍고 A/B/C를 빼고 돌기 → 바뀐 칸만 덧붙여 다시 깔기
+- fix_D_마을흙길.py (2026-12-23): 마을 흙길 끝·모서리 둥글게. 입력 clean_D2.png(전체 빛을 흰색·1로 두고 타일맵만 x -34..-3, y 26..57 촬영). `python fix_D_마을흙길.py <프로젝트> <결과폴더>`. bump_현무암가장자리.py를 bump.py 이름으로 옆에 두고 실행. build_tiles.py 다음에 돌릴 것
