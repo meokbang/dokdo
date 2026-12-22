@@ -74,7 +74,7 @@ public class RatController : MonoBehaviour
     {
         if (!IsAlive || IsBusy || player == null) return false;
         Physics2D.SyncTransforms();
-        // 실제 앞쪽 직선 시야. 돌과 Block은 그 뒤의 플레이어를 가린다.
+        // 실제 앞쪽 직선 시야. 돌, Block, 살아 있는 다른 쥐는 그 뒤의 플레이어를 가린다.
         var hits = Physics2D.RaycastAll(transform.position, FacingDirection, Mathf.Infinity);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
         foreach (var hit in hits)
@@ -83,6 +83,8 @@ public class RatController : MonoBehaviour
             if (hit.collider.gameObject.scene != gameObject.scene) continue;
             if (hit.collider.GetComponentInParent<PushableRock>() != null ||
                 hit.collider.GetComponentInParent<RatObstacle>() != null) return false;
+            var otherRat = hit.collider.GetComponentInParent<RatController>();
+            if (otherRat != null && otherRat != this && otherRat.IsAlive) return false;
             for (var owner = hit.transform; owner != null; owner = owner.parent)
                 if (owner.CompareTag("Block")) return false;
             if (hit.collider.GetComponentInParent<Move>() == player) return true;
@@ -222,8 +224,8 @@ public class RatController : MonoBehaviour
     IEnumerator CatchRoutine(Move player)
     {
         Vector2 start = transform.position;
-        Vector2 target = player.transform.position;
-        Vector2 delta = target - start;
+        Vector2 delta = (Vector2)player.transform.position - start;
+        Vector2 target = manager.CatchStopPoint(start, player.transform.position);
         if (delta.sqrMagnitude > 0.0001f) SetFacing(delta);
         // 시야 판정이 끝난 뒤의 짧은 포획 연출입니다. 이동 중 물리 충돌로 플레이어를 밀지 않습니다.
         var collider = GetComponent<BoxCollider2D>();
@@ -231,6 +233,7 @@ public class RatController : MonoBehaviour
         collider.isTrigger = true;
         float duration = Mathf.Clamp(delta.magnitude / Mathf.Max(.01f, catchSpeed),
             Mathf.Max(.01f, minimumCatchDuration), Mathf.Max(minimumCatchDuration, maximumCatchDuration));
+        duration *= Vector2.Distance(start, target) / Mathf.Max(delta.magnitude, .0001f);
         float elapsed = 0f;
         try
         {
@@ -240,7 +243,7 @@ public class RatController : MonoBehaviour
                 elapsed += Time.unscaledDeltaTime;
                 Vector2 position = Vector2.Lerp(start, target, Mathf.Clamp01(elapsed / duration));
                 body.position = position;
-                yield return null;
+                if (elapsed < duration) yield return null;
             }
         }
         finally

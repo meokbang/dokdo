@@ -10,8 +10,10 @@ public class DiscussionScenario : ScriptableObject
         [TextArea(2, 5)] public string text;
         public Response response;
         public bool rollOneHit;
-        public Statement(string text, Response response, bool rollOneHit = false)
-        { this.text = text; this.response = response; this.rollOneHit = rollOneHit; }
+        [Tooltip("이 선택지만의 어부 답변입니다. 비워 두면 Response의 기본 답변을 사용합니다.")]
+        [TextArea(2, 4)] public string replyOverride;
+        public Statement(string text, Response response, bool rollOneHit = false, string replyOverride = null)
+        { this.text = text; this.response = response; this.rollOneHit = rollOneHit; this.replyOverride = replyOverride; }
     }
     [Serializable] public class Evidence
     {
@@ -51,7 +53,19 @@ public class DiscussionScenario : ScriptableObject
         new Evidence(16, "삼국사기",
             new Statement("이 자료에는 이사부가 지증왕 13년에 우산국을 복속시켜 해마다 토산물을 바치게 했다고 기록되어 있습니다. 우산도가 우리 영토라는 증거입니다!", Response.StrategyQuestion),
             new Statement("이 자료에는 단군왕검이 기원전 2333년에 고조선을 건국했다고 기록되어 있습니다. 그러므로 우산도는 우리 영토입니다!", Response.WrongRecord),
-            new Statement("이 자료에는 이사부가 거북선을 사용해 우산국을 복속시켰다고 적혀 있습니다. 이것이 우산도가 우리 영토라는 증거입니다!", Response.TurtleShip))
+            new Statement("이 자료에는 이사부가 거북선을 사용해 우산국을 복속시켰다고 적혀 있습니다. 이것이 우산도가 우리 영토라는 증거입니다!", Response.TurtleShip)),
+        new Evidence(5, "괭이갈매기의 알",
+            new Statement("이 알이 우산도가 우리 영토라는 증거입니다!", Response.Dismiss),
+            new Statement("괭이갈매기가 옛날부터 살았기 때문에 우산도가 우리 영토인 것입니다!", Response.Dismiss,
+                replyOverride: "괭이갈매기가 살았다고 이 땅이 너희 땅인 게 아니지"),
+            new Statement("괭이갈매기의 이름이 울음소리가 고양이 같아서 붙여진 이름이기 때문에 우산도가 우리 영토라는 증거입니다!", Response.Dismiss,
+                replyOverride: "이름의 유래를 지금 왜 설명하지?")),
+        new Evidence(RelicInventoryController.HoneysuckleFruitRelicIndex, "섬괴불나무의 열매",
+            new Statement("이 열매가 우산도가 우리 영토라는 증거입니다!", Response.Dismiss),
+            new Statement("이 열매는 우리나라에서만 열리기 때문에 우산도가 우리 영토라는 증거입니다!", Response.Dismiss,
+                replyOverride: "이 열매가 열린다고 이 땅이 너희 땅이라는 증거가 되지는 않지!"),
+            new Statement("이 열매를 먹어보시면 진실을 알 수 있습니다.", Response.Dismiss,
+                replyOverride: "우웩 맛없어.."))
     };
     [Header("어부 반응")]
     public string[] painReplies = { "아야!", "으악!" };

@@ -14,6 +14,7 @@ public class RatPuzzleManager : MonoBehaviour
     [Min(0.01f)] public float cellSize = 1f;
     [Min(0f)] public float detectionCooldown = 0.5f;
     [Header("잡혔을 때 암전")]
+    [SerializeField, Min(0f)] float catchStopDistance = 0.8f;
     [SerializeField, Min(0f)] float catchFadeDuration = 0.4f;
     bool returningAfterCatch;
     GameObject catchFadeCanvas;
@@ -27,6 +28,122 @@ public class RatPuzzleManager : MonoBehaviour
     readonly List<UnityEngine.Tilemaps.Tilemap> groundTilemaps = new List<UnityEngine.Tilemaps.Tilemap>();
     float nextDetectionTime;
     bool initialized;
+    public bool IsInitialized => initialized;
+
+    [Header("시끄럽게 하기")]
+    [SerializeField, Min(1f)] float chargeDistance = 8f;
+    [SerializeField, Min(.1f)] float chargeDuration = .75f;
+    readonly List<GameObject> knockedAway = new();
+    GameObject chargeEffects;
+
+    public void MakeNoise()
+    {
+        if (player == null || IsCatchingPlayer) return;
+        BeginReturn(resetPuzzle: true, summonRat: true);
+    }
+
+    public Vector2 CatchStopPoint(Vector2 start, Vector2 target, float extraRadius = 0f)
+    {
+        // 이미 가까우면 뒤로 튕기지 않고 그 자리에서 암전한다.
+        return Vector2.MoveTowards(target, start, catchStopDistance + extraRadius);
+    }
+
+    IEnumerator ChargeAtPlayer()
+    {
+        // 원래 쥐가 모두 사라져도 초기 배치의 방향별 그림은 사용할 수 있습니다.
+        var template = rats.Find(s => s.rat != null)?.rat;
+        if (template == null) yield break;
+        Vector3 target = player.transform.position;
+        Vector3 direction = target.x < EntrancePosition.x + 10f ? Vector3.left : Vector3.right;
+        Vector3 start = target - direction * chargeDistance;
+        chargeEffects = new GameObject("NoiseCharge");
+        chargeEffects.transform.SetParent(transform, false);
+        var runner = CreateEffect("SummonedRat", start);
+        runner.sprite = direction.x < 0 ? template.westSprite : template.eastSprite;
+        var source = template.GetComponentInChildren<SpriteRenderer>(true);
+        const float chargeScale = 1.6f;
+        runner.transform.localScale = source.transform.lossyScale * chargeScale;
+        runner.sortingLayerID = source.sortingLayerID;
+        runner.sortingOrder = 30000;
+
+        // 한 프레임에 여러 칸을 이동해도 지나간 경로 전체를 검사합니다.
+        Physics2D.SyncTransforms();
+        Vector2 size = runner.bounds.size;
+        // 소환 쥐는 일반 쥐보다 1.6배 커서 늘어난 반폭만큼 더 일찍 멈춘다.
+        Vector2 stop = CatchStopPoint(start, target, size.x * (1f - 1f / chargeScale) * 0.5f);
+        target = new Vector3(stop.x, stop.y, target.z);
+        float duration = chargeDuration * Vector3.Distance(start, target) / chargeDistance;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            Vector3 next = Vector3.Lerp(start, target, elapsed / duration);
+            Vector3 previous = runner.transform.position;
+            foreach (var hit in Physics2D.BoxCastAll(runner.bounds.center, size, 0f, direction, (next - previous).magnitude))
+                KnockAway(hit.collider, direction);
+            runner.transform.position = next;
+            if (elapsed < duration) yield return null;
+        }
+    }
+
+    SpriteRenderer CreateEffect(string effectName, Vector3 position)
+    {
+        var effect = new GameObject(effectName, typeof(SpriteRenderer));
+        effect.transform.SetParent(chargeEffects.transform, false);
+        effect.transform.position = position;
+        return effect.GetComponent<SpriteRenderer>();
+    }
+
+    void KnockAway(Collider2D hit, Vector3 direction)
+    {
+        if (hit == null || hit.gameObject.scene != gameObject.scene) return;
+        // 지형, NPC, 체크포인트는 통과만 합니다.
+        Component obstacle = hit.GetComponentInParent<PushableRock>();
+        if (obstacle == null) obstacle = hit.GetComponentInParent<RatObstacle>();
+        if (obstacle == null) obstacle = hit.GetComponentInParent<TrashPickup>();
+        if (obstacle == null) obstacle = hit.GetComponentInParent<RatController>();
+        if (obstacle == null || !obstacle.gameObject.activeInHierarchy) return;
+        knockedAway.Add(obstacle.gameObject);
+        foreach (var source in obstacle.GetComponentsInChildren<SpriteRenderer>())
+        {
+            if (!source.enabled || source.sprite == null) continue;
+            var copy = CreateEffect("Knockback", source.transform.position);
+            copy.sprite = source.sprite;
+            copy.color = source.color;
+            copy.flipX = source.flipX;
+            copy.flipY = source.flipY;
+            copy.transform.rotation = source.transform.rotation;
+            copy.transform.localScale = source.transform.lossyScale;
+            copy.sortingLayerID = source.sortingLayerID;
+            copy.sortingOrder = 29999;
+            StartCoroutine(FlyAway(copy, direction));
+        }
+        obstacle.gameObject.SetActive(false);
+    }
+
+    IEnumerator FlyAway(SpriteRenderer copy, Vector3 direction)
+    {
+        Vector3 origin = copy.transform.position;
+        Color color = copy.color;
+        for (float elapsed = 0; elapsed < .35f && copy != null; elapsed += Time.unscaledDeltaTime)
+        {
+            float t = elapsed / .35f;
+            copy.transform.position = origin + direction * (2f * t) + Vector3.up * (3f * t * (2f - t));
+            copy.transform.Rotate(0, 0, -direction.x * 720f * Time.unscaledDeltaTime);
+            copy.color = Color.Lerp(color, Color.clear, t * t);
+            yield return null;
+        }
+        if (copy != null) Destroy(copy.gameObject);
+    }
+
+    void ClearCharge()
+    {
+        if (chargeEffects != null) Destroy(chargeEffects);
+        chargeEffects = null;
+        foreach (var obstacle in knockedAway)
+            if (obstacle != null) obstacle.SetActive(true);
+        knockedAway.Clear();
+    }
     /// <summary>한 쥐가 포획 연출 중이면 다른 쥐의 중복 발견을 막습니다.</summary>
     public bool IsCatchingPlayer => returningAfterCatch || rats.Exists(state => state.rat != null && state.rat.IsCatchingPlayer);
     bool hasPaperCheckpoint;
@@ -34,8 +151,17 @@ public class RatPuzzleManager : MonoBehaviour
 
     Vector2 EntrancePosition => playerRespawnPoint != null ? (Vector2)playerRespawnPoint.position : playerRespawnPosition;
 
-    public Vector2 CurrentRespawnPosition => hasPaperCheckpoint ? paperCheckpoint : EntrancePosition;
+    public Vector2 CurrentRespawnPosition
+{
+    get
+    {
+        // 마을로 올라가자는 대화를 완료했다면 퍼즐 입구로 복귀
+        if (ChiefDialogue.Progress >= ChiefDialogue.Stage.CleanupCompleted)
+            return EntrancePosition;
 
+        return hasPaperCheckpoint ? paperCheckpoint : EntrancePosition;
+    }
+}
     public void SetPaperCheckpoint(Vector2 position)
     {
         paperCheckpoint = position;
@@ -174,7 +300,7 @@ public class RatPuzzleManager : MonoBehaviour
 
     void LateUpdate()
     {
-        if (PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || IsCatchingPlayer || !initialized || player == null || Time.unscaledTime < nextDetectionTime) return;
+        if (SceneLoadingScreen.Busy || ActionQuickSlotController.IsBlocking || PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || IsCatchingPlayer || !initialized || player == null || Time.unscaledTime < nextDetectionTime) return;
         foreach (var state in rats)
             if (state.rat != null && state.rat.IsAlive && state.rat.gameObject.activeInHierarchy &&
                 state.rat.CanSeePlayer(player))
@@ -186,14 +312,14 @@ public class RatPuzzleManager : MonoBehaviour
 
     public void ReturnPlayerAfterCleanup() => BeginReturn(resetPuzzle: false);
 
-    void BeginReturn(bool resetPuzzle)
+    void BeginReturn(bool resetPuzzle, bool summonRat = false)
     {
         if (returningAfterCatch || player == null) return;
         returningAfterCatch = true;
-        StartCoroutine(ReturnWithFade(resetPuzzle));
+        StartCoroutine(ReturnWithFade(resetPuzzle, summonRat));
     }
 
-    IEnumerator ReturnWithFade(bool resetPuzzle)
+    IEnumerator ReturnWithFade(bool resetPuzzle, bool summonRat)
     {
         player.SetRatInteractionBlocked(true);
         PlayTimeManager.Instance?.SetPaused("RatCatch", true);
@@ -213,7 +339,9 @@ public class RatPuzzleManager : MonoBehaviour
         catchBlack.raycastTarget = true;
         try
         {
+            if (summonRat) yield return ChargeAtPlayer();
             yield return FadeAfterCatch(0f, 1f);
+            ClearCharge();
             // 청소를 마쳤을 때는 종이 체크포인트 대신 퍼즐 입구로 돌아갑니다.
             if (resetPuzzle)
                 ResetPuzzle();
@@ -248,6 +376,7 @@ public class RatPuzzleManager : MonoBehaviour
 
     void ClearCatchFade()
     {
+        ClearCharge();
         if (returningAfterCatch)
         {
             if (player != null) player.SetRatInteractionBlocked(false);

@@ -1,0 +1,13 @@
+# 타이틀 배경
+
+내장 이미지 생성 도구로 새 배경을 제작했습니다. 원본 해상도는 1672×941입니다. 작은 도트 이미지를 확대한 이전 배경 대신 선명한 2D 일러스트를 사용합니다.
+
+프로젝트 에셋: `Assets/UI/Title/DokdoTitleBackground.png`
+
+`StartScene`의 `Canvas/Background`에 연결하며, `AspectRatioFitter`의 `EnvelopeParent` 모드로 비율을 유지한 채 화면을 채웁니다. 제목과 버튼은 기존 것을 사용합니다. 이전 배경 아틀라스는 그대로 보존하며 변경 전 씬은 작업 공간 `.tmp/title-background-before/StartScene.unity`에도 보관했습니다.
+
+최종 프롬프트:
+
+```text
+Use case: stylized-concept. Asset type: a beautiful HIGH-RESOLUTION full-screen title background for the Korean island adventure game 'Dokdo Story'. Generate a WIDE 16:9 landscape image, ideally native 3840 x 2160 pixels, with fine clean detail, suitable for a 1920x1080 or 4K monitor. BACKGROUND ART ONLY, absolutely no lettering, logo, menu, border, UI, watermark or collaged sprite-sheet. Scene: a welcoming cinematic illustration of the two main Dokdo islets viewed from the sea on a clear bright day. Tall steep rugged volcanic island on the LEFT, lower companion island on the RIGHT, charcoal and warm gray layered rock cliffs with olive and fresh green vegetation clinging to the ridges, a very tiny unobtrusive white coastal lookout on the right island. A broad deep-blue sea channel between them, cobalt-to-turquoise water with graceful sunlit ripples and gentle white sea foam. Recognizable natural rocky island silhouettes, not tropical palm islands or fantasy floating islands. Style: polished hand-painted 2D adventure-game key art, crisp and refined illustrated scenery, warm approachable storybook character, natural colors and depth, not photorealism, not 3D render, not chunky enlarged pixel art. Composition must fit the EXISTING menu: leave the upper central 60% width and upper 28% height as clear deep azure sky for a large lime-green title already drawn by the game. Keep dramatic clouds along the LEFT and RIGHT edges, not behind that upper-center title. Island peaks sit in the middle third of the picture on the sides, below the title. Leave a continuous quiet central vertical strip x=40%-60%, y=43%-96% of relatively calm sea and open channel behind the already-existing three stacked menu buttons. Put most lively wave highlights and fine details near the sides and lower corners, so central menu readability stays good. Soft golden afternoon highlights on the cliff edges, bright airy sky, delicate distant haze, a couple of small seagulls far to the sides if useful. Elegant layered cloud forms, believable ocean scale, no giant close-up foreground objects, no people, no boats, no heavy bloom. Render a single finished high-quality background, full bleed, correct 16:9 landscape composition.
+```

@@ -15,6 +15,7 @@ public class Move : MonoBehaviour
     [Min(1f)] [SerializeField] float runSpeedMultiplier = 2f;
     public bool IsMoving => !InputBlocked && input.sqrMagnitude > 0.0001f;
     public bool IsRunning => IsMoving && GameplayInput.RunHeld;
+    bool chiefReminderShown;
 
     [Header("돌 상호작용 후 방향 전환 잠금")]
     [Min(0f)] [SerializeField] float interactionFacingLockDuration = 0.5f;
@@ -81,13 +82,26 @@ public class Move : MonoBehaviour
     // 외부에서는 입력 차단 상태를 읽을 수 있지만,
     // 값을 직접 변경하는 것은 이 클래스 내부에서만 가능
     bool externalInputBlocked;
+    bool climbingInputBlocked;
     bool pushMovementBlocked;
     bool ratInteractionBlocked;
     bool dialogueInputBlocked;
     bool menuInputBlocked;
-    public bool InputBlocked => PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || OpeningSequence.IsRunning || NotebookController.BlocksPlayer || externalInputBlocked || pushMovementBlocked || ratInteractionBlocked || dialogueInputBlocked || menuInputBlocked;
+    public bool InputBlocked => climbingInputBlocked || OtherInputBlocked;
+    public bool CanControlClimbing => climbingInputBlocked && !OtherInputBlocked;
+    bool OtherInputBlocked => SceneLoadingScreen.Busy || ActionQuickSlotController.IsBlocking || PaperNote.IsBlocking || ChiefDialogue.IsTransitioning || OpeningSequence.IsRunning || NotebookController.BlocksPlayer || externalInputBlocked || pushMovementBlocked || ratInteractionBlocked || dialogueInputBlocked || menuInputBlocked;
 
     // 메뉴 잠금은 대화/돌 밀기의 잠금과 별개로 해제한다.
+    public void SetClimbingInputBlocked(bool blocked)
+    {
+        climbingInputBlocked = blocked;
+        if (blocked)
+        {
+            input = Vector2.zero;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+        }
+    }
+
     public void SetMenuInputBlocked(bool blocked)
     {
         menuInputBlocked = blocked;
@@ -178,10 +192,10 @@ public class Move : MonoBehaviour
         if (InputBlocked) { input = Vector2.zero; return; }
 
         // 수평 입력을 읽음: 기본 설정에서 왼쪽 -1, 오른쪽 1, 입력 없음 0
-        float x = Input.GetAxisRaw("Horizontal");
+        float x = GameplayInput.MovementAxes.x;
 
         // 수직 입력을 읽음: 기본 설정에서 아래쪽 -1, 위쪽 1, 입력 없음 0
-        float y = Input.GetAxisRaw("Vertical");
+        float y = GameplayInput.MovementAxes.y;
 
         // 수평·수직 입력으로 이동 방향을 만들고 길이를 1로 정규화
         // 대각선으로 이동할 때 직선 이동보다 빨라지는 것을 방지
@@ -203,7 +217,30 @@ public class Move : MonoBehaviour
         Vector2 velocity = input * speed;
         if (!InputBlocked && SlopePassage.TryGetVelocity(this, rb.position, input, speed,
             Time.fixedDeltaTime, out Vector2 slopeVelocity)) velocity = slopeVelocity;
+        if (!InputBlocked && ChiefDialogue.Progress == ChiefDialogue.Stage.Accepted &&
+            gameObject.scene.path == StorageBookState.MainScenePath)
+            RestrictVillageDescent(ref velocity);
         rb.linearVelocity = InputBlocked ? Vector2.zero : velocity;
+    }
+
+    void RestrictVillageDescent(ref Vector2 velocity)
+    {
+        // 긴 계단의 두 난간이 시작되는 높이에서 아래로 넘어가는 이동만 막는다.
+        const float stairTop = 27.9f;
+        Vector2 position = rb.position;
+        if (position.y > stairTop + .75f)
+            chiefReminderShown = false;
+
+        Vector2 next = position + velocity * Time.fixedDeltaTime;
+        if (position.y < stairTop || next.y >= stairTop || next.x < -9f || next.x > -6f) return;
+
+        velocity.y = 0f;
+        if (chiefReminderShown || DialogueSystem.AnyDialogueOpen || MapTransitionManager.IsTravelInProgress) return;
+        var dialogue = DialogueSystem.FindFor(gameObject);
+        if (dialogue != null)
+            chiefReminderShown = dialogue.ShowConversation("플레이어",
+                new[] { "촌장님의 시선이 느껴지는 것 같다. 촌장님께 가보자." },
+                null, isPlayerLine: true, speakerPlayer: this);
     }
 
     // 현재 지형과 입력 방향에 따라 사용할 이동 속도를 반환하는 함수

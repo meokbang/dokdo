@@ -1,11 +1,19 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using TMPro;
 
 public sealed class EndingCredits : MonoBehaviour
 {
     public const string ScenePath = "Assets/Scenes/EndingCreditsScene.unity";
     const string TitleScenePath = "Assets/Scenes/StartScene.unity";
+    [SerializeField] TMP_Text thankYouText;
     bool returning;
+
+    void Start()
+    {
+        int collected = RelicInventoryController.GetOwnedIndices().Length;
+        int total = RelicInventoryController.TotalCount;
+        thankYouText.text += $"\n\n<color=#FFDD91>모은 수집품  {collected} / {total}개</color>";
+    }
 
     void Update()
     {
@@ -24,6 +32,6 @@ public sealed class EndingCredits : MonoBehaviour
             return;
         }
 
-        returning = SceneManager.LoadSceneAsync(TitleScenePath) != null;
+        returning = SceneLoadingScreen.Load(TitleScenePath) != null;
     }
 }

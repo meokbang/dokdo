@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 // Unity가 이 클래스의 필드들을 JSON으로 변환할 수 있게 합니다.
@@ -14,6 +14,8 @@ public class SaveData
     public string scenePath;
     public string playerName;
     public bool hasCarpentryGloves;
+    // 이전 저장 파일에 이 필드가 없으면 미보유(false)로 읽습니다.
+    public bool hasClimbingAxe;
     public bool gloveRequiredNoticeShown;
     public int chiefDialogueStage;
     public bool villageArrivalNarrationShown;
@@ -22,8 +24,12 @@ public class SaveData
     public bool evidenceTutorialShown;
     public int questGuideVillagerMask;
     public bool cleanupNoticeCompleted;
+    public string trackedQuestId;
     public bool villageDiscussionEntered;
     public int discussionVictoryStage;
+    public int chapter;
+    // 챕터가 저장되기 전의 파일은 강치 안내 완료 여부로 표시합니다.
+    public int SavedChapter => chapter > 0 ? chapter : VillageDiscussionEncounter.ChapterForVictoryStage(discussionVictoryStage);
     public int discussionCrowdMask;
     public bool discussionCrowdSelected;
     public bool seaLionEncounterCompleted;
@@ -33,6 +39,12 @@ public class SaveData
     public int samguksagiQuestState;
     public int collectedTrashCount;
     public string[] collectedTrashIds;
+    public bool notebookStateSaved;
+    public int[] notebookUnlockedEntries;
+    public int[] notebookReadEntries;
+    public int[] notebookDrawnTopics;
+    // 한 번 조사한 대상의 반짝임은 씬 이동/불러오기 뒤에도 숨깁니다.
+    public string[] inspectedInteractionIds;
 
     // 저장 당시 플레이어의 월드 좌표입니다.
     // x, y, z 위치를 함께 보관합니다.

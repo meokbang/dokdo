@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class PaperNote : MonoBehaviour
 {
-    [TextArea(4, 10)] [SerializeField] string noteText = "경비대가 보관하고 있는 책 중에서는 우산도가 저녀석들의 땅이라는 기록이 적혀져있는 책이 있다 그걸 찾아서 바다에 버려야 해";
+    [TextArea(4, 10)] [SerializeField] string noteText = "경비대가 보관 중인 책 가운데 우산도의 역사에 관한 기록이 있다고 한다.\n그 기록은 우리의 주장에 걸림돌이 될 것이다.\n반드시 찾아내어 바다에 버려라.\n누구에게도 들켜서는 안 된다.";
     [TextArea(2, 5)] [SerializeField] string thought = "이건…! 나쁜 어부들이 남획만 하러 온 건 아니었어. 이 사실을 촌장님께 알려야 해.";
     [SerializeField] string pickupId;
     [SerializeField] Sprite noteBackground;
@@ -51,6 +51,7 @@ public sealed class PaperNote : MonoBehaviour
         reading = true;
         openedFrame = Time.frameCount;
         BuildPage();
+        InteractionSparkle.MarkInteracted(gameObject);
         collected = true;
         TrashCollection.Collect(pickupId);
         HideWorldPaper();

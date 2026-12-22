@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 928f2586fb207c94f985c75c3dc2b069, type: 3}
+  m_Name: SeagullNestDialogue
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueDatabase
+  entries:
+  - objectName: 
+    dialogueId: seagull_nest_egg
+    branchOnly: 0
+    requiredProgress: 0
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 1
+    nextDialogueIdOnFinish: 
+    speakerName: 
+    lines:
+    - "\uB465\uC9C0\uC5D0\uC11C \uAD2D\uC774\uAC08\uB9E4\uAE30\uC758 \uC54C\uC744
+      \uBC1C\uACAC\uD588\uB2E4."
+    - "\uAD2D\uC774\uAC08\uB9E4\uAE30\uC758 \uC54C\uC744 \uC5BB\uC5C8\uB2E4!"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: 5
+    rewardClimbingAxe: 0
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
+  - objectName: 
+    dialogueId: seagull_nest_empty
+    branchOnly: 0
+    requiredProgress: 0
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 1
+    nextDialogueIdOnFinish: 
+    speakerName: 
+    lines:
+    - "\uC544\uBB34\uAC83\uB3C4 \uC5C6\uB2E4."
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    rewardClimbingAxe: 0
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 

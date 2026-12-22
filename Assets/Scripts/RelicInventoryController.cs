@@ -14,11 +14,20 @@ public sealed class RelicInventoryController : MonoBehaviour
     private const int Columns = 8;
     private const int Rows = 2;
     private const int SlotsPerPage = Columns * Rows;
-    // 저장 데이터와 획득 번호를 유지하면서 태극기를 세 번째 칸에 표시합니다.
-    private static int RelicAtDisplayIndex(int index) =>
-        index == 2 ? 9 : index >= 3 && index <= 9 ? index - 1 : index;
-    private static int DisplayIndexOfRelic(int index) =>
-        index == 9 ? 2 : index >= 2 && index <= 8 ? index + 1 : index;
+    // 기존 저장의 증거품 ID는 유지하고, 새 열매는 목록의 열 번째 칸에 삽입합니다.
+    public const int HoneysuckleFruitRelicIndex = 30;
+    private static int RelicAtDisplayIndex(int index)
+    {
+        if (index == 9) return HoneysuckleFruitRelicIndex;
+        int previous = index > 9 ? index - 1 : index;
+        return previous == 2 ? 9 : previous >= 3 && previous <= 9 ? previous - 1 : previous;
+    }
+    private static int DisplayIndexOfRelic(int index)
+    {
+        if (index == HoneysuckleFruitRelicIndex) return 9;
+        int previous = index == 9 ? 2 : index >= 2 && index <= 8 ? index + 1 : index;
+        return previous >= 9 ? previous + 1 : previous;
+    }
 
     private static int PageCount => (Relics.Length + SlotsPerPage - 1) / SlotsPerPage;
     private int AvailableSlots => Mathf.Min(slotButtons.Count, Relics.Length - page * SlotsPerPage);
@@ -38,7 +47,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         }
     }
 
-    // 인벤토리에서 표시할 순서대로 작성한 30개 유물 목록입니다.
+    // 인벤토리에서 표시할 순서대로 작성한 31개 증거품 목록입니다.
     private static readonly RelicData[] Relics =
     {
         new("화산암", "독도에서 흔히 볼 수 있는 돌 종류중 하나. 독도가 화산섬이기에 흔히 볼 수 있는 것 같다."),
@@ -46,7 +55,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         new("전복", "독도 주변 바다에서도 흔히 볼 수 있는 동물 종류중 하나. 영양이 풍부하고 바위가 많은 해저환경이 전복이 살기 좋은 것으로 보인다."),
         new("꽃새우", "독도 근처 바다에서 잡히는 독도새우 3종류중 하나이다. 단맛이 강하고 살이 탱글해 인기가 많은 것 같다."),
         new("섬기린초", "울릉도와 독도에서만 자라는 식물이다. 6~7월에 노란 별 모양 꽃을 피운다."),
-        new("괭이갈매기의 알", "괭이갈매기의 알. 독도가 괭이갈매기 국내 최대 번식지 중 하나라 둥지에서 굴러떨어진 것 같다."),
+        new("괭이갈매기의 알", "괭이갈매기의 알. 참고로 괭이갈매기의 '괭이'는 울음소리가 고양이 같다고 해서 붙혀졌다고 한다."),
         new("물", "물골에서 직접 퍼온 물이다."),
         new("버려진 현수막", "독도사랑 카페 개소식 때 사용되었던 현수막이다."),
         new("내용을 알 수 없는 편지", "우편함에 담겨 있던 편지이다. 내용이 많이 손상되어 알아보지는 못하지만 전에 머물렀던 독도 거주민한테 보냈었던 편지인 것 같다."),
@@ -70,7 +79,8 @@ public sealed class RelicInventoryController : MonoBehaviour
         new("칙령 제41호", "1900년 대한제국을 선포하면서 함께 선포된 칙령이다. 울릉도와 독도에 대한 주권을 법적으로 천명했다."),
         new("연합국 최고사령관 각서 제677호", "패전국 일본의 영토에 포함되지 않는 지역으로 울릉도, 독도, 제주도 등을 명시한 자료이다."),
         new("독도 폭격 사건 보고서", "미군의 오폭 사고 조사 과정에서 작성된 보고서이며 독도가 한국의 일부임을 명시하였다."),
-        new("단체 사진", "독도 여정을 마무리 지으며 찍은 사진이다. 여정을 하며 만난 친구들이 모두 나와 있다.")
+        new("단체 사진", "독도 여정을 마무리 지으며 찍은 사진이다. 여정을 하며 만난 친구들이 모두 나와 있다."),
+        new("섬괴불나무의 열매", "울릉도와 독도에 분포하는 우리나라 고유 식물인 섬괴불나무의 열매다. 섬괴불나무는 인동과의 낙엽 관목으로, 타원형 잎이 마주나고 초여름에는 흰 꽃이 핀다. 여름이 되면 작고 둥근 열매가 붉게 익는다.")
     };
 
     // 저장/불러오기 기능이 완성되기 전까지는 실행 중에만 보유 상태를 보관합니다.
@@ -343,7 +353,7 @@ public sealed class RelicInventoryController : MonoBehaviour
         {
             // 미획득 상태에서는 상세창에서도 원래 이미지 대신 물음표를 사용합니다.
             Sprite relicSprite = isOwned
-                ? (relicIndex < relicSprites.Length ? relicSprites[relicIndex] : null)
+                ? GetRelicSprite(relicIndex)
                 : GetUnknownRelicSprite();
             detailImage.sprite = relicSprite;
             detailImage.enabled = relicSprite != null;
@@ -497,7 +507,7 @@ public sealed class RelicInventoryController : MonoBehaviour
             if (icon == null) continue;
 
             Sprite relicSprite = !hasRelic ? null : IsOwned(relicIndex)
-                ? (relicIndex < relicSprites.Length ? relicSprites[relicIndex] : null)
+                ? GetRelicSprite(relicIndex)
                 : GetUnknownRelicSprite();
             icon.sprite = relicSprite;
             icon.enabled = relicSprite != null;
@@ -507,6 +517,13 @@ public sealed class RelicInventoryController : MonoBehaviour
     }
 
     /// <summary>미획득 아이콘으로 사용할 픽셀 물음표를 한 번 생성해 목록과 상세창에서 공유합니다.</summary>
+    private Sprite GetRelicSprite(int relicIndex)
+    {
+        if (relicIndex == HoneysuckleFruitRelicIndex)
+            return Resources.Load<Sprite>("Evidence/HoneysuckleFruit");
+        return relicIndex < relicSprites.Length ? relicSprites[relicIndex] : null;
+    }
+
     private static Sprite GetUnknownRelicSprite()
     {
         if (unknownRelicSprite != null) return unknownRelicSprite;
@@ -541,9 +558,12 @@ public sealed class RelicInventoryController : MonoBehaviour
     {
         if (relicIndex < 0 || relicIndex >= Relics.Length) return;
         RuntimeOwnedRelics[relicIndex] = owned;
+        if (owned) NotebookProgress.AcquiredEvidence(relicIndex);
     }
 
     /// <summary>유효한 번호인지 함께 검사해, 잘못된 인덱스는 항상 미보유로 처리합니다.</summary>
+    public static int TotalCount => Relics.Length;
+
     public static int[] GetOwnedIndices()
     {
         var indices = new List<int>();

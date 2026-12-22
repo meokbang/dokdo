@@ -6,6 +6,24 @@ using UnityEngine.SceneManagement;
 
 public class MapTransitionManager : MonoBehaviour
 {
+    public const string TimePeriodTwoScenePath = "Assets/Scenes/MainGameScene_TimePeriod2.unity";
+    public static bool IsTimePeriodScene(string path) =>
+        path == StorageBookState.MainScenePath || path == TimePeriodTwoScenePath;
+
+    // 퀵슬롯을 연 상태에서 요청하므로 UI 입력 차단과 별도로 전환 가능 여부를 검사합니다.
+    public bool ChangeTimePeriod(Move player, int period)
+    {
+        string scene = period == 1 ? StorageBookState.MainScenePath : period == 2 ? TimePeriodTwoScenePath : null;
+        if (IsTransitioning || player == null || string.IsNullOrEmpty(scene)) return false;
+        if (!Application.CanStreamedLevelBeLoaded(scene))
+        {
+            Debug.LogError($"시간대 씬을 Scene List에 등록해주세요: {scene}", this);
+            return false;
+        }
+        var origin = new ReturnLocation { scenePath = player.gameObject.scene.path, position = player.transform.position };
+        StartCoroutine(Travel(player, scene, null, origin, false, true));
+        return true;
+    }
     // 건물에서 나올 때 필요한 정보를 묶어서 저장합니다.
     struct ReturnLocation
     {
@@ -80,18 +98,32 @@ public class MapTransitionManager : MonoBehaviour
         return true;
     }
 
+    // 토론 종료처럼 출발 씬에 조작 가능한 플레이어가 없어도 같은 암전을 사용합니다.
+    public bool TransitionToScene(string scene, Action onFailure = null)
+    {
+        if (IsTransitioning) return false;
+        if (string.IsNullOrWhiteSpace(scene) || !Application.CanStreamedLevelBeLoaded(scene))
+        {
+            Debug.LogError($"씬 '{scene}'을 불러올 수 없습니다. Scene List를 확인해주세요.", this);
+            return false;
+        }
+        StartCoroutine(TransitionSceneWithFade(null, scene, onFailure));
+        return true;
+    }
+
     IEnumerator TransitionSceneWithFade(Move oldPlayer, string scene, Action onFailure)
     {
         IsTransitioning = true;
-        oldPlayer.SetInputBlocked(true);
+        if (oldPlayer != null) oldPlayer.SetInputBlocked(true);
         PlayTimeManager.Instance?.SetPaused("MapTransition", true);
+        SceneManager.sceneLoaded += BlockLoadedPlayers;
         UnityEngine.UI.Image black = null;
         try
         {
             black = CreateTransitionOverlay(transform);
             yield return FadeBlack(black, 0f, 1f);
             AsyncOperation operation = null;
-            try { operation = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single); }
+            try { operation = SceneLoadingScreen.Load(scene); }
             catch (Exception error) { Debug.LogException(error, this); }
             if (operation == null)
             {
@@ -101,14 +133,20 @@ public class MapTransitionManager : MonoBehaviour
             }
             yield return operation;
             PlayTimeManager.Instance?.SetGameplayActive(false);
+            // 새 씬의 Start에서 복귀 위치와 카메라를 복원한 다음 암전을 걷습니다.
             yield return null;
+            while (SceneLoadingScreen.Busy) yield return null;
             yield return FadeBlack(black, 1f, 0f);
         }
         finally
         {
+            SceneManager.sceneLoaded -= BlockLoadedPlayers;
             if (oldPlayer != null) oldPlayer.SetInputBlocked(false);
+            var loadedPlayers = GetSceneComponents<Move>(SceneManager.GetActiveScene());
+            foreach (var loadedPlayer in loadedPlayers) loadedPlayer.SetInputBlocked(false);
             RemoveTransitionOverlay(black);
             IsTransitioning = false;
+            PlayTimeManager.Instance?.SetGameplayActive(loadedPlayers.Count > 0);
             PlayTimeManager.Instance?.SetPaused("MapTransition", false);
         }
     }
@@ -221,7 +259,8 @@ public class MapTransitionManager : MonoBehaviour
         string scene,
         string spawnId,
         ReturnLocation origin,
-        bool exiting)
+        bool exiting,
+        bool changingTimePeriod = false)
     {
         IsTransitioning = true;
         PlayTimeManager.Instance?.SetPaused("MapTransition", true);
@@ -238,6 +277,7 @@ public class MapTransitionManager : MonoBehaviour
         try
         {
             black = CreateTransitionOverlay(transform);
+            if (changingTimePeriod) black.color = new Color(1f, 1f, 1f, 0f);
             yield return FadeBlack(black, 0f, 1f);
 
             AsyncOperation loading = null;
@@ -246,9 +286,9 @@ public class MapTransitionManager : MonoBehaviour
             {
                 // Single은 기존 씬을 내리고 새 씬을 불러오는 방식입니다.
                 // 기존 플레이어는 없어지고 새 씬의 플레이어를 사용합니다.
-                loading = SceneManager.LoadSceneAsync(
+                loading = SceneLoadingScreen.Load(
                     scene,
-                    LoadSceneMode.Single
+                    waitForSetup: true
                 );
             }
             catch (Exception exception)
@@ -270,7 +310,11 @@ public class MapTransitionManager : MonoBehaviour
             Scene loadedScene = SceneManager.GetActiveScene();
 
             // 씬 전환에 성공했으므로 복귀 기록을 갱신합니다.
-            if (exiting)
+            if (changingTimePeriod)
+            {
+                // 시간대 이동은 건물 출입이 아니므로 복귀 기록을 추가하거나 꺼내지 않습니다.
+            }
+            else if (exiting)
             {
                 // 사용한 복귀 기록을 제거합니다.
                 returnLocations.Pop();
@@ -301,7 +345,7 @@ public class MapTransitionManager : MonoBehaviour
             // 퇴장 시에는 저장된 외부 좌표를 사용합니다.
             Vector3 targetPosition = origin.position;
 
-            if (!exiting)
+            if (!exiting && !changingTimePeriod)
             {
                 // 입장 시에는 내부 씬의 MapSpawnPoint를 찾습니다.
                 List<MapSpawnPoint> spawnPoints =
@@ -359,7 +403,9 @@ public class MapTransitionManager : MonoBehaviour
             // 입장에 사용한 키가 새 씬에서도 처리되는 것을 막기 위해
             // 잠깐 입력 차단 상태를 유지합니다.
             // Time.timeScale이 0이어도 실제 시간으로 기다립니다.
+            SceneLoadingScreen.SetupComplete();
             yield return new WaitForSecondsRealtime(0.2f);
+            while (SceneLoadingScreen.Busy) yield return null;
             yield return FadeBlack(black, 1f, 0f);
         }
         finally
@@ -413,15 +459,16 @@ public class MapTransitionManager : MonoBehaviour
 
     internal IEnumerator FadeBlack(UnityEngine.UI.Image black, float from, float to)
     {
+        Color tint = black != null ? black.color : Color.black;
         float duration = Mathf.Max(0f, fadeDuration);
         for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
         {
             if (black == null) yield break;
             float progress = Mathf.SmoothStep(0f, 1f, elapsed / duration);
-            black.color = new Color(0f, 0f, 0f, Mathf.Lerp(from, to, progress));
+            black.color = new Color(tint.r, tint.g, tint.b, Mathf.Lerp(from, to, progress));
             yield return null;
         }
-        if (black != null) black.color = new Color(0f, 0f, 0f, to);
+        if (black != null) black.color = new Color(tint.r, tint.g, tint.b, to);
     }
 
     // 씬 로딩 직후 호출되는 이벤트 함수입니다.

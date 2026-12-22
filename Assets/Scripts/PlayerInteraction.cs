@@ -64,7 +64,6 @@ public class PlayerInteraction : MonoBehaviour
     void Awake() { movement = GetComponent<Move>(); body = GetComponent<Collider2D>(); }
     void Update()
     {
-        if (GameplayInput.GrantAllToolsPressed) PlayerTools.AcquireAll();
         // 대화 대상은 Z뿐 아니라 Enter와 Space로도 시작할 수 있습니다.
         if (GameplayInput.DialoguePressed) TryInteract();
     }
@@ -154,8 +153,14 @@ public class PlayerInteraction : MonoBehaviour
         GameObject target = FindBestTarget(pushDirection);
         if (target == null) { lastInteractionStatus = "앞쪽에 대상이 없습니다. 방향과 거리를 확인하세요."; return; }
         lastInteractionStatus = "대상: " + target.name;
+        var climbingEntrance = target.GetComponent<ClimbingEntrance>();
+        if (climbingEntrance != null) { climbingEntrance.TryInteract(movement); return; }
         var door = target.GetComponent<SceneTransition>();
         if (door != null) { door.TryInteract(movement); return; }
+        var nest = target.GetComponent<SeagullNest>();
+        if (nest != null) { nest.TryExamine(movement); return; }
+        var honeysuckle = target.GetComponent<HoneysuckleInteraction>();
+        if (honeysuckle != null) { honeysuckle.TryTaste(movement); return; }
         var book = target.GetComponent<StorageBookInteraction>();
         if (book != null) { book.TryRead(movement); return; }
         var paper = target.GetComponent<PaperNote>();
@@ -163,17 +168,17 @@ public class PlayerInteraction : MonoBehaviour
         var trash = target.GetComponent<TrashPickup>();
         if (trash != null)
         {
-            int previousCount = TrashCollection.Count;
             trash.Collect();
             lastInteractionStatus = $"쓰레기 수집: {TrashCollection.Count} / {TrashCollection.Maximum}";
-            if (previousCount < TrashCollection.Maximum && TrashCollection.Count == TrashCollection.Maximum)
-                RatPuzzleManager.FindFor(gameObject)?.ReturnPlayerAfterCleanup();
+            // 청소 완료 안내가 끝난 뒤 QuestGuideController에서 암전과 귀환을 시작합니다.
             return;
         }
         foreach (var encounter in UnityEngine.Object.FindObjectsByType<VillageDiscussionEncounter>(FindObjectsSortMode.None))
             if (encounter.gameObject.scene == gameObject.scene && encounter.TryTalkAfterVictory(target, movement)) return;
         var chief = target.GetComponent<ChiefDialogue>();
         if (chief != null) { chief.TryTalk(movement); return; }
+        var axeGiver = target.GetComponent<ClimbingAxeGiver>();
+        if (axeGiver != null) { axeGiver.TryTalk(movement); return; }
         var rat = target.GetComponent<RatController>();
         if (rat != null) { rat.Interact(movement); return; }
         if (target.CompareTag(PushableRockTag))

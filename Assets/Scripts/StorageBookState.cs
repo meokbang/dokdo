@@ -89,6 +89,8 @@ public static class StorageBookState
         EnsureOrder();
         data.ownedEvidenceIndices = RelicInventoryController.GetOwnedIndices();
         data.evidenceTutorialShown = DialogueSystem.EvidenceTutorialShown;
+        NotebookProgress.Capture(data);
+        InteractionSparkle.Capture(data);
         QuestGuideState.Capture(data);
         VillageDiscussionEncounter.CaptureVictory(data);
         data.villageDiscussionEntered = VillageDiscussionEncounter.HasEnteredDiscussion;
@@ -115,6 +117,7 @@ public static class StorageBookState
         if (state == QuestState.Completed || CarriedBook == 0)
             QuestRegistry.CompleteQuest(QuestId);
         RelicInventoryController.SetOwned(SamguksagiRelicIndex, CarriedBook == 0 || state == QuestState.Completed);
+        InteractionSparkle.Restore(data);
         Changed?.Invoke();
     }
 }

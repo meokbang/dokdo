@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -15,13 +15,16 @@ public class GameSessionManager : MonoBehaviour
 
     public void BeginNewGameSession()
     {
+        GameProgressSnapshot.Reset();
         IsLoadedFromSave = false;
         MainGameIntroductionPlayed = false;
+        NotebookProgress.BeginNewGame();
         PlayerTools.Restore(false);
         GloveRequiredNotice.Restore(false);
         ChiefDialogue.RestoreProgress(0);
         ChiefDialogue.RestoreVillageArrivalNarration(false);
         RelicInventoryController.RestoreOwnedIndices(null);
+        InteractionSparkle.ResetProgress();
         DialogueSystem.RestoreEvidenceTutorial(false);
         QuestGuideState.Reset();
         VillageDiscussionEncounter.RestoreProgress(false);
@@ -34,6 +37,7 @@ public class GameSessionManager : MonoBehaviour
     {
         // 시작 대사를 끝냈다는 상태만 기록하고 저장 파일은 만들지 않습니다.
         MainGameIntroductionPlayed = true;
+        NotebookProgress.ArrivedOnIsland();
     }
 
     public void StartNewGameInSlot(int slot)
@@ -63,7 +67,7 @@ public class GameSessionManager : MonoBehaviour
         var ambience = FindFirstObjectByType<IslandAmbience>();
         while (ambience != null && ambience.IsPlaying) yield return null;
         AsyncOperation operation = null;
-        try { operation = SceneManager.LoadSceneAsync(TitleScenePath); }
+        try { operation = SceneLoadingScreen.Load(TitleScenePath); }
         catch (System.Exception exception) { Debug.LogError($"타이틀 이동 실패: {exception.Message}"); }
         if (operation == null)
         {
@@ -73,6 +77,7 @@ public class GameSessionManager : MonoBehaviour
         else
         {
             yield return operation;
+            while (SceneLoadingScreen.Busy) yield return null;
             // 타이틀에 도착하면 이전 게임 메뉴의 일시정지 상태를 해제합니다.
             PlayTimeManager.Instance?.SetPaused("Menu", false);
         }
@@ -90,7 +95,7 @@ public class GameSessionManager : MonoBehaviour
 
     // 두 탐험 씬은 같은 메뉴의 저장/불러오기와 시간 관리를 사용합니다.
     private static bool IsGameplayScene(string path) =>
-        path == GameplayScenePath || path == "Assets/Scenes/MainGameScene.unity" ||
+        path == GameplayScenePath || MapTransitionManager.IsTimePeriodScene(path) || path == "Assets/Scenes/b.unity" ||
         path == "Assets/Scenes/ChiefHouseScene.unity" || path == StorageBookState.StorageScenePath;
 
     private const string TitleScenePath = "Assets/Scenes/StartScene.unity";
@@ -120,6 +125,23 @@ public class GameSessionManager : MonoBehaviour
 
         // 씬 로딩 직후 플레이어 입력과 시간 측정을 제어합니다.
         SceneManager.sceneLoaded += OnSceneLoaded;
+        Application.wantsToQuit += ConfirmApplicationQuit;
+    }
+
+    // 게임 창의 닫기도 저장하지 않은 진행이 있으면 같은 확인창을 거치게 합니다.
+    private bool ConfirmApplicationQuit()
+    {
+        if (!Application.isPlaying || IsLoading || OpeningSequence.IsRunning) return true;
+        var scene = SceneManager.GetActiveScene();
+        var player = FindPlayer(scene);
+        if (!GameProgressSnapshot.HasUnsavedChanges(player)) return true;
+        foreach (var menu in FindObjectsByType<MenuNavigationController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (menu.gameObject.scene == scene)
+            {
+                menu.RequestExitConfirmation();
+                return false;
+            }
+        return true;
     }
 
     private IEnumerator Start()
@@ -201,7 +223,7 @@ public class GameSessionManager : MonoBehaviour
             yield return transition.FadeBlack(black, 0f, 1f);
 
             AsyncOperation operation = null;
-            try { operation = SceneManager.LoadSceneAsync(data.scenePath); }
+            try { operation = SceneLoadingScreen.Load(data.scenePath, waitForSetup: true); }
             catch (System.Exception exception) { Debug.LogError($"씬 로딩 실패: {exception.Message}"); }
 
             if (operation == null)
@@ -285,13 +307,16 @@ public class GameSessionManager : MonoBehaviour
             // 저장 당시 누적 시간을 복원합니다.
             timeManager.RestoreTime(data.playTimeSeconds);
             PlayerIdentity.SetName(data.playerName);
-            PlayerTools.Restore(data.hasCarpentryGloves);
+            PlayerTools.Restore(data.hasCarpentryGloves, data.hasClimbingAxe);
             GloveRequiredNotice.Restore(data.gloveRequiredNoticeShown);
             TrashCollection.Restore(data.collectedTrashCount, data.collectedTrashIds);
             ChiefDialogue.RestoreProgress(data.chiefDialogueStage);
             ChiefDialogue.RestoreVillageArrivalNarration(data.villageArrivalNarrationShown);
             StorageBookState.Restore(data);
+            NotebookProgress.Restore(data);
             MarkLoadedSession();
+            // 이전 세이브에서 빠진 항목까지 복원한 뒤의 상태를 비교 기준으로 삼습니다.
+            GameProgressSnapshot.MarkLoaded(player);
         }
         else
         {
@@ -309,6 +334,8 @@ public class GameSessionManager : MonoBehaviour
             }
 
             // 플레이어와 카메라가 모두 저장 위치에 도착한 뒤 화면을 밝힙니다.
+            SceneLoadingScreen.SetupComplete();
+            while (SceneLoadingScreen.Busy) yield return null;
             yield return MapTransitionManager.Instance.FadeBlack(black, 1f, 0f);
         }
 
@@ -339,6 +366,7 @@ public class GameSessionManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        Application.wantsToQuit -= ConfirmApplicationQuit;
         if (Instance != this)
             return;
 

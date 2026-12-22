@@ -17,107 +17,127 @@ MonoBehaviour:
     dialogueId: chief_first
     branchOnly: 1
     requiredProgress: -1
-    requiredQuestId:
+    requiredQuestId: 
     requiredQuestState: 0
     requiredCleanupRemaining: -1
     narration: 0
     nextDialogueIdOnFinish: chief_first_player_intro
     speakerName: "\uAE40\uC11D\uB3CC(\uCD0C\uC7A5)"
     lines:
-    - "\uCC98\uC74C \uBCF4\uB294 \uC5BC\uAD74\uACFC \uD2B9\uC774\uD55C \uBCF5\uC7A5\uC774\uAD6C\uB098 \uB10C \uB204\uAD6C\uB2C8?"
+    - "\uCC98\uC74C \uBCF4\uB294 \uC5BC\uAD74\uACFC \uD2B9\uC774\uD55C \uBCF5\uC7A5\uC774\uAD6C\uB098
+      \uB10C \uB204\uAD6C\uB2C8?"
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
-    startQuestId:
-    completeQuestId:
-    cleanupQuestId:
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
   - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
     dialogueId: chief_first_player_intro
     branchOnly: 1
     requiredProgress: -1
-    requiredQuestId:
+    requiredQuestId: 
     requiredQuestState: 0
     requiredCleanupRemaining: -1
     narration: 0
     nextDialogueIdOnFinish: chief_first_island
     speakerName: "\uD50C\uB808\uC774\uC5B4"
     lines:
-    - "\uC0AC\uB78C\uC774\uB2E4..! \uC548\uB155\uD558\uC138\uC694! \uC800\uB294 {playerName}\uB77C\uACE0 \uD574\uC694. \uC774\uACF3\uC774 \uC5B4\uB51C\uAE4C\uC694?"
+    - "\uC0AC\uB78C\uC774\uB2E4..! \uC548\uB155\uD558\uC138\uC694! \uC800\uB294 {playerName}\uB77C\uACE0
+      \uD574\uC694. \uC774\uACF3\uC774 \uC5B4\uB51C\uAE4C\uC694?"
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
-    startQuestId:
-    completeQuestId:
-    cleanupQuestId:
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
   - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
     dialogueId: chief_first_island
     branchOnly: 1
     requiredProgress: -1
-    requiredQuestId:
+    requiredQuestId: 
     requiredQuestState: 0
     requiredCleanupRemaining: -1
     narration: 0
     nextDialogueIdOnFinish: chief_first_player_reply
     speakerName: "\uAE40\uC11D\uB3CC(\uCD0C\uC7A5)"
     lines:
-    - "\uC774\uACF3\uC740 \uC6B0\uC0B0\uB3C4\uC57C. \uC815\uD655\uD788\uB294 \uC6B0\uC0B0\uB3C4\uC758 \uB3D9\uCABD\uC12C\uC774\uC9C0. \uB10C \uC5B4\uB5BB\uAC8C \uC5EC\uAE30\uC5D0 \uC654\uB2C8? \uC124\uB9C8 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uB2C8?"
+    - "\uC774\uACF3\uC740 \uC6B0\uC0B0\uB3C4\uC57C. \uC815\uD655\uD788\uB294 \uC6B0\uC0B0\uB3C4\uC758
+      \uB3D9\uCABD\uC12C\uC774\uC9C0. \uB10C \uC5B4\uB5BB\uAC8C \uC5EC\uAE30\uC5D0
+      \uC654\uB2C8? \uC124\uB9C8 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uB2C8?"
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
-    startQuestId:
-    completeQuestId:
-    cleanupQuestId:
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
   - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
     dialogueId: chief_first_player_reply
     branchOnly: 1
     requiredProgress: -1
-    requiredQuestId:
+    requiredQuestId: 
     requiredQuestState: 0
     requiredCleanupRemaining: -1
     narration: 0
     nextDialogueIdOnFinish: chief_first_cleanup_request
     speakerName: "\uD50C\uB808\uC774\uC5B4"
     lines:
-    - "\uC800\uB294 \uC5B4\uBD80\uAC00 \uC544\uB2C8\uC5D0\uC694. \uB2E4\uB9CC \uC774 \uC12C\uC5D0\uC11C \uB098\uAC00\uACE0 \uC2F6\uC5B4\uC694."
+    - "\uC800\uB294 \uC5B4\uBD80\uAC00 \uC544\uB2C8\uC5D0\uC694. \uB2E4\uB9CC \uC774
+      \uC12C\uC5D0\uC11C \uB098\uAC00\uACE0 \uC2F6\uC5B4\uC694."
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
-    startQuestId:
-    completeQuestId:
-    cleanupQuestId:
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
   - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
     dialogueId: chief_first_cleanup_request
     branchOnly: 1
     requiredProgress: -1
-    requiredQuestId:
+    requiredQuestId: 
     requiredQuestState: 0
     requiredCleanupRemaining: -1
     narration: 0
     nextDialogueIdOnFinish: chief_cleanup_agree
     speakerName: "\uAE40\uC11D\uB3CC(\uCD0C\uC7A5)"
     lines:
-    - "\uC800\uB7F0\u2026 \uC12C\uC744 \uB098\uAC00\uB824\uBA74 \uBC30\uAC00 \uD544\uC694\uD55C\uB370 \uC774 \uC12C\uC5D0 \uC788\uB294 \uBC30\uB294 \uC9C0\uAE08 \uBAA8\uB450 \uC11C\uCABD \uC12C\uC5D0 \uC788\uC5B4. \uD3C9\uC18C\uB77C\uBA74 \uB3C4\uC640\uC904 \uC218 \uC788\uC5C8\uACA0\uC9C0\uB9CC \uC9C0\uAE08\uC740 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uB4E4\uC774 \uD568\uBD80\uB85C \uC6B0\uB9AC \uC12C\uC5D0 \uC640\uC11C \uBB3C\uACE0\uAE30\uB97C \uB0A8\uD68D\uD574 \uAC00\uACE0 \uC4F0\uB808\uAE30\uB3C4 \uBC84\uB9AC\uACE0 \uAC00\uC11C \uB9C8\uC744 \uC77C\uC774 \uB9CC\uB9CC\uCE58 \uC54A\uAD6C\uB098. \uC6B0\uB9B4 \uB3C4\uC640\uC11C \uC804\uCC28\uBC14\uC704 \uC8FC\uBCC0\uC758 \uC4F0\uB808\uAE30\uB4E4\uC744 \uAC19\uC774 \uCE58\uC6CC\uC900\uB2E4\uBA74 \uB3C4\uC6C0\uC744 \uC904 \uC218 \uC788\uB2E8\uB2E4."
+    - "\uC800\uB7F0\u2026 \uC12C\uC744 \uB098\uAC00\uB824\uBA74 \uBC30\uAC00 \uD544\uC694\uD55C\uB370
+      \uC774 \uC12C\uC5D0 \uC788\uB294 \uBC30\uB294 \uC9C0\uAE08 \uBAA8\uB450 \uC11C\uCABD
+      \uC12C\uC5D0 \uC788\uC5B4. \uD3C9\uC18C\uB77C\uBA74 \uB3C4\uC640\uC904 \uC218
+      \uC788\uC5C8\uACA0\uC9C0\uB9CC \uC9C0\uAE08\uC740 \uB2E4\uB978 \uB098\uB77C\uC758
+      \uC5B4\uBD80\uB4E4\uC774 \uD568\uBD80\uB85C \uC6B0\uB9AC \uC12C\uC5D0 \uC640\uC11C
+      \uBB3C\uACE0\uAE30\uB97C \uB0A8\uD68D\uD574 \uAC00\uACE0 \uC4F0\uB808\uAE30\uB3C4
+      \uBC84\uB9AC\uACE0 \uAC00\uC11C \uB9C8\uC744 \uC77C\uC774 \uB9CC\uB9CC\uCE58
+      \uC54A\uAD6C\uB098."
+    - "\uC6B0\uB9B4 \uB3C4\uC640\uC11C \uC804\uCC28\uBC14\uC704 \uC8FC\uBCC0\uC758
+      \uC4F0\uB808\uAE30\uB4E4\uC744 \uAC19\uC774 \uCE58\uC6CC\uC900\uB2E4\uBA74
+      \uB3C4\uC6C0\uC744 \uC904 \uC218 \uC788\uB2E8\uB2E4."
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
-    startQuestId:
-    completeQuestId:
-    cleanupQuestId:
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
   - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
     dialogueId: chief_cleanup_agree
     branchOnly: 1
     requiredProgress: -1
-    requiredQuestId:
+    requiredQuestId: 
     requiredQuestState: 0
     requiredCleanupRemaining: -1
     narration: 0
@@ -129,10 +149,11 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
-    startQuestId:
-    completeQuestId:
-    cleanupQuestId:
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 
   - objectName: "\uCD0C\uC7A5_\uC67C\uCABD_0"
     dialogueId: chief_accept
     branchOnly: 1
@@ -147,10 +168,15 @@ MonoBehaviour:
     - "\uC88B\uC544. \uADF8\uB7FC \uCD9C\uBC1C \uC804\uC5D0 \uB9C8\uC744 \uC0AC\uB78C\uB4E4\uACFC
       \uCDA9\uBD84\uD788 \uC774\uC57C\uAE30\uB97C \uD574\uBCF8 \uD6C4\uC5D0 \uC624\uB834.
       \uC55E\uC73C\uB85C \uC790\uC8FC \uB9CC\uB0A0 \uD14C\uB2C8"
+    - "\uAE38\uC744 \uCC3E\uAE30 \uC5B4\uB824\uC6B0\uBA74 C\uD0A4\uB85C \uD589\uB3D9
+      \uCC3D\uC744 \uC5F4\uACE0 '\uC0B4\uD3B4\uBCF4\uAE30'\uB97C \uB20C\uB7EC \uBCF4\uB834.
+      \uD018\uC2A4\uD2B8 \uBC29\uD5A5\uC774 5\uCD08 \uB3D9\uC548 \uBCF4\uC77C \uAC70\uC57C."
+    - "\uC9C0\uAE08\uC740 \uCC3E\uC544\uAC08 \uACF3\uC744 3\uCD08 \uB3D9\uC548 \uBCF4\uC5EC\uC8FC\uB9C8."
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: chief_cleanup
     completeQuestId: 
@@ -183,6 +209,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -204,6 +231,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -226,6 +254,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -246,6 +275,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -270,10 +300,20 @@ MonoBehaviour:
       \uC77C\uC73C\uD0A4\uACE0 \uC788\uB2E8\uB2E4, "
     - "\uC950\uB4E4\uC774 \uC0DD\uAC01\uBCF4\uB2E4 \uACF5\uACA9\uC801\uC774\uB2C8
       \uAC00\uB2A5\uD558\uBA74 \uC870\uC2EC\uD558\uB834."
+    - "\uB3CC\uC744 \uC798\uBABB \uBC00\uC5B4\uC11C \uB9C9\uD614\uB2E4\uBA74 C\uD0A4\uC758
+      '\uC2DC\uB044\uB7FD\uAC8C \uD558\uAE30'\uB97C \uC368 \uBCF4\uB834. \uC950\uAC00
+      \uB180\uB77C\uC11C \uB2EC\uB824\uB4E4 \uD14C\uB2C8 \uC870\uC2EC\uD558\uACE0!"
+    - "\uC950\uC5D0\uAC8C \uC7A1\uD788\uBA74 \uB3CC\uACFC \uC950\uAC00 \uC6D0\uB798
+      \uC790\uB9AC\uB85C \uB3CC\uC544\uAC04\uB2E8\uB2E4. \uC885\uC774\uB97C \uC5BB\uAE30
+      \uC804\uC5D0\uB294 \uC785\uAD6C\uB85C, \uC5BB\uC740 \uB4A4\uC5D0\uB294 \uC885\uC774\uAC00
+      \uC788\uB358 \uC790\uB9AC\uB85C \uB3CC\uC544\uC62C \uAC70\uC57C."
+    - "\uC774 \uD589\uB3D9\uC740 \uC774 \uC950 \uD37C\uC990 \uC548\uC5D0\uC11C\uB9CC
+      \uC4F8 \uC218 \uC788\uB2E8\uB2E4."
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -294,6 +334,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -309,13 +350,14 @@ MonoBehaviour:
     nextDialogueIdOnFinish: 
     speakerName: "\uAE40\uC11D\uB3CC"
     lines:
-    - "\uCC3D\uACE0\uC5D0\uC11C \uC0BC\uAD6D\uC0AC\uAE30\uB97C \uCC3E\uC544\uC624\uB834.
-      \uCC3D\uACE0\uB294 \uB9C8\uC744\uC5D0\uC11C \uAC00\uC7A5 \uB192\uC740 \uACF3\uC5D0
-      \uC788\uB2E8\uB2E4."
+    - "\uCC3D\uACE0\uC5D0\uC11C <color=red><b>\uC0BC\uAD6D\uC0AC\uAE30</b></color>\uB97C
+      \uCC3E\uC544\uC624\uB834. \uCC3D\uACE0\uB294 \uB9C8\uC744\uC5D0\uC11C \uAC00\uC7A5
+      \uB192\uC740 \uACF3\uC5D0 \uC788\uB2E8\uB2E4."
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -337,6 +379,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
