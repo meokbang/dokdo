@@ -66,6 +66,11 @@ public sealed class MenuNavigationController : MonoBehaviour
     private RectTransform questCard;
     private Slider dialogueSpeedSlider;
     private readonly Slider[] soundSliders = new Slider[4];
+    private Slider repeatingSoundSlider;
+    private int soundRepeatDirection;
+    private float nextSoundRepeatTime;
+    private const float SoundRepeatDelay = .25f;
+    private const float SoundRepeatInterval = 1f / 30f;
     private DialogueSystem dialogueSystem;
     private UButton dialogueAutoAccelerationButton;
     private Action closeTitleSettings;
@@ -438,6 +443,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     }
     private void CloseAllImmediate()
     {
+        ResetSoundSliderRepeat();
         if (exitWarningOwner == this) { exitWarningOwner = null; exitWarningClosedFrame = Time.frameCount; }
         exitSaveFlowActive = false;
         resumeViewAfterExitCancel = false;
@@ -463,6 +469,7 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void SetWindow(Window target)
     {
+        if (target != Window.Settings) ResetSoundSliderRepeat();
         // 메뉴나 하위 창이 표시되는 동안 플레이 시간을 멈춥니다.
         PlayTimeManager.Instance?.SetPaused("Menu", target != Window.None);
 
@@ -1031,6 +1038,7 @@ public sealed class MenuNavigationController : MonoBehaviour
             }
             slider.GetComponent<RectTransform>().anchoredPosition = new Vector2(30f, y);
             slider.GetComponent<RectTransform>().sizeDelta = new Vector2(210f, 36f);
+            ConfigureSoundSliderHandle(slider);
             slider.navigation = new Navigation { mode = Navigation.Mode.None };
             slider.onValueChanged = new Slider.SliderEvent();
             slider.minValue = 0;
@@ -1048,6 +1056,29 @@ public sealed class MenuNavigationController : MonoBehaviour
             });
             soundSliders[i] = slider;
         }
+    }
+
+    private static void ConfigureSoundSliderHandle(Slider slider)
+    {
+        var handle = slider.handleRect;
+        if (handle == null || handle.parent is not RectTransform area) return;
+        // Slider가 값을 바꿀 때 손잡이를 세로로 다시 늘리므로 부모 영역의 높이를 고정합니다.
+        var min = area.anchorMin;
+        var max = area.anchorMax;
+        min.y = max.y = .5f;
+        area.anchorMin = min;
+        area.anchorMax = max;
+        area.sizeDelta = new Vector2(area.sizeDelta.x, 20f);
+        area.anchoredPosition = new Vector2(area.anchoredPosition.x, 0f);
+        min = handle.anchorMin;
+        max = handle.anchorMax;
+        min.y = 0f;
+        max.y = 1f;
+        handle.anchorMin = min;
+        handle.anchorMax = max;
+        handle.sizeDelta = new Vector2(12f, 0f);
+        handle.anchoredPosition = new Vector2(handle.anchoredPosition.x, 0f);
+        handle.localScale = Vector3.one;
     }
 
     private void ConfigureResolutionOptions()
@@ -1450,7 +1481,13 @@ public sealed class MenuNavigationController : MonoBehaviour
     /// <summary>설정의 왼쪽 카테고리 → 가운데 항목 → 오른쪽 값이라는 3단계 포인터 이동을 처리합니다.</summary>
     private void UpdateSettingsNavigation()
     {
-        if (settingsLeftButtons.Count == 0 || Keyboard.current == null) return;
+        if (settingsLeftButtons.Count == 0 || Keyboard.current == null)
+        {
+            ResetSoundSliderRepeat();
+            return;
+        }
+        if (settingsStage != SettingsStage.Right || settingsLeftIndex != 1 || waitingForKeyBinding)
+            ResetSoundSliderRepeat();
 
         bool moveUp = Keyboard.current.upArrowKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame;
         bool moveDown = Keyboard.current.downArrowKey.wasPressedThisFrame || Keyboard.current.sKey.wasPressedThisFrame;
@@ -1539,10 +1576,17 @@ public sealed class MenuNavigationController : MonoBehaviour
         }
         if (settingsLeftIndex == 1 && soundSliders[settingsMiddleIndex] != null)
         {
-            var slider = soundSliders[settingsMiddleIndex];
-            if (moveLeft) slider.value -= 1;
-            else if (moveRight) slider.value += 1;
-            else if (confirm) ReturnToSettingsMiddle();
+            if (confirm)
+            {
+                ResetSoundSliderRepeat();
+                ReturnToSettingsMiddle();
+                return;
+            }
+            bool leftHeld = Keyboard.current.leftArrowKey.isPressed || Keyboard.current.aKey.isPressed;
+            bool rightHeld = Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed;
+            int direction = leftHeld == rightHeld ? 0 : leftHeld ? -1 : 1;
+            bool pressed = direction < 0 ? moveLeft : direction > 0 && moveRight;
+            AdjustSoundSlider(soundSliders[settingsMiddleIndex], direction, pressed, Time.unscaledTime);
             return;
         }
 
@@ -1696,6 +1740,35 @@ public sealed class MenuNavigationController : MonoBehaviour
     }
 
     private bool IsDialogueSpeedSelected() => settingsLeftIndex == 0 && settingsMiddleIndex == 0;
+    private void ResetSoundSliderRepeat()
+    {
+        repeatingSoundSlider = null;
+        soundRepeatDirection = 0;
+        nextSoundRepeatTime = 0f;
+    }
+
+    private void AdjustSoundSlider(Slider slider, int direction, bool pressed, float now)
+    {
+        if (slider == null || direction == 0)
+        {
+            ResetSoundSliderRepeat();
+            return;
+        }
+        if (pressed || repeatingSoundSlider != slider || soundRepeatDirection != direction)
+        {
+            repeatingSoundSlider = slider;
+            soundRepeatDirection = direction;
+            nextSoundRepeatTime = now + SoundRepeatDelay;
+            if (pressed) slider.value += direction; // 짧게 누르면 1%씩 조절합니다.
+            return;
+        }
+        if (now < nextSoundRepeatTime) return;
+        // 길게 누르면 초당 약 60%씩 조절하며 메뉴의 시간 정지와 무관하게 움직입니다.
+        int repeats = Mathf.FloorToInt((now - nextSoundRepeatTime) / SoundRepeatInterval) + 1;
+        nextSoundRepeatTime += repeats * SoundRepeatInterval;
+        slider.value += direction * 2 * repeats;
+    }
+
     private bool IsSettingsSliderSelected() => IsDialogueSpeedSelected() ||
         (settingsLeftIndex == 1 && settingsMiddleIndex >= 0 && settingsMiddleIndex < soundSliders.Length &&
          soundSliders[settingsMiddleIndex] != null);
