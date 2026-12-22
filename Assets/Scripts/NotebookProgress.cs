@@ -8,7 +8,7 @@ public static class NotebookProgress
     static readonly HashSet<int> unlocked = new HashSet<int>();
     static readonly HashSet<int> read = new HashSet<int>();
     static readonly HashSet<int> drawnTopics = new HashSet<int>();
-    static readonly int[] entryCounts = { 4, 2, 1, 3, 1, 2, 3, 2 };
+    static readonly int[] entryCounts = { 4, 2, 1, 3, 1, 4, 3, 2 };
     public static event Action Changed;
     public static event Action ContentAdded;
     public static event Action NotificationsCleared;
@@ -78,6 +78,8 @@ public static class NotebookProgress
     {
         if (index == 0) Unlock(6, 0);
         else if (index == 1) Unlock(6, 1);
+        else if (index == 5) Unlock(5, 2); // 괭이갈매기의 알
+        else if (index == RelicInventoryController.HoneysuckleFruitRelicIndex) Unlock(5, 3);
         else if (index == StorageBookState.SamguksagiRelicIndex) Unlock(4, 0);
     }
 

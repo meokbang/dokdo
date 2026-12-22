@@ -69,7 +69,9 @@ public class NotebookController : MonoBehaviour
             } },
             new Topic { title = "독도의 자연환경", notes = new[] {
                 new Note { title = "전차를 닮은 바위", description = "전차바위는 진짜 전차처럼 생겨서 전차바위구나", unlockCondition = "전차바위와 상호작용하면" },
-                new Note { title = "가파른 섬", description = "독도는 평지가 잘 없고 높은 지형이 많네", unlockCondition = "처음 암벽등반을 하면" }
+                new Note { title = "가파른 섬", description = "독도는 평지가 잘 없고 높은 지형이 많네", unlockCondition = "처음 암벽등반을 하면" },
+                new Note { title = "괭이갈매기의 둥지", description = "둥지에서 괭이갈매기의 알을 발견했어. 울음소리가 고양이 같아서 이런 이름이 붙었다고 해. 독도는 괭이갈매기가 알을 낳고 새끼를 키우는 곳이구나.", unlockCondition = "처음 둥지 조사 대화를 끝내고 괭이갈매기의 알을 획득했을 때" },
+                new Note { title = "섬괴불나무의 열매", description = "빨간 열매가 달린 이 나무는 섬괴불나무구나. 울릉도와 독도에서 볼 수 있는 우리나라 고유 식물이래. 열매는 맛있어 보였는데… 다시 먹고 싶지는 않다.", unlockCondition = "첫 상호작용 대화를 끝내고 섬괴불나무의 열매를 획득했을 때" }
             } },
             new Topic { title = "독도의 자원", notes = new[] {
                 new Note { title = "독도의 돌", description = "독도의 돌은 전부 화산암으로 이루어져 있구나", unlockCondition = "돌맹이를 얻고" },
@@ -150,6 +152,7 @@ public class NotebookController : MonoBehaviour
 
     void Awake()
     {
+        ApplyDefaultNoteTitles();
         current = this;
         introRunning = gameObject.scene.path == "Assets/Scenes/a.unity";
         NotebookProgress.Changed += Refresh;
@@ -429,17 +432,25 @@ public class NotebookController : MonoBehaviour
 
     void ApplyDefaultNoteTitles()
     {
-        // 기존 씬에 저장된 메모에는 제목이 없으므로 본문과 진행 상태를 유지하며 보충합니다.
+        // 기존 씬의 본문과 순서를 유지하고, 6번 주제에 새로 추가된 칸만 보충합니다.
         var defaults = CreateDefaultTopics();
         for (int i = 0; i < topics.Length && i < defaults.Length; i++)
+        {
+            if (i == 5 && topics[i].notes.Length < defaults[i].notes.Length)
+            {
+                int existingCount = topics[i].notes.Length;
+                System.Array.Resize(ref topics[i].notes, defaults[i].notes.Length);
+                for (int j = existingCount; j < topics[i].notes.Length; j++)
+                    topics[i].notes[j] = defaults[i].notes[j];
+            }
             for (int j = 0; j < topics[i].notes.Length && j < defaults[i].notes.Length; j++)
                 if (string.IsNullOrWhiteSpace(topics[i].notes[j].title))
                     topics[i].notes[j].title = defaults[i].notes[j].title;
+        }
     }
 
     void Build()
     {
-        ApplyDefaultNoteTitles();
         var root = Rect("NotebookCanvas", transform, Vector2.zero, Vector2.zero);
         // Root canvas uses screen coordinates, independent of the existing dialogue canvas.
         root.SetParent(null, false);
