@@ -39,6 +39,8 @@ public class NotebookController : MonoBehaviour
     [SerializeField] string openingSpeaker = "플레이어";
     [TextArea] [SerializeField] string openingLine = "어 여긴 독도?!";
     [SerializeField] Topic[] topics = CreateDefaultTopics();
+    [Tooltip("메모장 1번 원 안의 독도 그림 표시 여부입니다. 임시로 숨겨 둡니다.")]
+    [SerializeField] bool showDokdoIcon = false;
 
     static Topic[] CreateDefaultTopics()
     {
@@ -540,6 +542,7 @@ public class NotebookController : MonoBehaviour
                 islandIcon.sprite = Resources.Load<Sprite>("Notebook/Dokdo");
                 islandIcon.preserveAspect = true;
                 islandIcon.raycastTarget = false;
+                islandIcon.gameObject.SetActive(showDokdoIcon);
             }
             unreadBadges[i] = NotebookNoticeBadge.Create(circles[i], font, 30f);
             counters[i] = Label("KnownCount", node, new Vector2(130, 46), new Vector2(0, 88), 27);
