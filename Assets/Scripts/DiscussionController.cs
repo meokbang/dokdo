@@ -205,13 +205,13 @@ public class DiscussionController : MonoBehaviour
         string pain = scenario.painReplies[UnityEngine.Random.value < 0.5f ? 0 : 1];
         Say(scenario.playerName, statement.text, () => {
             if (oneHit)
-                Say("", scenario.oneHitLine, () => Respond(statement.response, pain));
+                Say("", scenario.oneHitLine, () => Respond(statement.response, pain, statement.replyOverride));
             else
-                Respond(statement.response, pain);
+                Respond(statement.response, pain, statement.replyOverride);
         });
     }
 
-    void Respond(DiscussionScenario.Response response, string pain)
+    void Respond(DiscussionScenario.Response response, string pain, string replyOverride)
     {
         if (response == DiscussionScenario.Response.StrategyQuestion)
         {
@@ -219,7 +219,8 @@ public class DiscussionController : MonoBehaviour
                 () => Say(scenario.chiefName, scenario.chiefIntroduction, () => { hintUnlocked = true; ShowStrategy(); }));
             return;
         }
-        string reply = response == DiscussionScenario.Response.Pain ? pain :
+        string reply = !string.IsNullOrWhiteSpace(replyOverride) ? replyOverride :
+            response == DiscussionScenario.Response.Pain ? pain :
             response == DiscussionScenario.Response.FlagDenied ? scenario.flagReply :
             response == DiscussionScenario.Response.WrongRecord ? scenario.wrongRecordReply :
             response == DiscussionScenario.Response.TurtleShip ? scenario.turtleReply : scenario.dismissReply;
