@@ -20,7 +20,7 @@ public sealed class SeagullNest : MonoBehaviour
     const int EggRelicIndex = 5;
     [Header("착지")]
     [SerializeField, Min(.1f)] float approachSeconds = 2.5f;
-    [Header("플레이어가 다가오면 도망가기")]
+    [Header("착지 중이거나 앉아 있을 때 도망가기")]
     [SerializeField, Min(.1f)] float scareDistance = 1.8f;
     [SerializeField, Min(.1f)] float fleeSeconds = .65f;
 
@@ -68,8 +68,12 @@ public sealed class SeagullNest : MonoBehaviour
         wasOnScreen = onScreen;
 
         if (phase != VisitPhase.Waiting && visitor == null) FinishVisit();
-        if ((phase == VisitPhase.Arriving || phase == VisitPhase.Resting) &&
-            PlayerNear(visitor.transform.position, scareDistance)) BeginDeparture();
+        // 둥지로 날아오는 도중에는 플레이어를 지나쳐도 비행을 유지합니다.
+        // 둥지 가까이 도착해 착지하려는 때와 앉아 있는 동안에만 놀라서 도망갑니다.
+        bool settlingAtNest = phase == VisitPhase.Resting ||
+            (phase == VisitPhase.Arriving && visitor != null &&
+             ((Vector2)(visitor.transform.position - LandingPoint)).sqrMagnitude <= scareDistance * scareDistance);
+        if (settlingAtNest && PlayerNear(visitor.transform.position, scareDistance)) BeginDeparture();
         switch (phase)
         {
             case VisitPhase.Waiting:
