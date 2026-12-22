@@ -34,15 +34,17 @@ public sealed class SealEndingCutscene : MonoBehaviour
     void Update()
     {
         if (seal == null) seal = FindSeal();
-        if (Input.GetKeyDown(KeyCode.F8))
-        {
-            if (seal == null) seal = CreateTestSeal();
-            if (!running) StartCoroutine(PlayEnding());
-            return;
-        }
         if (played || running || player == null || seal == null) return;
         if (Vector2.Distance(player.transform.position, seal.position) <= triggerDistance)
-            StartCoroutine(PlayEnding());
+            StartCoroutine(BeginEndingSequence());
+    }
+
+    IEnumerator BeginEndingSequence()
+    {
+        running = true;
+        player.SetInputBlocked(true);
+        yield return TransitionBlack(.45f, .45f);
+        yield return PlayEnding();
     }
 
     Transform CreateTestSeal()
@@ -52,7 +54,7 @@ public sealed class SealEndingCutscene : MonoBehaviour
         var renderer = test.AddComponent<SpriteRenderer>();
         var frames = LoadFrames("Ending/SealEndingFrames");
         if (frames.Length > 0) renderer.sprite = frames[0];
-        renderer.sortingOrder = 10;
+        renderer.sortingOrder = 100;
         return test.transform;
     }
 
@@ -74,12 +76,19 @@ public sealed class SealEndingCutscene : MonoBehaviour
         var sealSprite = EnsureRenderer(seal.gameObject);
         var playerSprite = EnsureRenderer(player.gameObject);
 
-        yield return Animate(sealSprite, sealFrames, .08f, true);
-        yield return MoveTowards(seal, seal.position + Vector3.right * 2.5f, .65f);
-        yield return Animate(playerSprite, playerFrames, .08f, false);
-        yield return MoveTowards(player.transform, player.transform.position + Vector3.right * 1.8f, .55f);
-        yield return Animate(playerSprite, playerFrames, .1f, true);
-        yield return new WaitForSecondsRealtime(.35f);
+        // 강치가 먼저 도망가고, 주인공이 뒤쫓는다.
+        yield return Animate(sealSprite, sealFrames, .12f, false);
+        Vector3 seaStart = seal.position;
+        yield return MoveTowards(seal, seaStart + new Vector3(1.6f, .15f, 0f), .55f);
+        yield return Animate(sealSprite, sealFrames, .12f, false);
+        yield return MoveTowards(seal, seaStart + new Vector3(2.4f, -1.1f, 0f), .6f);
+        yield return Animate(playerSprite, playerFrames, .12f, false);
+        yield return MoveTowards(player.transform, seaStart + new Vector3(1.8f, .05f, 0f), .8f);
+
+        // 절벽 끝에서 발을 헛디뎌 넘어져 바다 쪽으로 떨어진다.
+        yield return Animate(playerSprite, playerFrames, .12f, true);
+        yield return FallIntoSea(player.transform, seaStart + new Vector3(2.4f, -1.1f, 0f), .9f);
+        yield return FadeToBlack(.8f);
         yield return ShowCredits();
         player.SetInputBlocked(false);
         running = false;
@@ -102,7 +111,7 @@ public sealed class SealEndingCutscene : MonoBehaviour
             {
                 var rect = new Rect(column * texture.width / 4, (3 - row) * texture.height / 4,
                     texture.width / 4, texture.height / 4);
-                frames[index++] = Sprite.Create(texture, rect, new Vector2(.5f, .5f), 16);
+                frames[index++] = Sprite.Create(texture, rect, new Vector2(.5f, .5f), 32);
             }
         return frames;
     }
@@ -128,6 +137,22 @@ public sealed class SealEndingCutscene : MonoBehaviour
         target.position = destination;
     }
 
+    static IEnumerator FallIntoSea(Transform target, Vector3 destination, float duration)
+    {
+        Vector3 start = target.position;
+        Quaternion startRotation = target.rotation;
+        Quaternion endRotation = Quaternion.Euler(0f, 0f, -90f);
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        {
+            float t = Mathf.Clamp01(elapsed / duration);
+            target.position = Vector3.Lerp(start, destination, t);
+            target.rotation = Quaternion.Slerp(startRotation, endRotation, t);
+            yield return null;
+        }
+        target.position = destination;
+        target.rotation = endRotation;
+    }
+
     IEnumerator ShowCredits()
     {
         foreach (var candidate in FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -136,23 +161,58 @@ public sealed class SealEndingCutscene : MonoBehaviour
                 candidate.gameObject.SetActive(true);
                 yield break;
             }
+        yield break;
+    }
 
-        var canvasObject = new GameObject("EndingCreditsCanvas");
+    IEnumerator FadeToBlack(float duration)
+    {
+        var canvasObject = new GameObject("EndingFadeCanvas");
         var canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 30000;
-        var textObject = new GameObject("EndingCredits");
-        textObject.transform.SetParent(canvasObject.transform, false);
-        var text = textObject.AddComponent<Text>();
-        text.alignment = TextAnchor.MiddleCenter;
-        text.color = Color.white;
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = 32;
-        text.text = "Dokdo\n\n제작진\n\n플레이해 주셔서 감사합니다";
-        var rect = text.rectTransform;
+        canvas.sortingOrder = 29999;
+        var imageObject = new GameObject("EndingFade");
+        imageObject.transform.SetParent(canvasObject.transform, false);
+        var image = imageObject.AddComponent<Image>();
+        image.color = new Color(0f, 0f, 0f, 0f);
+        var rect = image.rectTransform;
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
-        yield return new WaitForSecondsRealtime(8f);
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        {
+            image.color = new Color(0f, 0f, 0f, Mathf.Clamp01(elapsed / duration));
+            yield return null;
+        }
+        image.color = Color.black;
+    }
+
+    IEnumerator TransitionBlack(float fadeOutDuration, float fadeInDuration)
+    {
+        var canvasObject = new GameObject("EndingTransitionCanvas");
+        var canvas = canvasObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 30000;
+        var imageObject = new GameObject("EndingTransition");
+        imageObject.transform.SetParent(canvasObject.transform, false);
+        var image = imageObject.AddComponent<Image>();
+        var rect = image.rectTransform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+
+        for (float elapsed = 0f; elapsed < fadeOutDuration; elapsed += Time.unscaledDeltaTime)
+        {
+            image.color = new Color(0f, 0f, 0f, Mathf.Clamp01(elapsed / fadeOutDuration));
+            yield return null;
+        }
+        image.color = Color.black;
+        yield return new WaitForSecondsRealtime(.25f);
+
+        for (float elapsed = 0f; elapsed < fadeInDuration; elapsed += Time.unscaledDeltaTime)
+        {
+            image.color = new Color(0f, 0f, 0f, 1f - Mathf.Clamp01(elapsed / fadeInDuration));
+            yield return null;
+        }
+        Destroy(canvasObject);
     }
 }
