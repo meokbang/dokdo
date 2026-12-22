@@ -1056,24 +1056,45 @@ public sealed class MenuNavigationController : MonoBehaviour
         var third = panel.Find("Key3")?.GetComponent<UButton>();
         if (third == null) { third = Instantiate(first, panel); third.name = "Key3"; }
         var buttons = new[] { first, second, third };
+        var sourceImage = first.GetComponent<Image>();
+        var sourceCaption = first.GetComponentInChildren<Text>(true);
         for (int i = 0; i < buttons.Length; i++)
         {
             var button = buttons[i];
+            // 씬에 미리 저장된 세 번째 버튼도 첫 버튼과 같은 이미지와 글자색을 사용합니다.
+            var image = button.GetComponent<Image>();
+            if (image != null && sourceImage != null && button != first)
+            {
+                image.sprite = sourceImage.sprite;
+                image.overrideSprite = null;
+                image.color = sourceImage.color;
+                image.type = sourceImage.type;
+                image.preserveAspect = sourceImage.preserveAspect;
+                image.material = sourceImage.material;
+                button.targetGraphic = image;
+                button.transition = first.transition;
+                button.colors = first.colors;
+                button.spriteState = first.spriteState;
+            }
             var resolution = WindowResolutions[i];
             var caption = button.GetComponentInChildren<Text>(true);
+            if (button != first) CopySettingTextStyle(caption, sourceCaption);
             if (caption != null) caption.text = $"{resolution.x}×{resolution.y}";
             // 화면비에 맞춰 카메라를 자르는 대신 실제 출력 해상도를 바꿉니다.
             button.onClick.AddListener(() => GameSettings.SetResolution(resolution));
         }
+        if (label != null) LayoutThreeButtonRow((RectTransform)panel, label.rectTransform, new List<UButton>(buttons), 13);
     }
 
     // 해상도와 키 설정의 세 버튼을 같은 열에 놓고 행 사이 여백을 유지합니다.
     private static void LayoutThreeButtonRow(RectTransform panel, RectTransform label, List<UButton> buttons, int captionSize)
     {
-        const float padding = 6f;
-        const float gap = 8f;
-        const float labelWidth = 104f;
-        const float buttonHeight = 56f;
+        // 해상도는 숫자가 길어 이름 열의 여백을 줄이고 종이 버튼을 더 크게 배치합니다.
+        bool resolutionRow = panel.name == "GraphicSettingsWindow" && label.name == "GeneralSettingsName1" && buttons.Count == 3;
+        float padding = resolutionRow ? 2f : 6f;
+        float gap = resolutionRow ? 4f : 8f;
+        float labelWidth = resolutionRow ? 80f : 104f;
+        float buttonHeight = resolutionRow ? 72f : 56f;
         float width = (panel.rect.width - padding * 2 - labelWidth - gap * 3) / buttons.Count;
         float left = -panel.rect.width * 0.5f + padding;
         float y = label.anchoredPosition.y;
@@ -1095,6 +1116,14 @@ public sealed class MenuNavigationController : MonoBehaviour
             captionRect.anchorMax = Vector2.one;
             captionRect.offsetMin = new Vector2(8f, 6f);
             captionRect.offsetMax = new Vector2(-8f, -6f);
+            if (resolutionRow)
+            {
+                // 원본 종이 이미지의 바깥 투명 여백을 제외한 영역 안에만 숫자를 표시합니다.
+                captionRect.anchorMin = new Vector2(.18f, .25f);
+                captionRect.anchorMax = new Vector2(.82f, .70f);
+                captionRect.offsetMin = captionRect.offsetMax = Vector2.zero;
+                caption.alignment = TextAnchor.MiddleCenter;
+            }
             FitSettingsText(caption, captionSize);
         }
     }
@@ -1943,6 +1972,7 @@ private void SaveCurrentGame(int slot)
             }
             image.raycastTarget = true;
             button.targetGraphic = image;
+            if (button.GetComponent<MenuSelectionScale>() == null) button.gameObject.AddComponent<MenuSelectionScale>();
             if (buttonTemplate != null) button.colors = buttonTemplate.colors;
             // 마우스로 가리킨 버튼을 키보드 확인키로도 선택할 수 있도록 선택 상태를 통일합니다.
             var trigger = button.GetComponent<EventTrigger>();
@@ -2011,8 +2041,9 @@ private void SaveCurrentGame(int slot)
     {
         exitWarningSelected = (index + 2) % 2;
         for (int i = 0; i < exitWarningButtons.Count; i++)
-            exitWarningButtons[i].GetComponent<Outline>().enabled = i == exitWarningSelected;
+            exitWarningButtons[i].GetComponent<Outline>().enabled = false;
         EventSystem.current?.SetSelectedGameObject(null);
+        MenuSelectionScale.Select((RectTransform)exitWarningButtons[exitWarningSelected].transform);
     }
 
     private void UpdateExitWarningInput()

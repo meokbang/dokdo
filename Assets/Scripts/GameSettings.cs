@@ -17,8 +17,8 @@ public static class GameSettings
         set => Write("AutoAcceleration", value ? 1 : 0);
     }
 
-    // 환경음은 기존 소스 음량에 곱하므로 최초 100%가 종전 음량입니다.
-    public static int GetVolume(int channel) => Mathf.Clamp(Read("Volume." + channel, channel == 3 ? 100 : 50), 0, 100);
+    // 환경음을 포함한 모든 음량의 초기값은 50%이며, 직접 저장한 설정은 유지합니다.
+    public static int GetVolume(int channel) => Mathf.Clamp(Read("Volume." + channel, 50), 0, 100);
     public static void SetVolume(int channel, int value) => Write("Volume." + channel, Mathf.Clamp(value, 0, 100));
 
     public static int TextSizePercent
