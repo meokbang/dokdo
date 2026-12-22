@@ -125,7 +125,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -181,11 +181,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.25
+      value: 0.125
       objectReference: {fileID: 0}
     - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.8125
+      value: 0.625
       objectReference: {fileID: 0}
     - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
       propertyPath: m_LocalPosition.z
