@@ -30,6 +30,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -51,6 +52,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -66,14 +68,14 @@ MonoBehaviour:
     nextDialogueIdOnFinish: chief_first_player_reply
     speakerName: "\uAE40\uC11D\uB3CC(\uCD0C\uC7A5)"
     lines:
-    - "\uC774\uACF3\uC740 <color=red><b>\uC6B0\uC0B0\uB3C4</b></color>\uC57C. \uC815\uD655\uD788\uB294
-      \uC6B0\uC0B0\uB3C4\uC758 \uB3D9\uCABD\uC12C\uC774\uC9C0. \uB10C \uC5B4\uB5BB\uAC8C
-      \uC5EC\uAE30\uC5D0 \uC654\uB2C8? \uC124\uB9C8 \uB2E4\uB978 \uB098\uB77C\uC758
-      \uC5B4\uBD80\uB2C8?"
+    - "\uC774\uACF3\uC740 \uC6B0\uC0B0\uB3C4\uC57C. \uC815\uD655\uD788\uB294 \uC6B0\uC0B0\uB3C4\uC758
+      \uB3D9\uCABD\uC12C\uC774\uC9C0. \uB10C \uC5B4\uB5BB\uAC8C \uC5EC\uAE30\uC5D0
+      \uC654\uB2C8? \uC124\uB9C8 \uB2E4\uB978 \uB098\uB77C\uC758 \uC5B4\uBD80\uB2C8?"
     choicePoints: []
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -95,6 +97,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -125,6 +128,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -145,6 +149,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -171,6 +176,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: chief_cleanup
     completeQuestId: 
@@ -203,6 +209,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -224,6 +231,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -246,6 +254,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -266,6 +275,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -303,6 +313,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -323,6 +334,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -345,6 +357,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
@@ -366,6 +379,7 @@ MonoBehaviour:
     changeProgressOnFinish: 0
     progressAfterFinish: 0
     rewardRelicIndex: -1
+    rewardClimbingAxe: 0
     hideInteractionTargetOnFinish: 0
     startQuestId: 
     completeQuestId: 
