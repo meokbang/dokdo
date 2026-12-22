@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 둥지마다 독립적으로 찾아온 갈매기가 오래 머물고, 플레이어가 다가오면 도망갑니다.
+// 둥지가 화면에 들어오면 갈매기가 찾아와 머물고, 플레이어가 다가오면 도망갑니다.
 [RequireComponent(typeof(SpriteRenderer))]
 public sealed class SeagullNest : MonoBehaviour
 {
@@ -12,14 +12,10 @@ public sealed class SeagullNest : MonoBehaviour
     [SerializeField] Camera viewCamera;
     [SerializeField] Move player;
     [SerializeField] Vector2 landingOffset;
-    [Header("방문 확률과 간격")]
-    [SerializeField] Vector2 firstVisitDelay = new Vector2(4f, 24f);
-    [SerializeField] Vector2 checkInterval = new Vector2(8f, 14f);
-    [SerializeField, Range(0f, 1f)] float visitChance = .45f;
-    [Header("착지 / 휴식 / 이륙")]
+    [Tooltip("갈매기가 둥지에 앉아 있는 동안 숨기는 반짝임입니다.")]
+    [SerializeField] GameObject sparkleVisual;
+    [Header("착지")]
     [SerializeField, Min(.1f)] float approachSeconds = 2.5f;
-    [SerializeField] Vector2 restSeconds = new Vector2(300f, 600f);
-    [SerializeField, Min(.1f)] float departureSeconds = 2f;
     [Header("플레이어가 다가오면 도망가기")]
     [SerializeField, Min(.1f)] float scareDistance = 1.8f;
     [SerializeField, Min(.1f)] float fleeSeconds = .65f;
@@ -28,19 +24,20 @@ public sealed class SeagullNest : MonoBehaviour
     SpriteRenderer visitor;
     Animator visitorAnimator;
     SpriteRenderer nestRenderer;
+    readonly Plane[] viewPlanes = new Plane[6];
     Vector3 flightFrom, flightTo, flightNormal;
-    float elapsed, restingDuration, untilNextCheck, activeDepartureSeconds;
-    bool fleeing;
+    float elapsed;
+    bool wasOnScreen, arrivalRequested;
 
     Vector3 LandingPoint => transform.position + (Vector3)landingOffset;
 
     void Awake() { nestRenderer = GetComponent<SpriteRenderer>(); }
+
     void OnEnable()
     {
         phase = VisitPhase.Waiting;
-        // 각 둥지는 자기 타이머를 가지며 첫 방문도 서로 다른 시간에 확인합니다.
-        untilNextCheck = Random.Range(Mathf.Max(.1f, firstVisitDelay.x),
-            Mathf.Max(.1f, firstVisitDelay.x, firstVisitDelay.y));
+        wasOnScreen = arrivalRequested = false;
+        ShowSparkle(true);
     }
 
     void Update()
@@ -61,17 +58,19 @@ public sealed class SeagullNest : MonoBehaviour
     void Tick(float deltaTime)
     {
         deltaTime = Mathf.Max(0f, deltaTime);
+        bool onScreen = NestOnScreen();
+        if (onScreen && !wasOnScreen && phase == VisitPhase.Waiting) arrivalRequested = true;
+        if (!onScreen) arrivalRequested = false;
+        wasOnScreen = onScreen;
+
         if (phase != VisitPhase.Waiting && visitor == null) FinishVisit();
         if ((phase == VisitPhase.Arriving || phase == VisitPhase.Resting) &&
-            PlayerNear(visitor.transform.position, scareDistance)) BeginDeparture(true);
+            PlayerNear(visitor.transform.position, scareDistance)) BeginDeparture();
         switch (phase)
         {
             case VisitPhase.Waiting:
-                if (!NestOnScreen()) return;
-                untilNextCheck -= deltaTime;
-                if (untilNextCheck > 0f) return;
-                ScheduleNextCheck();
-                if (Random.value < visitChance) TryBeginVisit();
+                // 화면 밖에서는 방문하지 않고, 가까운 플레이어가 멀어지면 접근합니다.
+                if (onScreen && arrivalRequested && TryBeginVisit()) arrivalRequested = false;
                 break;
             case VisitPhase.Arriving:
                 elapsed += deltaTime;
@@ -84,16 +83,12 @@ public sealed class SeagullNest : MonoBehaviour
                 if (arrival >= 1f) Land();
                 break;
             case VisitPhase.Resting:
-                elapsed += deltaTime;
                 visitor.transform.position = LandingPoint;
-                if (elapsed >= restingDuration) BeginDeparture(false);
                 break;
             case VisitPhase.Leaving:
                 elapsed += deltaTime;
-                float departure = Mathf.Clamp01(elapsed / Mathf.Max(.1f, activeDepartureSeconds));
-                // 놀라서 도망갈 때는 지체 없이 빠르게, 평소에는 천천히 이륙합니다.
-                float movement = fleeing ? departure : departure * departure;
-                visitor.transform.position = Vector3.Lerp(flightFrom, flightTo, movement);
+                float departure = Mathf.Clamp01(elapsed / Mathf.Max(.1f, fleeSeconds));
+                visitor.transform.position = Vector3.Lerp(flightFrom, flightTo, departure);
                 if (departure >= 1f) FinishVisit();
                 break;
         }
@@ -109,9 +104,10 @@ public sealed class SeagullNest : MonoBehaviour
 
     bool NestOnScreen()
     {
-        if (viewCamera == null) return false;
-        Vector3 point = viewCamera.WorldToViewportPoint(LandingPoint);
-        return point.z > 0f && point.x > .05f && point.x < .95f && point.y > .05f && point.y < .95f;
+        if (viewCamera == null || nestRenderer == null || !nestRenderer.enabled ||
+            (viewCamera.cullingMask & (1 << gameObject.layer)) == 0) return false;
+        GeometryUtility.CalculateFrustumPlanes(viewCamera, viewPlanes);
+        return GeometryUtility.TestPlanesAABB(viewPlanes, nestRenderer.bounds);
     }
 
     bool PlayerNear(Vector3 position, float distance)
@@ -125,6 +121,7 @@ public sealed class SeagullNest : MonoBehaviour
         if (phase != VisitPhase.Waiting || visitor != null || flyingGullPrefab == null ||
             restingSprite == null || !NestOnScreen() ||
             PlayerNear(LandingPoint, scareDistance * 1.5f)) return false;
+        // 접근 방향과 날갯짓의 시작 프레임만 다르게 합니다. 방문 여부는 확률로 정하지 않습니다.
         Vector3 outward = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)) * Vector3.right;
         flightFrom = OutsidePoint(LandingPoint, outward);
         Vector3 inward = (LandingPoint - flightFrom).normalized;
@@ -138,8 +135,8 @@ public sealed class SeagullNest : MonoBehaviour
             visitorAnimator.Update(0f);
             visitorAnimator.Play(0, 0, Random.value);
         }
+        visitor.sortingLayerID = nestRenderer.sortingLayerID;
         visitor.sortingOrder = 100;
-        fleeing = false;
         elapsed = 0f;
         phase = VisitPhase.Arriving;
         return true;
@@ -151,24 +148,17 @@ public sealed class SeagullNest : MonoBehaviour
         if (visitorAnimator != null) visitorAnimator.enabled = false;
         visitor.sprite = restingSprite;
         visitor.sortingOrder = nestRenderer.sortingOrder + 1;
-        restingDuration = Random.Range(Mathf.Max(.1f, restSeconds.x), Mathf.Max(.1f, restSeconds.x, restSeconds.y));
         elapsed = 0f;
         phase = VisitPhase.Resting;
+        ShowSparkle(false);
     }
 
-    void BeginDeparture(bool startled)
+    void BeginDeparture()
     {
         flightFrom = visitor.transform.position;
-        fleeing = startled;
-        activeDepartureSeconds = startled ? fleeSeconds : departureSeconds;
-        Vector3 direction;
-        if (startled && player != null)
-        {
-            direction = flightFrom - player.transform.position;
-            direction.z = 0f;
-            direction = direction.sqrMagnitude > .0001f ? direction.normalized : visitor.transform.right;
-        }
-        else direction = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)) * Vector3.right;
+        Vector3 direction = player != null ? flightFrom - player.transform.position : visitor.transform.right;
+        direction.z = 0f;
+        direction = direction.sqrMagnitude > .0001f ? direction.normalized : visitor.transform.right;
         flightTo = OutsidePoint(flightFrom, direction);
         visitor.sortingOrder = 100;
         visitor.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
@@ -181,6 +171,8 @@ public sealed class SeagullNest : MonoBehaviour
         }
         elapsed = 0f;
         phase = VisitPhase.Leaving;
+        arrivalRequested = false;
+        ShowSparkle(true);
     }
 
     Vector3 OutsidePoint(Vector3 origin, Vector3 direction)
@@ -200,9 +192,9 @@ public sealed class SeagullNest : MonoBehaviour
         return result;
     }
 
-    void ScheduleNextCheck()
+    void ShowSparkle(bool visible)
     {
-        untilNextCheck = Random.Range(Mathf.Max(.1f, checkInterval.x), Mathf.Max(.1f, checkInterval.x, checkInterval.y));
+        if (sparkleVisual != null) sparkleVisual.SetActive(visible);
     }
 
     void FinishVisit()
@@ -211,9 +203,9 @@ public sealed class SeagullNest : MonoBehaviour
         visitor = null;
         visitorAnimator = null;
         phase = VisitPhase.Waiting;
-        fleeing = false;
+        arrivalRequested = false;
         elapsed = 0f;
-        ScheduleNextCheck();
+        ShowSparkle(true);
     }
 
     void OnDisable() { FinishVisit(); }

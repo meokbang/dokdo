@@ -110,12 +110,8 @@ MonoBehaviour:
   viewCamera: {fileID: 0}
   player: {fileID: 0}
   landingOffset: {x: 0, y: 0}
-  firstVisitDelay: {x: 4, y: 24}
-  checkInterval: {x: 8, y: 14}
-  visitChance: 0.45
+  sparkleVisual: {fileID: 0}
   approachSeconds: 2.5
-  restSeconds: {x: 300, y: 600}
-  departureSeconds: 2
   scareDistance: 1.8
   fleeSeconds: 0.65
 --- !u!58 &8370443823178361546
