@@ -1,28 +1,23 @@
-# 탑뷰 환경 갈매기
+# 측면 환경 갈매기
 
-메인게임씬의 `Ambient Seagulls` 오브젝트에서 출현을 조절합니다.
+기존 탑뷰 그림을 약간 위에서 측면을 바라보는 도트 그림으로 교체했습니다.
 
-- 6~12초 간격으로 40% 확률 판정. 출현에 성공하면 85%는 한 마리, 15%는 2~4마리 무리입니다.
-- 무리는 같은 방향과 속도로 간격을 유지하며 지나가고, 동시에 다른 무리가 겹쳐 생기지 않습니다.
-- `flockChance`: 출현 시 무리 확률, `flockSize`: 무리 마릿수 범위, `flockSpacing`: 개체 사이 간격.
-- 처음 판정은 일반 플레이 가능 시점부터 3~6초 뒤입니다.
-- 화면 위·아래·왼쪽·오른쪽 바깥에서 등장해 2초 동안 월드 좌표로 날아갑니다.
-- 비행 방향은 네 기준 방향에서 좌우 90도 범위로 고르며, 해당 진행 방향으로 갈매기를 회전시킵니다. 화면 안의 지점을 통과하고 무리 전체가 화면 밖에서 생성·제거되도록 경로를 연장합니다.
-- `checkInterval`: 확률 판정 간격, `spawnChance`: 출현 확률, `flightSeconds`: 화면을 지나는 시간.
-- 메뉴·대화 등으로 플레이어 입력이 막혀 있거나 로딩 중이면 출현 판정과 비행을 잠시 멈춥니다.
-- SpriteRenderer와 Animator만 사용하며 Canvas·콜라이더·Rigidbody는 없습니다.
+- `SeagullFlight.png`: 투명 배경 128×32, 32×32 프레임 4개. Point 필터, 32 PPU.
+- 기존 스프라이트 GUID와 프레임 번호를 유지해 프리팹과 8 FPS 반복 애니메이션의 연결을 보존합니다.
+- 화면 네 방향에서 진입하는 경로, 약 2초 통과를 기준으로 한 비행 속도와 무리 출현 확률은 기존과 같습니다.
+- 측면 그림을 360도 돌리지 않습니다. 진행 방향으로 좌우 반전하고 최대 22도 기울여 뒤집히지 않게 합니다.
+- 둥지에 가까워지면 기울기가 줄어들고, 착지 후 수평인 상태로 날아온 방향을 바라봅니다.
+- 화면에 들어온 둥지 방문, 접근 시 도주, 앉아 있는 동안 반짝임 숨기기를 유지합니다.
+- `Assets/Resources/SideViewSeagull.prefab`은 원본 갈매기 프리팹의 변형입니다. 등반 연출에서도 같은 그림과 애니메이션을 사용합니다.
 
-## 에셋
+## 제작
 
-- `SeagullFlight.png`: 투명 배경 128×32 스프라이트시트, 32×32 프레임 4개, 32 PPU, Point, 비압축.
-- `SeagullFlight.anim`: 8 FPS, 4프레임, 0.5초 반복.
-- `SeagullFlight.controller`: 날갯짓 애니메이션 상태.
-- `Seagull.prefab`: 탑뷰 월드 갈매기.
+내장 이미지 생성 도구로 승인된 측면 갈매기 미리보기를 투명한 3열×2행 그림으로 준비했습니다. Unity Texture2D API로 각 칸을 32픽셀에 맞추고 눈의 위치를 정렬했습니다. 첫 네 칸은 비행, 다섯째 칸은 오른쪽으로 앉은 모습입니다. 왼쪽은 좌우 반전을 사용합니다. 배경의 약한 잔여 알파를 제거하고 제한된 색상으로 정리했습니다.
 
-## 제작 기록
+최종 생성 프롬프트:
 
-내장 이미지 생성 도구로 **등과 양쪽 날개가 보이는 직상방 탑뷰** 이미지를 생성했습니다. Unity에서 원본의 투명도를 보존하며 프레임을 동일 중심으로 정렬하고 32픽셀 크기로 변환했습니다. 처음 생성한 측면 이미지는 사용하지 않았습니다.
+```text
+Edit target: the supplied APPROVED seagull pixel-art preview. Convert it to a usable transparent sprite sheet. Preserve the EXACT approved gull designs, colors, chunky pixel clusters, side-view perspective and six existing poses. Remove ALL gray background and ALL text completely, genuine transparent alpha, no shadows or checkerboard painted in. Re-arrange into a clean THREE COLUMN by TWO ROW sheet with SIX equally sized square cells and transparent margins. Row 1: flight frame 1 wings fully up facing right; flight frame 2 wings half down facing right; flight frame 3 wings fully down facing right. Row 2: flight frame 4 wings half up facing right; resting facing right; resting facing left. All birds have the SAME head/body size, with head/body pivot precisely at the same relative position inside every cell. Wings may extend around that body center; no cropping of wing tips. This is not a redesign: the birds must look identical to the approved preview. Clean unfiltered blocky low-resolution pixel art, nearest-neighbor look, no antialiasing, no new detail, no lettering, no dividers, no numbers, no scenery or nesting material.
+```
 
-사용한 최종 프롬프트:
-
-STRICT TOP-DOWN OVERHEAD ORTHOGRAPHIC PIXEL-ART SPRITE SHEET. The game camera looks STRAIGHT DOWN from above at the ground. Draw exactly FOUR frames of the SAME small flying SEAGULL, viewed DIRECTLY FROM ABOVE so ONLY its BACK, TOP OF HEAD, and the TOP SURFACES OF BOTH WINGS are visible. Absolutely NOT a side profile, NOT isometric, NOT three-quarter, NO visible eye, NO visible chest or underside, NO legs. Bird's beak points RIGHT (east) in EVERY frame, tail points left, its narrow spine runs horizontally across each cell, one wing projects toward top of canvas and the other toward bottom. From above a bird looks like a small horizontal white body crossing a pair of long symmetric wings. Four visibly different phases of a wingbeat: frame1 wings long wide spread, frame2 wings partly folded close, frame3 wings tightly swept close to body, frame4 wings partly spread outward again; the bird is always viewed from directly overhead, never rotate into a side view to convey wingbeat. Exactly ONE bird per cell. Four equally sized SQUARE cells in ONE HORIZONTAL ROW, sprite sheet aspect ratio FOUR TO ONE, use actual transparent alpha background. Intended final size 128x32 pixels with four 32x32 frames, chunky crisp pixel art and a limited palette: white and ivory back, pale cool-gray wing shading, charcoal wingtip feathers, tiny yellow-orange beak on right. Body/head/beak center aligned in identical positions and same size across frames for smooth loop, about 26 pixels tip-to-tip. Simple subtle dark outline matching a retro top-down island RPG. Clean native-pixel style, no antialiasing, no blur, no realistic texture, no 3D. No cast shadows, NO scenery, NO text, NO cell borders. Camera directly overhead is the single most important requirement.
+변경 전 원본과 스크립트는 작업 공간의 `.tmp/seagull-before-side-view`에 보관했습니다.

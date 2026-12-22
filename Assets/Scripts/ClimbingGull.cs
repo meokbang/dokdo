@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// 등반 연출용 픽셀 갈매기. 몸과 양 날개를 따로 그려 어깨를 중심으로 움직인다.
+// 등반 연출도 맵의 측면 갈매기 그림과 날갯짓을 공유합니다.
 public sealed class ClimbingGull : MonoBehaviour
 {
     static readonly string[] Body = {
@@ -28,6 +28,7 @@ public sealed class ClimbingGull : MonoBehaviour
         "..........#####."
     };
     Transform nearWing, farWing;
+    SpriteRenderer sharedRenderer;
     Sprite bodySprite, wingSprite;
 
     public static ClimbingGull Create(Transform owner, SpriteRenderer player, float unit)
@@ -37,6 +38,18 @@ public sealed class ClimbingGull : MonoBehaviour
         go.transform.localScale = Vector3.one * unit;
         go.transform.SetParent(owner, true);
         var bird = go.AddComponent<ClimbingGull>();
+        var sharedPrefab = Resources.Load<GameObject>("SideViewSeagull");
+        if (sharedPrefab != null)
+        {
+            var visual = Instantiate(sharedPrefab, go.transform);
+            visual.transform.localScale = Vector3.one * 1.4f;
+            bird.sharedRenderer = visual.GetComponent<SpriteRenderer>();
+            bird.sharedRenderer.sortingLayerID = player.sortingLayerID;
+            bird.sharedRenderer.sortingOrder = player.sortingOrder + 3;
+            var animator = visual.GetComponent<Animator>();
+            if (animator != null) animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+            return bird;
+        }
         bird.bodySprite = Draw(Body, new Vector2(.5f, .5f));
         bird.wingSprite = Draw(Wing, new Vector2(.95f, .32f));
         bird.Part(bird.bodySprite, player, 2);
@@ -78,6 +91,7 @@ public sealed class ClimbingGull : MonoBehaviour
 
     void Update()
     {
+        if (sharedRenderer != null) return;
         float flap = Mathf.Sin(Time.unscaledTime * 22f);
         nearWing.localRotation = Quaternion.Euler(0, 0, -12f + flap * 50f);
         farWing.localRotation = Quaternion.Euler(0, 0, -40f + flap * 37f);
@@ -85,6 +99,7 @@ public sealed class ClimbingGull : MonoBehaviour
 
     public IEnumerator Fly(Vector3 from, Vector3 to, float duration)
     {
+        SeagullSideView.Face(sharedRenderer, to - from);
         for (float elapsed = 0; elapsed < duration; elapsed += Time.unscaledDeltaTime)
         {
             float t = elapsed / duration;

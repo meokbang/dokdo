@@ -78,8 +78,8 @@ public sealed class SeagullNest : MonoBehaviour
                 float slowing = 1f - (1f - arrival) * (1f - arrival);
                 visitor.transform.position = Vector3.Lerp(flightFrom, LandingPoint, slowing) +
                     flightNormal * (Mathf.Sin(arrival * Mathf.PI) * .18f);
-                float direction = Mathf.Atan2((LandingPoint - flightFrom).y, (LandingPoint - flightFrom).x) * Mathf.Rad2Deg;
-                visitor.transform.rotation = Quaternion.Euler(0f, 0f, direction);
+                float landingTilt = 22f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.65f, 1f, arrival)));
+                SeagullSideView.Face(visitor, LandingPoint - flightFrom, landingTilt);
                 if (arrival >= 1f) Land();
                 break;
             case VisitPhase.Resting:
@@ -126,8 +126,8 @@ public sealed class SeagullNest : MonoBehaviour
         flightFrom = OutsidePoint(LandingPoint, outward);
         Vector3 inward = (LandingPoint - flightFrom).normalized;
         flightNormal = new Vector3(-inward.y, inward.x, 0f);
-        visitor = Instantiate(flyingGullPrefab, flightFrom,
-            Quaternion.Euler(0f, 0f, Mathf.Atan2(inward.y, inward.x) * Mathf.Rad2Deg), transform);
+        visitor = Instantiate(flyingGullPrefab, flightFrom, Quaternion.identity, transform);
+        SeagullSideView.Face(visitor, inward);
         visitor.name = "둥지를 찾아온 갈매기";
         visitorAnimator = visitor.GetComponent<Animator>();
         if (visitorAnimator != null)
@@ -147,6 +147,7 @@ public sealed class SeagullNest : MonoBehaviour
         visitor.transform.position = LandingPoint;
         if (visitorAnimator != null) visitorAnimator.enabled = false;
         visitor.sprite = restingSprite;
+        visitor.transform.rotation = Quaternion.identity;
         visitor.sortingOrder = nestRenderer.sortingOrder + 1;
         elapsed = 0f;
         phase = VisitPhase.Resting;
@@ -161,7 +162,7 @@ public sealed class SeagullNest : MonoBehaviour
         direction = direction.sqrMagnitude > .0001f ? direction.normalized : visitor.transform.right;
         flightTo = OutsidePoint(flightFrom, direction);
         visitor.sortingOrder = 100;
-        visitor.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+        SeagullSideView.Face(visitor, direction);
         if (visitorAnimator != null)
         {
             visitorAnimator.enabled = true;

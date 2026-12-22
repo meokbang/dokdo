@@ -102,6 +102,7 @@
     <Compile Include="Assets\Scripts\TmpFontFallbackCache.cs" />
     <Compile Include="Assets\Scripts\MapTransitionManager.cs" />
     <Compile Include="Assets\Scripts\NotebookProgress.cs" />
+    <Compile Include="Assets\Scripts\SeagullSideView.cs" />
     <Compile Include="Assets\Scripts\GameSessionManager.cs" />
     <Compile Include="Assets\Scripts\ClimbingAxeIcon.cs" />
     <Compile Include="Assets\Scripts\QuestGuideController.cs" />

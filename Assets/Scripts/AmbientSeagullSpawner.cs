@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 메인게임씬의 맵 위를 잠깐 지나가는 탑뷰 갈매기입니다. UI와 충돌판정을 사용하지 않습니다.
+// 메인게임씬의 맵 위를 잠깐 지나가는 측면 도트 갈매기입니다. UI와 충돌판정을 사용하지 않습니다.
 public sealed class AmbientSeagullSpawner : MonoBehaviour
 {
     [Header("월드 오브젝트 연결")]
@@ -88,8 +88,8 @@ public sealed class AmbientSeagullSpawner : MonoBehaviour
             int row = (i + 1) / 2;
             float side = i == 0 ? 0f : (i % 2 == 1 ? -1f : 1f);
             var offset = normal * (row * side * flockSpacing) - direction * (row * flockSpacing * .6f);
-            var gull = Instantiate(gullPrefab, start + offset, Quaternion.Euler(0f, 0f,
-                Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg), transform);
+            var gull = Instantiate(gullPrefab, start + offset, Quaternion.identity, transform);
+            SeagullSideView.Face(gull, direction);
             gull.name = count == 1 ? "지나가는 갈매기" : "갈매기 무리 " + (i + 1);
             var animator = gull.GetComponent<Animator>();
             if (animator != null)
@@ -167,6 +167,9 @@ public sealed class AmbientSeagullSpawner : MonoBehaviour
             // 카메라 자식이 아닌 월드 좌표에서 비행하며, 가운데에서만 아주 조금 휘어집니다.
             flight.renderer.transform.position = Vector3.Lerp(flight.start, flight.end, progress) +
                 flight.normal * (Mathf.Sin(progress * Mathf.PI) * flight.curve);
+            var tangent = flight.end - flight.start + flight.normal *
+                (Mathf.Cos(progress * Mathf.PI) * Mathf.PI * flight.curve);
+            SeagullSideView.Face(flight.renderer, tangent);
         }
     }
 
