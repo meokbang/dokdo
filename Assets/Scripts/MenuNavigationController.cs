@@ -46,10 +46,13 @@ public sealed class MenuNavigationController : MonoBehaviour
     private GameObject exitWarningWindow;
     private GameObject exitWarningBackdrop;
     private bool resumeViewAfterExitCancel;
+    private bool exitSaveFlowActive;
+    private Canvas exitSaveCanvas;
+    private int exitSaveCanvasOrder;
     private static MenuNavigationController exitWarningOwner;
     private static int exitWarningClosedFrame = -1;
     public static bool IsExitConfirmationBlocking =>
-        (exitWarningOwner != null && exitWarningOwner.currentWindow == Window.ExitWarning) || exitWarningClosedFrame == Time.frameCount;
+        (exitWarningOwner != null && (exitWarningOwner.currentWindow == Window.ExitWarning || exitWarningOwner.exitSaveFlowActive)) || exitWarningClosedFrame == Time.frameCount;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetExitConfirmation() { exitWarningOwner = null; exitWarningClosedFrame = -1; }
@@ -213,8 +216,8 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (RockClimbingBoard.IsTransitioning || OpeningSequence.IsRunning || ChiefDialogue.IsTransitioning || VillageDiscussionEncounter.IsAftermathRunning || PaperNote.IsBlocking) return;
         // 포획 및 복귀 연출 중에는 암전 뒤에서 메뉴가 열리지 않도록 합니다.
         if (GameplayInput.MenuPressed && RatPuzzleManager.FindFor(gameObject)?.IsCatchingPlayer == true) return;
-        if (ActionQuickSlotController.IsBlocking || NotebookController.IsBlocking || DialogueHistoryView.IsBlocking ||
-            SeaLionEncounter.IsEscaping || MapTransitionManager.IsTravelInProgress) return;
+        if (!exitSaveFlowActive && (ActionQuickSlotController.IsBlocking || NotebookController.IsBlocking || DialogueHistoryView.IsBlocking)) return;
+        if (SeaLionEncounter.IsEscaping || MapTransitionManager.IsTravelInProgress) return;
         // 불러오는 동안 Esc나 방향키로 메뉴를 조작하지 못하게 합니다.
         if (GameSessionManager.Instance != null &&
             GameSessionManager.Instance.IsLoading)
@@ -230,9 +233,9 @@ public sealed class MenuNavigationController : MonoBehaviour
         if (Time.frameCount == ignoreMenuInputFrame) return;
 
         // 대화 중에는 메뉴/뒤로가기 키가 대사 진행 또는 대화 조작에만 쓰이도록 합니다.
-        // 따라서 대화창이 열려 있는 동안에는 어떤 메뉴도 새로 열리지 않습니다.
+        // 종료 경고에서 저장을 선택한 경우에만 대화를 멈춘 채 저장 메뉴를 조작합니다.
         dialogueSystem ??= FindFirstObjectByType<DialogueSystem>(FindObjectsInactive.Include);
-        if (dialogueSystem != null && dialogueSystem.IsOpen) return;
+        if (!exitSaveFlowActive && dialogueSystem != null && dialogueSystem.IsOpen) return;
 
         // 유물창의 뒤로가기 입력으로 Menu를 연 직후에는, 키를 뗄 때까지 Submit을
         // 받지 않습니다. 스크립트 Update 실행 순서는 보장되지 않으므로 이 처리가
@@ -436,6 +439,10 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void CloseAllImmediate()
     {
         if (exitWarningOwner == this) { exitWarningOwner = null; exitWarningClosedFrame = Time.frameCount; }
+        exitSaveFlowActive = false;
+        resumeViewAfterExitCancel = false;
+        if (exitSaveCanvas != null) exitSaveCanvas.sortingOrder = exitSaveCanvasOrder;
+        exitSaveCanvas = null;
         SetActive(exitWarningBackdrop, false);
         // 모든 창과 반투명 배경을 함께 숨깁니다.
         SetActive(menu, false);
@@ -483,7 +490,7 @@ public sealed class MenuNavigationController : MonoBehaviour
             warningCanvas.overrideSorting = true;
             warningCanvas.sortingOrder = 32760;
         }
-        if (target == Window.ExitWarning) exitWarningOwner = this;
+        if (target == Window.ExitWarning || (exitSaveFlowActive && target != Window.None)) exitWarningOwner = this;
         else if (exitWarningOwner == this) { exitWarningOwner = null; exitWarningClosedFrame = Time.frameCount; }
         SetPointerVisibility(target);
         SetActive(dimmer, target != Window.None && target != Window.ExitWarning);
@@ -1908,7 +1915,7 @@ private void SaveCurrentGame(int slot)
             image.type = image.sprite != null && image.sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
             CreateExitLabel("Title", panel, new Vector2(350, 45), new Vector2(0, 150), "저장 확인", 25, template);
             CreateExitLabel("Message", panel, new Vector2(330, 150), new Vector2(0, 45),
-                "저장하지 않은 진행이 있습니다.\n\n메뉴로 돌아가 저장하시겠습니까?", 21, template);
+                "저장하지 않은 진행이 있습니다.\n\n지금 저장하시겠습니까?", 21, template);
             CreateExitLabel("Hint", panel, new Vector2(330, 65), new Vector2(0, -65),
                 "아니오를 선택하면 저장하지 않고\n타이틀로 돌아갑니다.", 16, template);
             CreateExitButton("Yes", panel, new Vector2(-85, -145), "예", art, template);
@@ -1948,14 +1955,13 @@ private void SaveCurrentGame(int slot)
         modalCanvas.sortingOrder = 32760;
         if (exitWarningWindow.GetComponent<GraphicRaycaster>() == null) exitWarningWindow.AddComponent<GraphicRaycaster>();
         var message = exitWarningWindow.transform.Find("Message")?.GetComponent<Text>();
-        if (message != null) message.text = resumeViewAfterExitCancel
-            ? "저장하지 않은 진행이 있습니다.\n\n종료를 취소하고 계속하시겠습니까?"
-            : "저장하지 않은 진행이 있습니다.\n\n메뉴로 돌아가 저장하시겠습니까?";
+        if (message != null) message.text = "저장하지 않은 진행이 있습니다.\n\n지금 저장하시겠습니까?";
         exitWarningButtons.Clear();
         var yes = exitWarningWindow.transform.Find("Yes").GetComponent<UButton>();
         var no = exitWarningWindow.transform.Find("No").GetComponent<UButton>();
         yes.onClick.RemoveListener(CancelExitWarning);
-        yes.onClick.AddListener(CancelExitWarning);
+        yes.onClick.RemoveListener(SaveFromExitWarning);
+        yes.onClick.AddListener(SaveFromExitWarning);
         no.onClick.RemoveListener(LeaveWithoutSaving);
         no.onClick.AddListener(LeaveWithoutSaving);
         exitWarningButtons.Add(yes);
@@ -2061,6 +2067,27 @@ private void SaveCurrentGame(int slot)
             keyboard.rightArrowKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
             SelectExitWarning(1 - exitWarningSelected);
         else if (GameplayInput.ConfirmPressed) exitWarningButtons[exitWarningSelected].onClick.Invoke();
+    }
+
+    private void SaveFromExitWarning()
+    {
+        if (currentWindow != Window.ExitWarning) return;
+        // 대화나 메모장에서 종료를 요청했어도 저장창을 보고 조작할 수 있게 유지합니다.
+        exitSaveFlowActive = true;
+        resumeViewAfterExitCancel = false;
+        if (exitSaveCanvas == null)
+        {
+            exitSaveCanvas = GetComponent<Canvas>();
+            if (exitSaveCanvas != null)
+            {
+                exitSaveCanvasOrder = exitSaveCanvas.sortingOrder;
+                exitSaveCanvas.sortingOrder = 32760;
+            }
+        }
+        // '예'를 누른 키로 첫 슬롯까지 즉시 저장하지 않도록 입력을 소거합니다.
+        ignoreMenuInputFrame = Time.frameCount;
+        ignoreSubmitUntilReleased = true;
+        OpenSave();
     }
 
     private void CancelExitWarning()

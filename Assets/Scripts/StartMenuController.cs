@@ -258,11 +258,8 @@ public class StartMenuController : MonoBehaviour
         if (pendingDeleteSlot != 0 || pendingStartSlot != 0)
             return;
 
-        if (GameSessionManager.Instance != null &&
-            GameSessionManager.Instance.IsLoading)
-        {
-            return;
-        }
+        // 타이틀 씬의 Start는 복귀 로딩이 끝나기 전에 실행됩니다.
+        // 화면 초기화는 항상 수행하고, 로딩 중 입력은 각 실행 함수에서 차단합니다.
         // SetActive(true)는 표시, false는 숨김입니다. 자식 오브젝트에도 적용됩니다.
         bool fromFiles = gameSelectPanel.activeSelf;
         RefreshSlots();
