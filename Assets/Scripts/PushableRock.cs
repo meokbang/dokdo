@@ -207,6 +207,11 @@ public class PushableRock : MonoBehaviour
 
     void PlayPushSound(float distance, float distancePerStep)
     {
+        if (!GameAudioSettings.PlaybackEnabled)
+        {
+            StopPushSound();
+            return;
+        }
         if (pushSoundStarted)
         {
             if (!pushAudio.isPlaying) pushAudio.UnPause();

@@ -4,6 +4,9 @@ using UnityEngine.Audio;
 /// <summary>타이틀과 게임 내 음향 설정을 공유하고 믹서 그룹의 음량을 조절합니다.</summary>
 public static class GameAudioSettings
 {
+    // 임시 재생 중지입니다. 다시 사용하려면 이 값만 true로 바꿉니다.
+    // 사용자 음량 설정은 변경하지 않습니다.
+    public static bool PlaybackEnabled => false;
     // 전체음향, 배경음악, 효과음 순서이며 저장 슬롯과 별도로 유지됩니다.
     private static readonly string[] parameters = { "MasterVolume", "MusicVolume", "EffectsVolume" };
     private static AudioMixer mixer;

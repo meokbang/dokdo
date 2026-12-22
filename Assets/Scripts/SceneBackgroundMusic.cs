@@ -11,6 +11,8 @@ public sealed class SceneBackgroundMusic : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Initialize()
     {
+        // 임시 중지 중에는 배경음악 스크립트와 소스를 생성하지 않습니다.
+        if (!GameAudioSettings.PlaybackEnabled) return;
         // 타이틀을 거치지 않고 특정 씬을 직접 실행해도 음악을 준비합니다.
         if (instance == null)
             new GameObject("Scene Background Music").AddComponent<SceneBackgroundMusic>();
@@ -18,6 +20,15 @@ public sealed class SceneBackgroundMusic : MonoBehaviour
 
     private void Awake()
     {
+        if (!GameAudioSettings.PlaybackEnabled)
+        {
+            source = GetComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.Stop();
+            source.enabled = false;
+            enabled = false;
+            return;
+        }
         if (instance != null && instance != this)
         {
             Destroy(gameObject);

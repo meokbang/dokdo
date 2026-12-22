@@ -30,10 +30,24 @@ public sealed class IslandAmbience : MonoBehaviour
     {
         source = GetComponent<AudioSource>();
         fullVolume = source.volume;
+        if (!GameAudioSettings.PlaybackEnabled)
+        {
+            source.playOnAwake = false;
+            source.Stop();
+            source.enabled = false;
+            enabled = false;
+        }
     }
 
     void OnEnable()
     {
+        if (!GameAudioSettings.PlaybackEnabled)
+        {
+            source.Stop();
+            source.enabled = false;
+            enabled = false;
+            return;
+        }
         ApplyVolume();
         ScheduleNextCheck();
     }
