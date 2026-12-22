@@ -48,6 +48,9 @@ public static class GameSettings
     public static int GetBinding(int action, int slot, int defaultKey) => Read($"Key.{action}.{slot}", defaultKey);
     public static void SaveBinding(int action, int slot, int key) => Write($"Key.{action}.{slot}", key);
 
+    public static Vector2Int Resolution => new(
+        Read("ResolutionWidth", Screen.width), Read("ResolutionHeight", Screen.height));
+
     public static void SetResolution(Vector2Int resolution)
     {
         if (resolution.x <= 0 || resolution.y <= 0) return;

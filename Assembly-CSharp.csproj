@@ -149,6 +149,7 @@
     <Compile Include="Assets\Scripts\RatController.cs" />
     <Compile Include="Assets\Scripts\GameProgressSnapshot.cs" />
     <Compile Include="Assets\Scripts\RockPushBlocker.cs" />
+    <Compile Include="Assets\Scripts\ResolutionDropdownSetting.cs" />
     <Compile Include="Assets\Scripts\VillagerWander.cs" />
     <Compile Include="Assets\Scripts\EndingCredits.cs" />
     <Compile Include="Assets\Scripts\QuestGuideState.cs" />

@@ -75,10 +75,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private UButton dialogueAutoAccelerationButton;
     private Action closeTitleSettings;
     private const int GraphicsCategoryIndex = 3;
-    private static readonly Vector2Int[] WindowResolutions =
-    {
-        new(1280, 720), new(1600, 900), new(1920, 1080)
-    };
+    private ResolutionDropdownSetting resolutionSettings;
     private Move playerMove;
     private UButton questBackButton;
     private UButton settingsBackButton;
@@ -338,6 +335,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     }
     private void OpenSettings()
     {
+        resolutionSettings?.RefreshOptions();
         SetWindow(Window.Settings);
         SelectSettingsCategory(0);
     }
@@ -346,6 +344,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     {
         closeTitleSettings = onClose;
         gameObject.SetActive(true);
+        resolutionSettings?.RefreshOptions();
         ignoreMenuInputFrame = Time.frameCount;
         SetWindow(Window.Settings);
         SelectSettingsCategory(0);
@@ -353,6 +352,7 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void UpdateSettingsInput()
     {
+        if (resolutionSettings != null && resolutionSettings.HandleInput()) return;
         if (!waitingForKeyBinding && GameplayInput.MenuPressed)
         {
             if (settingsStage == SettingsStage.Right) ReturnToSettingsMiddle();
@@ -444,6 +444,7 @@ public sealed class MenuNavigationController : MonoBehaviour
     private void CloseAllImmediate()
     {
         ResetSoundSliderRepeat();
+        resolutionSettings?.Close(false);
         if (exitWarningOwner == this) { exitWarningOwner = null; exitWarningClosedFrame = Time.frameCount; }
         exitSaveFlowActive = false;
         resumeViewAfterExitCancel = false;
@@ -469,7 +470,11 @@ public sealed class MenuNavigationController : MonoBehaviour
 
     private void SetWindow(Window target)
     {
-        if (target != Window.Settings) ResetSoundSliderRepeat();
+        if (target != Window.Settings)
+        {
+            ResetSoundSliderRepeat();
+            resolutionSettings?.Close(false);
+        }
         // 메뉴나 하위 창이 표시되는 동안 플레이 시간을 멈춥니다.
         PlayTimeManager.Instance?.SetPaused("Menu", target != Window.None);
 
@@ -865,7 +870,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         SetActive(Find("SettingsMenu/ControlSettingsWindow/Key3 (2)"), false);
         SetActive(Find("SettingsMenu/ControlSettingsWindow/Key3 (1)"), false);
         ConfigureResolutionOptions();
-        AddSettingsItem(GraphicsCategoryIndex, "GeneralSettingsName1", "Key1", "Key2", "Key3");
+        AddSettingsItem(GraphicsCategoryIndex, "GeneralSettingsName1", "Key1", "Key2");
         AddSettingsItem(GraphicsCategoryIndex, "ScreenModeLabel", "FullScreenButton", "WindowedButton");
 
         ConfigureDialogueSpeedSlider();
@@ -1086,42 +1091,13 @@ public sealed class MenuNavigationController : MonoBehaviour
         var panel = Find("SettingsMenu/GraphicSettingsWindow")?.transform;
         if (panel == null) return;
         var label = panel.Find("GeneralSettingsName1")?.GetComponent<Text>();
-        if (label != null) label.text = "해상도";
         var first = panel.Find("Key1")?.GetComponent<UButton>();
         var second = panel.Find("Key2")?.GetComponent<UButton>();
-        if (first == null || second == null) return;
-
-        var third = panel.Find("Key3")?.GetComponent<UButton>();
-        if (third == null) { third = Instantiate(first, panel); third.name = "Key3"; }
-        var buttons = new[] { first, second, third };
-        var sourceImage = first.GetComponent<Image>();
-        var sourceCaption = first.GetComponentInChildren<Text>(true);
-        for (int i = 0; i < buttons.Length; i++)
-        {
-            var button = buttons[i];
-            // 씬에 미리 저장된 세 번째 버튼도 첫 버튼과 같은 이미지와 글자색을 사용합니다.
-            var image = button.GetComponent<Image>();
-            if (image != null && sourceImage != null && button != first)
-            {
-                image.sprite = sourceImage.sprite;
-                image.overrideSprite = null;
-                image.color = sourceImage.color;
-                image.type = sourceImage.type;
-                image.preserveAspect = sourceImage.preserveAspect;
-                image.material = sourceImage.material;
-                button.targetGraphic = image;
-                button.transition = first.transition;
-                button.colors = first.colors;
-                button.spriteState = first.spriteState;
-            }
-            var resolution = WindowResolutions[i];
-            var caption = button.GetComponentInChildren<Text>(true);
-            if (button != first) CopySettingTextStyle(caption, sourceCaption);
-            if (caption != null) caption.text = $"{resolution.x}×{resolution.y}";
-            // 화면비에 맞춰 카메라를 자르는 대신 실제 출력 해상도를 바꿉니다.
-            button.onClick.AddListener(() => GameSettings.SetResolution(resolution));
-        }
-        if (label != null) LayoutThreeButtonRow((RectTransform)panel, label.rectTransform, new List<UButton>(buttons), 13);
+        if (label == null || first == null || second == null) return;
+        resolutionSettings = panel.GetComponent<ResolutionDropdownSetting>();
+        if (resolutionSettings == null) resolutionSettings = panel.gameObject.AddComponent<ResolutionDropdownSetting>();
+        resolutionSettings.Configure(first, second, panel.Find("Key3")?.GetComponent<UButton>(), label,
+            () => SelectSettingsControl(GraphicsCategoryIndex, 0, 0));
     }
 
     // 해상도와 키 설정의 세 버튼을 같은 열에 놓고 행 사이 여백을 유지합니다.
@@ -1464,7 +1440,8 @@ public sealed class MenuNavigationController : MonoBehaviour
             UButton rightButton = panel.transform.Find(buttonName)?.GetComponent<UButton>();
             if (rightButton != null) rightButtons.Add(rightButton);
         }
-        if (rightButtons.Count >= 2 && rightButtons.Count <= 3)
+        if (rightButtons.Count >= 2 && rightButtons.Count <= 3 &&
+            !(categoryIndex == GraphicsCategoryIndex && middleTextName == "GeneralSettingsName1"))
             LayoutThreeButtonRow((RectTransform)panel.transform, middleText, rightButtons,
                 categoryIndex == GraphicsCategoryIndex ? 13 : 16);
         for (int i = 0; i < rightButtons.Count; i++)
