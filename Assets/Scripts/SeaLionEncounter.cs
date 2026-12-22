@@ -92,7 +92,9 @@ public sealed class SeaLionEncounter : MonoBehaviour
             ReleasePlayer();
         }
 
-        if (player != null) MapTransitionManager.Instance.TransitionToScene(player, EndingCredits.ScenePath);
+        if (player == null || !MapTransitionManager.Instance.TransitionToScene(player, EndingCredits.ScenePath,
+            () => GetComponent<SealEndingCutscene>()?.ClearTransitionOverlay()))
+            GetComponent<SealEndingCutscene>()?.ClearTransitionOverlay();
     }
 
     IEnumerator PlayOriginalEscape()

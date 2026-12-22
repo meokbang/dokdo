@@ -1,74 +1,163 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
-/// <summary>강치 퀘스트의 접근 판정에서 호출하는 도주·추적·추락 연출입니다.</summary>
+/// <summary>강치의 도주와 주인공의 추격을 하나의 시간축으로 재생합니다.</summary>
 public sealed class SealEndingCutscene : MonoBehaviour
 {
     const int SheetColumns = 3, SheetRows = 3;
+    const float RunSpeed = 5.5f, ChaseDelay = .24f, SplashDuration = .56f;
+    // 강치의 1번 칸은 투명한 빈 이미지입니다. 점프 이미지는 달리기에 섞지 않습니다.
+    static readonly int[] SealRunFrames = { 0, 2, 3 };
+    static readonly int[] PlayerRunFrames = { 0, 1 };
     bool running;
+    Image transitionBlack;
 
     public bool CanPlay => Resources.Load<Texture2D>("Ending/SealEndingFrames") != null &&
         Resources.Load<Texture2D>("Ending/ProtagonistEndingFrames") != null;
 
-    // 강치 표시 여부와 접근 조건, 퀘스트 완료 및 크레딧 이동은 SeaLionEncounter가 관리합니다.
+    // 강치 표시 여부, 접근 조건, 퀘스트 완료와 크레딧 이동은 SeaLionEncounter가 관리합니다.
     public IEnumerator Play(Move player, SpriteRenderer seal, Vector3 shore, Vector3 sea)
     {
         if (running || player == null || seal == null || !CanPlay) yield break;
-        running = true;
         var renderer = player.GetComponent<SpriteRenderer>();
+        if (renderer == null) yield break;
+        running = true;
         var animation = player.GetComponent<PlayerSpriteAnimation>();
         var body = player.GetComponent<Rigidbody2D>();
         var playerSprite = renderer.sprite;
         var sealSprite = seal.sprite;
-        var playerRotation = player.transform.rotation;
+        var playerOrigin = player.transform.position;
+        var sealOrigin = seal.transform.position;
+        var playerColor = renderer.color;
+        var sealColor = seal.color;
+        bool playerFlip = renderer.flipX, sealFlip = seal.flipX;
+        bool playerEnabled = renderer.enabled, sealEnabled = seal.enabled;
         bool simulated = body != null && body.simulated;
-        bool sealEnabled = seal.enabled;
-        bool sealFlip = seal.flipX;
+        var interpolation = body != null ? body.interpolation : RigidbodyInterpolation2D.None;
         var sealFrames = LoadFrames("Ending/SealEndingFrames");
         var playerFrames = LoadFrames("Ending/ProtagonistEndingFrames");
-        if (body != null) body.simulated = false;
+        bool completed = false;
+        if (body != null)
+        {
+            body.interpolation = RigidbodyInterpolation2D.None;
+            body.simulated = false;
+        }
         try
         {
             animation?.SetPoseOverride(playerSprite);
-            yield return TransitionBlack();
-            seal.flipX = shore.x > seal.transform.position.x;
-            yield return MoveWithFrames(seal, sealFrames, 0, shore, .55f);
-            yield return MoveWithFrames(seal, sealFrames, 3, sea, .6f);
-            yield return Animate(seal, sealFrames, 6, .12f);
-            seal.enabled = false;
+            ClearTransitionOverlay();
+            transitionBlack = MapTransitionManager.CreateTransitionOverlay(transform);
+            yield return MapTransitionManager.Instance.FadeBlack(transitionBlack, 0f, 1f);
+            yield return new WaitForSecondsRealtime(.12f);
+            yield return MapTransitionManager.Instance.FadeBlack(transitionBlack, 1f, 0f);
 
-            yield return MoveWithFrames(renderer, playerFrames, 0, shore, .8f, animation);
-            yield return MoveWithFrames(renderer, playerFrames, 3, sea, .9f, animation, true);
-            renderer.transform.rotation = playerRotation;
-            yield return Animate(renderer, playerFrames, 6, .12f, animation);
+            float sealRun = Mathf.Clamp(Vector3.Distance(sealOrigin, shore) / RunSpeed, .45f, 1.15f);
+            float playerRun = Mathf.Clamp(Vector3.Distance(playerOrigin, shore) / RunSpeed, .55f, 1.35f);
+            const float sealJump = .5f, playerJump = .68f;
+            float duration = Mathf.Max(sealRun + sealJump + SplashDuration,
+                ChaseDelay + playerRun + playerJump + SplashDuration);
+
+            // 두 인물을 매 프레임 함께 갱신해 강치의 동작이 끝날 때까지 기다리지 않습니다.
+            for (float elapsed = 0f; ; elapsed += Time.unscaledDeltaTime)
+            {
+                UpdateActor(seal, sealFrames, sealOrigin, shore, sea, elapsed,
+                    sealRun, sealJump, false, sealColor, null);
+                if (elapsed >= ChaseDelay)
+                    UpdateActor(renderer, playerFrames, playerOrigin, shore, sea, elapsed - ChaseDelay,
+                        playerRun, playerJump, true, playerColor, animation);
+                if (elapsed >= duration) break;
+                yield return null;
+            }
+
+            // 정리 중 서 있는 모습으로 돌아가는 순간을 가리고 다음 씬의 암전으로 이어갑니다.
+            yield return MapTransitionManager.Instance.FadeBlack(transitionBlack, 0f, 1f);
+            completed = true;
         }
         finally
         {
             animation?.ClearPoseOverride();
-            if (renderer != null) renderer.sprite = playerSprite;
-            if (player != null) player.transform.rotation = playerRotation;
+            if (renderer != null)
+            {
+                renderer.sprite = playerSprite;
+                renderer.flipX = playerFlip;
+                renderer.color = playerColor;
+                renderer.enabled = playerEnabled;
+            }
             if (body != null)
             {
                 body.position = player.transform.position;
+                body.interpolation = interpolation;
                 body.simulated = simulated;
             }
             if (seal != null)
             {
                 seal.sprite = sealSprite;
-                seal.enabled = sealEnabled;
                 seal.flipX = sealFlip;
+                seal.color = sealColor;
+                seal.enabled = sealEnabled;
             }
             foreach (var frame in sealFrames) if (frame != null) Destroy(frame);
             foreach (var frame in playerFrames) if (frame != null) Destroy(frame);
+            if (!completed) ClearTransitionOverlay();
             running = false;
         }
+    }
+
+    static void UpdateActor(SpriteRenderer renderer, Sprite[] frames, Vector3 origin,
+        Vector3 shore, Vector3 sea, float elapsed, float runDuration, float jumpDuration,
+        bool human, Color color, PlayerSpriteAnimation animation)
+    {
+        var direction = (sea - shore).normalized;
+        // 출발 직전과 이륙 직후의 속도를 일치시켜 경계에서 멈추거나 튀지 않습니다.
+        var takeoffVelocity = direction * Mathf.Min(RunSpeed,
+            Vector3.Distance(shore, sea) * 1.6f / jumpDuration);
+        int frame;
+        if (elapsed < runDuration)
+        {
+            float t = Mathf.Clamp01(elapsed / runDuration);
+            renderer.transform.position = Hermite(origin, Vector3.zero, shore,
+                takeoffVelocity * runDuration, t);
+            renderer.flipX = human ? shore.x < origin.x : shore.x > origin.x;
+            var sequence = human ? PlayerRunFrames : SealRunFrames;
+            frame = sequence[Mathf.FloorToInt(elapsed * 9f) % sequence.Length];
+        }
+        else if (elapsed < runDuration + jumpDuration)
+        {
+            float t = Mathf.Clamp01((elapsed - runDuration) / jumpDuration);
+            renderer.transform.position = Hermite(shore, takeoffVelocity * jumpDuration,
+                sea, direction * .22f, t) + Vector3.up * (4f * (human ? .38f : .24f) * t * (1f - t));
+            renderer.flipX = human ? sea.x < shore.x : sea.x > shore.x;
+            // 원본에 넘어지는 자세가 있으므로 스프라이트를 다시 90도 돌리지 않습니다.
+            frame = human ? 2 + Mathf.Min(2, Mathf.FloorToInt(t * 3f)) : 4;
+        }
+        else
+        {
+            float t = Mathf.Clamp01((elapsed - runDuration - jumpDuration) / SplashDuration);
+            renderer.transform.position = sea + direction * (.18f * (1f - (1f - t) * (1f - t)));
+            frame = 5 + Mathf.Min(3, Mathf.FloorToInt(t * 4f));
+            color.a *= 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.65f, 1f, t));
+            renderer.enabled = t < 1f;
+        }
+        renderer.color = color;
+        if (renderer.sprite != frames[frame])
+        {
+            renderer.sprite = frames[frame];
+            animation?.SetPoseOverride(frames[frame]);
+        }
+    }
+
+    static Vector3 Hermite(Vector3 start, Vector3 startTangent, Vector3 end, Vector3 endTangent, float t)
+    {
+        float t2 = t * t, t3 = t2 * t;
+        return (2f * t3 - 3f * t2 + 1f) * start + (t3 - 2f * t2 + t) * startTangent +
+            (-2f * t3 + 3f * t2) * end + (t3 - t2) * endTangent;
     }
 
     static Sprite[] LoadFrames(string path)
     {
         var texture = Resources.Load<Texture2D>(path);
         if (texture == null) return new Sprite[0];
-        // 추가된 96×96 이미지는 32×32 프레임이 3열·3행으로 들어 있습니다.
         var frames = new Sprite[SheetColumns * SheetRows];
         int width = texture.width / SheetColumns, height = texture.height / SheetRows;
         for (int row = 0; row < SheetRows; row++)
@@ -79,48 +168,11 @@ public sealed class SealEndingCutscene : MonoBehaviour
         return frames;
     }
 
-    static void SetFrame(SpriteRenderer renderer, Sprite frame, PlayerSpriteAnimation animation)
+    public void ClearTransitionOverlay()
     {
-        renderer.sprite = frame;
-        animation?.SetPoseOverride(frame);
+        MapTransitionManager.RemoveTransitionOverlay(transitionBlack);
+        transitionBlack = null;
     }
 
-    static IEnumerator MoveWithFrames(SpriteRenderer renderer, Sprite[] frames, int first,
-        Vector3 destination, float duration, PlayerSpriteAnimation animation = null, bool falling = false)
-    {
-        var origin = renderer.transform.position;
-        var rotation = renderer.transform.rotation;
-        for (float elapsed = 0; elapsed < duration; elapsed += Time.unscaledDeltaTime)
-        {
-            float t = Mathf.Clamp01(elapsed / duration);
-            renderer.transform.position = Vector3.Lerp(origin, destination, t);
-            if (falling) renderer.transform.rotation = Quaternion.Slerp(rotation,
-                Quaternion.Euler(0, 0, -90), t);
-            SetFrame(renderer, frames[first + Mathf.Min(2, Mathf.FloorToInt(t * 3))], animation);
-            yield return null;
-        }
-        renderer.transform.position = destination;
-    }
-
-    static IEnumerator Animate(SpriteRenderer renderer, Sprite[] frames, int first,
-        float interval, PlayerSpriteAnimation animation = null)
-    {
-        for (int i = first; i < first + 3; i++)
-        {
-            SetFrame(renderer, frames[i], animation);
-            yield return new WaitForSecondsRealtime(interval);
-        }
-    }
-
-    IEnumerator TransitionBlack()
-    {
-        var image = MapTransitionManager.CreateTransitionOverlay(transform);
-        try
-        {
-            yield return MapTransitionManager.Instance.FadeBlack(image, 0f, 1f);
-            yield return new WaitForSecondsRealtime(.25f);
-            yield return MapTransitionManager.Instance.FadeBlack(image, 1f, 0f);
-        }
-        finally { MapTransitionManager.RemoveTransitionOverlay(image); }
-    }
+    void OnDisable() => ClearTransitionOverlay();
 }
