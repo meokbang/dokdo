@@ -78,35 +78,13 @@ public sealed class SeaLionEncounter : MonoBehaviour
             }
             alert.gameObject.SetActive(false);
 
-            var shore = restingPosition + (Vector3)shoreOffset;
-            var dive = restingPosition + (Vector3)diveOffset;
-            var swim = restingPosition + (Vector3)swimOffset;
-            seaLion.flipX = shore.x > restingPosition.x;
-
-            const float runDuration = .78f;
-            for (float elapsed = 0; elapsed < runDuration; elapsed += Time.deltaTime)
-            {
-                float t = elapsed / runDuration;
-                float stride = Mathf.Sin(t * 3f * Mathf.PI);
-                seaLion.transform.position = Vector3.Lerp(restingPosition, shore, t * t * (2f - t)) +
-                    Vector3.up * (Mathf.Abs(stride) * .16f);
-                seaLion.sprite = movingFrame != null && stride > 0f ? movingFrame : restingFrame;
-                yield return null;
-            }
-
-            seaLion.sprite = movingFrame != null ? movingFrame : restingFrame;
-            const float diveDuration = .28f;
-            for (float elapsed = 0; elapsed < diveDuration; elapsed += Time.deltaTime)
-            {
-                float t = elapsed / diveDuration;
-                seaLion.transform.position = Vector3.Lerp(shore, dive, t) +
-                    Vector3.up * (.42f * Mathf.Sin(Mathf.PI * t));
-                yield return null;
-            }
-
-            yield return Submerge(dive, swim);
-            seaLion.gameObject.SetActive(false);
-            yield return new WaitForSecondsRealtime(.3f);
+            var ending = GetComponent<SealEndingCutscene>();
+            if (ending == null) ending = gameObject.AddComponent<SealEndingCutscene>();
+            if (ending.CanPlay)
+                yield return ending.Play(player, seaLion,
+                    restingPosition + (Vector3)shoreOffset, restingPosition + (Vector3)diveOffset);
+            else
+                yield return PlayOriginalEscape();
             QuestRegistry.CompleteQuest(QuestId);
         }
         finally
@@ -115,6 +93,39 @@ public sealed class SeaLionEncounter : MonoBehaviour
         }
 
         if (player != null) MapTransitionManager.Instance.TransitionToScene(player, EndingCredits.ScenePath);
+    }
+
+    IEnumerator PlayOriginalEscape()
+    {
+        var shore = restingPosition + (Vector3)shoreOffset;
+        var dive = restingPosition + (Vector3)diveOffset;
+        var swim = restingPosition + (Vector3)swimOffset;
+        seaLion.flipX = shore.x > restingPosition.x;
+
+        const float runDuration = .78f;
+        for (float elapsed = 0; elapsed < runDuration; elapsed += Time.deltaTime)
+        {
+            float t = elapsed / runDuration;
+            float stride = Mathf.Sin(t * 3f * Mathf.PI);
+            seaLion.transform.position = Vector3.Lerp(restingPosition, shore, t * t * (2f - t)) +
+                Vector3.up * (Mathf.Abs(stride) * .16f);
+            seaLion.sprite = movingFrame != null && stride > 0f ? movingFrame : restingFrame;
+            yield return null;
+        }
+
+        seaLion.sprite = movingFrame != null ? movingFrame : restingFrame;
+        const float diveDuration = .28f;
+        for (float elapsed = 0; elapsed < diveDuration; elapsed += Time.deltaTime)
+        {
+            float t = elapsed / diveDuration;
+            seaLion.transform.position = Vector3.Lerp(shore, dive, t) +
+                Vector3.up * (.42f * Mathf.Sin(Mathf.PI * t));
+            yield return null;
+        }
+
+        yield return Submerge(dive, swim);
+        seaLion.gameObject.SetActive(false);
+        yield return new WaitForSecondsRealtime(.3f);
     }
 
     IEnumerator Submerge(Vector3 entry, Vector3 exit)
