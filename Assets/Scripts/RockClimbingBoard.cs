@@ -228,9 +228,13 @@ public sealed class RockClimbingBoard : MonoBehaviour
         CompleteTransition();
     }
 
-    void RemoveGull()
+    void RemoveGull(bool immediate = false)
     {
-        if (gull != null) Destroy(gull.gameObject);
+        if (gull != null)
+        {
+            if (immediate) Destroy(gull.gameObject);
+            else gull.DepartAndRemove();
+        }
         gull = null;
     }
 
@@ -324,7 +328,7 @@ public sealed class RockClimbingBoard : MonoBehaviour
     void OnDisable()
     {
         StopAllCoroutines();
-        RemoveGull();
+        RemoveGull(true);
         MapTransitionManager.RemoveTransitionOverlay(black);
         black = null;
         if (player != null)

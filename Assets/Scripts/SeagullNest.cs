@@ -1,6 +1,7 @@
 using UnityEngine;
 
 // 둥지가 화면에 들어오면 갈매기가 찾아와 머물고, 플레이어가 다가오면 도망갑니다.
+[DefaultExecutionOrder(100)]
 [RequireComponent(typeof(SpriteRenderer))]
 public sealed class SeagullNest : MonoBehaviour
 {
@@ -87,11 +88,16 @@ public sealed class SeagullNest : MonoBehaviour
                 break;
             case VisitPhase.Leaving:
                 elapsed += deltaTime;
-                float departure = Mathf.Clamp01(elapsed / Mathf.Max(.1f, fleeSeconds));
-                visitor.transform.position = Vector3.Lerp(flightFrom, flightTo, departure);
-                if (departure >= 1f) FinishVisit();
+                float departure = elapsed / Mathf.Max(.1f, fleeSeconds);
+                visitor.transform.position = Vector3.LerpUnclamped(flightFrom, flightTo, departure);
                 break;
         }
+    }
+
+    void LateUpdate()
+    {
+        if (phase == VisitPhase.Leaving && elapsed >= fleeSeconds && visitor != null &&
+            !SeagullSideView.IsOnScreen(viewCamera, visitor)) FinishVisit();
     }
 
     public bool TryExamine(Move examiner)

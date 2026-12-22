@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 // 등반 연출도 맵의 측면 갈매기 그림과 날갯짓을 공유합니다.
+[DefaultExecutionOrder(100)]
 public sealed class ClimbingGull : MonoBehaviour
 {
     static readonly string[] Body = {
@@ -30,6 +31,9 @@ public sealed class ClimbingGull : MonoBehaviour
     Transform nearWing, farWing;
     SpriteRenderer sharedRenderer;
     Sprite bodySprite, wingSprite;
+    bool departing;
+    Vector3 departureVelocity = Vector3.right * 8f;
+    SpriteRenderer[] departureRenderers;
 
     public static ClimbingGull Create(Transform owner, SpriteRenderer player, float unit)
     {
@@ -91,6 +95,7 @@ public sealed class ClimbingGull : MonoBehaviour
 
     void Update()
     {
+        if (departing) transform.position += departureVelocity * Time.unscaledDeltaTime;
         if (sharedRenderer != null) return;
         float flap = Mathf.Sin(Time.unscaledTime * 22f);
         nearWing.localRotation = Quaternion.Euler(0, 0, -12f + flap * 50f);
@@ -99,14 +104,33 @@ public sealed class ClimbingGull : MonoBehaviour
 
     public IEnumerator Fly(Vector3 from, Vector3 to, float duration)
     {
+        if ((to - from).sqrMagnitude > .0001f)
+            departureVelocity = (to - from) / Mathf.Max(.1f, duration);
         SeagullSideView.Face(sharedRenderer, to - from);
-        for (float elapsed = 0; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        for (float elapsed = 0; !departing && elapsed < duration; elapsed += Time.unscaledDeltaTime)
         {
             float t = elapsed / duration;
             transform.position = Vector3.Lerp(from, to, t) + Vector3.up * (.45f * Mathf.Sin(t * Mathf.PI));
             yield return null;
         }
-        transform.position = to;
+        if (!departing) transform.position = to;
+    }
+
+    public void DepartAndRemove()
+    {
+        if (departing) return;
+        departing = true;
+        transform.SetParent(null, true);
+        departureRenderers = GetComponentsInChildren<SpriteRenderer>();
+        SeagullSideView.Face(sharedRenderer, departureVelocity);
+    }
+
+    void LateUpdate()
+    {
+        if (!departing) return;
+        foreach (var renderer in departureRenderers)
+            if (SeagullSideView.IsOnScreen(Camera.main, renderer)) return;
+        Destroy(gameObject);
     }
 
     void OnDestroy()

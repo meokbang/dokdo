@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 메인게임씬의 맵 위를 잠깐 지나가는 측면 도트 갈매기입니다. UI와 충돌판정을 사용하지 않습니다.
+[DefaultExecutionOrder(100)]
 public sealed class AmbientSeagullSpawner : MonoBehaviour
 {
     [Header("월드 오브젝트 연결")]
@@ -157,19 +158,28 @@ public sealed class AmbientSeagullSpawner : MonoBehaviour
             var flight = flights[i];
             if (flight.renderer == null) { flights.RemoveAt(i); continue; }
             flight.elapsed += Mathf.Max(0f, deltaTime);
-            float progress = Mathf.Clamp01(flight.elapsed / flight.duration);
-            if (progress >= 1f)
-            {
-                Destroy(flight.renderer.gameObject);
-                flights.RemoveAt(i);
-                continue;
-            }
-            // 카메라 자식이 아닌 월드 좌표에서 비행하며, 가운데에서만 아주 조금 휘어집니다.
-            flight.renderer.transform.position = Vector3.Lerp(flight.start, flight.end, progress) +
-                flight.normal * (Mathf.Sin(progress * Mathf.PI) * flight.curve);
+            float progress = flight.elapsed / Mathf.Max(.1f, flight.duration);
             var tangent = flight.end - flight.start + flight.normal *
-                (Mathf.Cos(progress * Mathf.PI) * Mathf.PI * flight.curve);
+                (Mathf.Cos(Mathf.Min(1f, progress) * Mathf.PI) * Mathf.PI * flight.curve);
+            // 시간이 끝나도 보이고 있으면 마지막 비행 속도로 화면 밖까지 계속 갑니다.
+            flight.renderer.transform.position = progress < 1f
+                ? Vector3.LerpUnclamped(flight.start, flight.end, progress) +
+                    flight.normal * (Mathf.Sin(progress * Mathf.PI) * flight.curve)
+                : flight.end + tangent * (progress - 1f);
             SeagullSideView.Face(flight.renderer, tangent);
+        }
+    }
+
+    void LateUpdate()
+    {
+        // CameraFollow가 이동한 뒤 실제 게임 카메라에 보이는지 확인합니다.
+        for (int i = flights.Count - 1; i >= 0; i--)
+        {
+            var flight = flights[i];
+            if (flight.renderer == null) { flights.RemoveAt(i); continue; }
+            if (flight.elapsed < flight.duration || SeagullSideView.IsOnScreen(viewCamera, flight.renderer)) continue;
+            Destroy(flight.renderer.gameObject);
+            flights.RemoveAt(i);
         }
     }
 
