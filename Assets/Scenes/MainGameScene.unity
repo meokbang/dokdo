@@ -24920,6 +24920,72 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1001 &210821051
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1333144356}
+    m_Modifications:
+    - target: {fileID: 4790193657621359015, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_SortingOrder
+      value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.71875
+      objectReference: {fileID: 0}
+    - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.859375
+      objectReference: {fileID: 0}
+    - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6142229905567709264, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+      propertyPath: m_Name
+      value: "\uC0C1\uD638\uC791\uC6A9 \uBC18\uC9DD\uC784"
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+--- !u!4 &210821052 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5710967987781129409, guid: 1b03ee45c307f034da72f9881f74a9c3, type: 3}
+  m_PrefabInstance: {fileID: 210821051}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &210933006
 GameObject:
   m_ObjectHideFlags: 0
@@ -188540,9 +188606,10 @@ GameObject:
   m_Component:
   - component: {fileID: 1333144356}
   - component: {fileID: 1333144357}
+  - component: {fileID: 1333144358}
   m_Layer: 0
   m_Name: "\uD55C\uAD6D\uB839\uBC14\uC704"
-  m_TagString: Untagged
+  m_TagString: Interactable
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -188559,7 +188626,8 @@ Transform:
   m_LocalPosition: {x: -25.34375, y: 42.1875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 210821052}
   m_Father: {fileID: 1751671067}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1333144357
@@ -188621,6 +188689,52 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!61 &1333144358
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1333144355}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 1.90625}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0}
+    oldSize: {x: 2.875, y: 3.8125}
+    newSize: {x: 2.875, y: 3.8125}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 2.875, y: 3.8125}
+  m_EdgeRadius: 0
 --- !u!1 &1333229879
 GameObject:
   m_ObjectHideFlags: 0
@@ -305270,7 +305384,8 @@ MonoBehaviour:
   openingSpeaker: "\uD50C\uB808\uC774\uC5B4"
   openingLine: "\uC5B4 \uC5EC\uAE34 \uB3C5\uB3C4?!"
   topics:
-  - title: "\uB3C5\uB3C4"
+  - number: 0
+    title: "\uB3C5\uB3C4"
     notes:
     - title: "\uB0AF\uC775\uC740 \uC12C"
       description: "\uC5EC\uAE30\uB294 \uC544\uB9C8 \uB3C5\uB3C4\uC778 \uAC83 \uAC19\uC544"
@@ -305302,7 +305417,8 @@ MonoBehaviour:
       additionalDescription: 
       additionalUnlockCondition: 
       additionalUnlocked: 0
-  - title: "\uC65C \uC774\uACF3\uC5D0 \uC654\uB294\uAC00"
+  - number: 0
+    title: "\uC65C \uC774\uACF3\uC5D0 \uC654\uB294\uAC00"
     notes:
     - title: "\uB9C8\uC9C0\uB9C9 \uAE30\uC5B5"
       description: "\uBD84\uBA85 \uD559\uAD50\uC5D0\uC11C \uACF5\uBD80\uD558\uACE0
@@ -305321,7 +305437,8 @@ MonoBehaviour:
       additionalDescription: 
       additionalUnlockCondition: 
       additionalUnlocked: 0
-  - title: "\uC65C \uB098\uC05C \uC5B4\uBD80\uB4E4\uC774 \uB3C5\uB3C4\uC5D0 \uB4E4\uC5B4\uC624\uB294\uAC78\uAE4C?"
+  - number: 0
+    title: "\uC65C \uB098\uC05C \uC5B4\uBD80\uB4E4\uC774 \uB3C5\uB3C4\uC5D0 \uB4E4\uC5B4\uC624\uB294\uAC78\uAE4C?"
     notes:
     - title: "\uB098\uC05C \uC5B4\uBD80\uB4E4\uC758 \uBAA9\uC801"
       description: "\uB3C5\uB3C4\uC758 \uC5B4\uB958\uB97C \uC7A1\uC544\uC11C \uD314\uAE30
@@ -305332,7 +305449,8 @@ MonoBehaviour:
       additionalDescription: 
       additionalUnlockCondition: 
       additionalUnlocked: 0
-  - title: "\uB0B4 \uB2A5\uB825\uC740 \uBB50\uC9C0?"
+  - number: 0
+    title: "\uB0B4 \uB2A5\uB825\uC740 \uBB50\uC9C0?"
     notes:
     - title: "\uBC14\uB2E4\uC5D0\uC11C \uC0B4\uC544\uB0A8\uC740 \uC774\uC720"
       description: "\uBC14\uB2E4\uC5D0 \uBE60\uC84C\uB294\uB370\uB3C4 \uC5B4\uB5BB\uAC8C
@@ -305361,7 +305479,8 @@ MonoBehaviour:
       additionalDescription: 
       additionalUnlockCondition: 
       additionalUnlocked: 0
-  - title: "\uC0BC\uAD6D\uC0AC\uAE30\uAC00 \uBB50\uC9C0?"
+  - number: 9
+    title: "\uB3C5\uB3C4\uC758 \uC5ED\uC0AC"
     notes:
     - title: "\uC0BC\uAD6D\uC0AC\uAE30"
       description: "12\uC138\uAE30\uC5D0 \uC6B0\uC0B0\uB3C4\uB97C \uC2E0\uB77C\uAC00
@@ -305373,7 +305492,19 @@ MonoBehaviour:
       additionalDescription: 
       additionalUnlockCondition: 
       additionalUnlocked: 0
-  - title: "\uB3C5\uB3C4\uC758 \uC790\uC5F0\uD658\uACBD"
+    - title: "\uBC14\uC704\uC5D0 \uC0C8\uAE34 \uD55C\uAD6D\uB839"
+      description: "\uD55C\uAD6D\uB839\uC740 \uB300\uD55C\uBBFC\uAD6D\uC758 \uC601\uD1A0\uB77C\uB294
+        \uB73B\uC774\uC57C. \uC5ED\uC0AC \uC2DC\uAC04\uC5D0 1954\uB144 \uB3C5\uB3C4\uC758\uC6A9\uC218\uBE44\uB300
+        \uB4F1\uC774 \uB3C5\uB3C4\uB97C \uC9C0\uD0A4\uB824\uB294 \uB73B\uC744 \uB2F4\uC544
+        \uBC14\uC704\uC5D0 \uC0C8\uAE34 \uAE00\uC528\uB77C\uACE0 \uBC30\uC6E0\uC5B4."
+      unlockCondition: "\uD55C\uAD6D\uB839\uBC14\uC704 \uC870\uC0AC \uB300\uD654\uB97C
+        \uB05D\uAE4C\uC9C0 \uC77D\uC5C8\uC744 \uB54C"
+      unlocked: 0
+      additionalDescription: 
+      additionalUnlockCondition: 
+      additionalUnlocked: 0
+  - number: 0
+    title: "\uB3C5\uB3C4\uC758 \uC790\uC5F0\uD658\uACBD"
     notes:
     - title: "\uC804\uCC28\uB97C \uB2EE\uC740 \uBC14\uC704"
       description: "\uC804\uCC28\uBC14\uC704\uB294 \uC9C4\uC9DC \uC804\uCC28\uCC98\uB7FC
@@ -305391,7 +305522,34 @@ MonoBehaviour:
       additionalDescription: 
       additionalUnlockCondition: 
       additionalUnlocked: 0
-  - title: "\uB3C5\uB3C4\uC758 \uC790\uC6D0"
+    - title: "\uAD2D\uC774\uAC08\uB9E4\uAE30\uC758 \uB465\uC9C0"
+      description: "\uB465\uC9C0\uC5D0\uC11C \uAD2D\uC774\uAC08\uB9E4\uAE30\uC758
+        \uC54C\uC744 \uBC1C\uACAC\uD588\uC5B4. \uC6B8\uC74C\uC18C\uB9AC\uAC00 \uACE0\uC591\uC774
+        \uAC19\uC544\uC11C \uC774\uB7F0 \uC774\uB984\uC774 \uBD99\uC5C8\uB2E4\uACE0
+        \uD574. \uB3C5\uB3C4\uB294 \uAD2D\uC774\uAC08\uB9E4\uAE30\uAC00 \uC54C\uC744
+        \uB0B3\uACE0 \uC0C8\uB07C\uB97C \uD0A4\uC6B0\uB294 \uACF3\uC774\uAD6C\uB098."
+      unlockCondition: "\uCC98\uC74C \uB465\uC9C0 \uC870\uC0AC \uB300\uD654\uB97C
+        \uB05D\uB0B4\uACE0 \uAD2D\uC774\uAC08\uB9E4\uAE30\uC758 \uC54C\uC744 \uD68D\uB4DD\uD588\uC744
+        \uB54C"
+      unlocked: 0
+      additionalDescription: 
+      additionalUnlockCondition: 
+      additionalUnlocked: 0
+    - title: "\uC12C\uAD34\uBD88\uB098\uBB34\uC758 \uC5F4\uB9E4"
+      description: "\uBE68\uAC04 \uC5F4\uB9E4\uAC00 \uB2EC\uB9B0 \uC774 \uB098\uBB34\uB294
+        \uC12C\uAD34\uBD88\uB098\uBB34\uAD6C\uB098. \uC6B8\uB989\uB3C4\uC640 \uB3C5\uB3C4\uC5D0\uC11C
+        \uBCFC \uC218 \uC788\uB294 \uC6B0\uB9AC\uB098\uB77C \uACE0\uC720 \uC2DD\uBB3C\uC774\uB798.
+        \uC5F4\uB9E4\uB294 \uB9DB\uC788\uC5B4 \uBCF4\uC600\uB294\uB370\u2026 \uB2E4\uC2DC
+        \uBA39\uACE0 \uC2F6\uC9C0\uB294 \uC54A\uB2E4."
+      unlockCondition: "\uCCAB \uC0C1\uD638\uC791\uC6A9 \uB300\uD654\uB97C \uB05D\uB0B4\uACE0
+        \uC12C\uAD34\uBD88\uB098\uBB34\uC758 \uC5F4\uB9E4\uB97C \uD68D\uB4DD\uD588\uC744
+        \uB54C"
+      unlocked: 0
+      additionalDescription: 
+      additionalUnlockCondition: 
+      additionalUnlocked: 0
+  - number: 0
+    title: "\uB3C5\uB3C4\uC758 \uC790\uC6D0"
     notes:
     - title: "\uB3C5\uB3C4\uC758 \uB3CC"
       description: "\uB3C5\uB3C4\uC758 \uB3CC\uC740 \uC804\uBD80 \uD654\uC0B0\uC554\uC73C\uB85C
@@ -305423,7 +305581,8 @@ MonoBehaviour:
         \uADF8\uB7EC\uB098\uBD10"
       additionalUnlockCondition: "\uC11C\uBE0C \uD018\uC2A4\uD2B8\uB97C \uD074\uB9AC\uC5B4\uD558\uACE0"
       additionalUnlocked: 0
-  - title: "\uB3C5\uB3C4\uC758 \uC8FC\uBBFC"
+  - number: 0
+    title: "\uB3C5\uB3C4\uC758 \uC8FC\uBBFC"
     notes:
     - title: "\uC12C\uC5D0\uC11C \uB9CC\uB09C \uC0AC\uB78C\uB4E4"
       description: "\uB3C5\uB3C4\uC5D0 \uC0AC\uB78C\uC774 \uC5B4\uB5BB\uAC8C \uC788\uB294\uAC70\uC9C0?"

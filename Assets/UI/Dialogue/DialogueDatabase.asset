@@ -670,3 +670,31 @@ MonoBehaviour:
     startQuestId: 
     completeQuestId: 
     cleanupQuestId: 
+  - objectName: "\uD55C\uAD6D\uB839\uBC14\uC704"
+    dialogueId: korean_territory_rock_observation
+    branchOnly: 0
+    requiredProgress: -1
+    requiredQuestId: 
+    requiredQuestState: 0
+    requiredCleanupRemaining: -1
+    narration: 0
+    nextDialogueIdOnFinish: 
+    speakerName: "\uD50C\uB808\uC774\uC5B4"
+    lines:
+    - "\uBC14\uC704\uC5D0 \u2018\uD55C\uAD6D\uB839\u2019\uC774\uB77C\uACE0 \uC0C8\uACA8\uC838
+      \uC788\uB124."
+    - "\uC5ED\uC0AC \uC2DC\uAC04\uC5D0 \uBC30\uC6B4 \uC801 \uC788\uC5B4. 1954\uB144\uC5D0
+      \uB3C5\uB3C4\uC758\uC6A9\uC218\uBE44\uB300 \uB4F1\uC774 \uC0C8\uAE34 \uAE00\uC528\uC600\uC9C0."
+    - "\uB3C5\uB3C4\uAC00 \uB300\uD55C\uBBFC\uAD6D\uC758 \uC601\uD1A0\uB77C\uB294
+      \uAC78 \uC54C\uB9AC\uAE30 \uC704\uD574 \uC0C8\uACBC\uB2E4\uACE0 \uBC30\uC6E0\uC5B4."
+    - "(\uC774 \uC12C\uC744 \uC9C0\uD0A4\uB824\uB358 \uC0AC\uB78C\uB4E4\uC758 \uB9C8\uC74C\uC774
+      \uB2F4\uACA8 \uC788\uB294 \uAC70\uAD6C\uB098.)"
+    choicePoints: []
+    changeProgressOnFinish: 0
+    progressAfterFinish: 0
+    rewardRelicIndex: -1
+    rewardClimbingAxe: 0
+    hideInteractionTargetOnFinish: 0
+    startQuestId: 
+    completeQuestId: 
+    cleanupQuestId: 

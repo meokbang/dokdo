@@ -23,6 +23,8 @@ public class NotebookController : MonoBehaviour
     [System.Serializable]
     public class Topic
     {
+        [Tooltip("표시할 카테고리 번호입니다. 0이면 기존 순서를 사용합니다.")]
+        public int number;
         public string title;
         public Note[] notes;
         public int KnownCount
@@ -64,8 +66,9 @@ public class NotebookController : MonoBehaviour
                 new Note { title = "시간을 넘는 능력", description = "원하는 시간대를 생각하면 그 시간대로 이동할 수 있구나", unlockCondition = "시간이동으로 19세기로 돌아왔을 때" },
                 new Note { title = "장소를 정하는 능력", description = "원하는 장소까지 생각하면 그 장소로도 이동할 수 있구나", unlockCondition = "나중에 3챕터에서" }
             } },
-            new Topic { title = "삼국사기가 뭐지?", notes = new[] {
-                new Note { title = "삼국사기", description = "12세기에 우산도를 신라가 복속시켰다는 내용이 있으니 옛날 사람들이 12세기부터 독도를 인지하고 있었구나", unlockCondition = "삼국사기를 얻고" }
+            new Topic { number = 9, title = "독도의 역사", notes = new[] {
+                new Note { title = "삼국사기", description = "12세기에 우산도를 신라가 복속시켰다는 내용이 있으니 옛날 사람들이 12세기부터 독도를 인지하고 있었구나", unlockCondition = "삼국사기를 얻고" },
+                new Note { title = "바위에 새긴 한국령", description = "한국령은 대한민국의 영토라는 뜻이야. 역사 시간에 1954년 독도의용수비대 등이 독도를 지키려는 뜻을 담아 바위에 새긴 글씨라고 배웠어.", unlockCondition = "한국령바위 조사 대화를 끝까지 읽었을 때" }
             } },
             new Topic { title = "독도의 자연환경", notes = new[] {
                 new Note { title = "전차를 닮은 바위", description = "전차바위는 진짜 전차처럼 생겨서 전차바위구나", unlockCondition = "전차바위와 상호작용하면" },
@@ -430,13 +433,20 @@ public class NotebookController : MonoBehaviour
         image.raycastTarget = false;
     }
 
+    int TopicNumber(int index) => topics[index].number > 0 ? topics[index].number : index + 1;
+
     void ApplyDefaultNoteTitles()
     {
-        // 기존 씬의 본문과 순서를 유지하고, 6번 주제에 새로 추가된 칸만 보충합니다.
+        // 저장 키와 원의 위치는 유지하고, 옛 5번을 표시 번호 9번 역사로 교체합니다.
         var defaults = CreateDefaultTopics();
         for (int i = 0; i < topics.Length && i < defaults.Length; i++)
         {
-            if (i == 5 && topics[i].notes.Length < defaults[i].notes.Length)
+            if (i == NotebookProgress.HistoryTopicIndex)
+            {
+                topics[i].number = defaults[i].number;
+                topics[i].title = defaults[i].title;
+            }
+            if ((i == 5 || i == NotebookProgress.HistoryTopicIndex) && topics[i].notes.Length < defaults[i].notes.Length)
             {
                 int existingCount = topics[i].notes.Length;
                 System.Array.Resize(ref topics[i].notes, defaults[i].notes.Length);
@@ -523,7 +533,7 @@ public class NotebookController : MonoBehaviour
         connections = Rect("TopicConnections", paper, Vector2.zero, Vector2.zero);
         for (int i = 0; i < topics.Length; i++)
         {
-            var node = Rect("NoteTopic " + (i + 1), paper, Vector2.zero, Vector2.zero);
+            var node = Rect("NoteTopic " + TopicNumber(i), paper, Vector2.zero, Vector2.zero);
             topicNodes[i] = node;
             node.anchorMin = node.anchorMax = anchors[i];
             if (i == 1) node.anchoredPosition = new Vector2(450, 0);
@@ -534,7 +544,7 @@ public class NotebookController : MonoBehaviour
             else if (i == 7) node.anchoredPosition = new Vector2(-450, 0);
             float titleWidth = i == 2 || i == 4 ? 480f : 400f;
             var heading = Label("TopicTitle", node, new Vector2(titleWidth, 76), new Vector2(0, 164), 26);
-            heading.text = (i + 1) + ". " + topics[i].title;
+            heading.text = topics[i].title;
             heading.alignment = TextAlignmentOptions.Center;
             circles[i] = Rect("NoteCircle", node, new Vector2(112, 112), Vector2.zero);
             var image = circles[i].gameObject.AddComponent<UnityEngine.UI.Image>();

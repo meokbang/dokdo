@@ -5,10 +5,12 @@ using UnityEngine;
 /// <summary>메모의 해금과 읽음 상태를 씬 이동 동안 유지합니다.</summary>
 public static class NotebookProgress
 {
+    // 9번 역사 카테고리는 옛 5번의 저장 슬롯을 재사용해 기존 기록을 보존합니다.
+    public const int HistoryTopicIndex = 4;
     static readonly HashSet<int> unlocked = new HashSet<int>();
     static readonly HashSet<int> read = new HashSet<int>();
     static readonly HashSet<int> drawnTopics = new HashSet<int>();
-    static readonly int[] entryCounts = { 4, 2, 1, 3, 1, 4, 3, 2 };
+    static readonly int[] entryCounts = { 4, 2, 1, 3, 2, 4, 3, 2 };
     public static event Action Changed;
     public static event Action ContentAdded;
     public static event Action NotificationsCleared;
@@ -73,6 +75,7 @@ public static class NotebookProgress
     {
         if (id == "chief_first_cleanup_request") HeardFishingReason();
         else if (id == "tank_rock_observation") Unlock(5, 0);
+        else if (id == "korean_territory_rock_observation") Unlock(HistoryTopicIndex, 1);
     }
     public static void AcquiredEvidence(int index)
     {
@@ -80,7 +83,7 @@ public static class NotebookProgress
         else if (index == 1) Unlock(6, 1);
         else if (index == 5) Unlock(5, 2); // 괭이갈매기의 알
         else if (index == RelicInventoryController.HoneysuckleFruitRelicIndex) Unlock(5, 3);
-        else if (index == StorageBookState.SamguksagiRelicIndex) Unlock(4, 0);
+        else if (index == StorageBookState.SamguksagiRelicIndex) Unlock(HistoryTopicIndex, 0);
     }
 
     public static void ReconcileExistingProgress()
