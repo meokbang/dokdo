@@ -5,6 +5,30 @@ using UnityEngine;
 public sealed class HoneysuckleInteraction : MonoBehaviour
 {
     [SerializeField] DialogueDatabase dialogueDatabase;
+    [SerializeField] Sprite harvestedSprite;
+    SpriteRenderer treeRenderer;
+    Sprite originalSprite;
+    bool? showingHarvested;
+
+    void Awake()
+    {
+        treeRenderer = GetComponent<SpriteRenderer>();
+        originalSprite = treeRenderer.sprite;
+        if (harvestedSprite == null) harvestedSprite = Resources.Load<Sprite>("HoneysuckleHarvested");
+        RefreshAppearance();
+    }
+
+    void OnEnable() { if (treeRenderer != null) RefreshAppearance(); }
+    void LateUpdate() => RefreshAppearance();
+
+    void RefreshAppearance()
+    {
+        bool harvested = RelicInventoryController.IsOwned(RelicInventoryController.HoneysuckleFruitRelicIndex);
+        if (showingHarvested == harvested) return;
+        showingHarvested = harvested;
+        treeRenderer.sprite = harvested && harvestedSprite != null ? harvestedSprite : originalSprite;
+        InteractionSparkle.RefreshTarget(gameObject);
+    }
 
     public bool TryTaste(Move player)
     {
