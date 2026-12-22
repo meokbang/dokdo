@@ -111,6 +111,7 @@ MonoBehaviour:
   player: {fileID: 0}
   landingOffset: {x: 0, y: 0}
   sparkleVisual: {fileID: 0}
+  examinationDialogue: {fileID: 11400000, guid: f4f10448fb6f5564fa12f859cb03de9a, type: 2}
   approachSeconds: 2.5
   scareDistance: 1.8
   fleeSeconds: 0.65
