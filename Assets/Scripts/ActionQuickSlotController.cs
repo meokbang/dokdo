@@ -15,6 +15,8 @@ public sealed class ActionQuickSlotController : MonoBehaviour
     int openedFrame;
     RectTransform wheel;
     GameObject notebookUnreadBadge;
+    [Tooltip("행동창에 시간대 변경을 표시합니다.")]
+    [SerializeField] bool showTimePeriodAction;
     bool timeMenuOpen, timeTransitionRunning;
     GameObject timeFadeCanvas;
     [SerializeField, Min(0.05f)] float timeFadeDuration = 0.4f;
@@ -34,8 +36,9 @@ public sealed class ActionQuickSlotController : MonoBehaviour
     public bool NoiseUnlocked => ChiefDialogue.Progress >= ChiefDialogue.Stage.GlovesGiven;
     bool NotebookAvailable => notebookButton != null && NotebookController.FindFor(gameObject)?.IsReady == true;
     public bool InRatPuzzle => player != null && ratPuzzleArea != null && ratPuzzleArea.OverlapPoint(player.transform.position);
-    // 오른쪽 행동을 현재 사용할 수 없으면 시간대 변경을 대신 제공합니다.
+    // 퍼즐에서 사용할 수 있는 소음 행동만 표시하고 시간대 변경은 기본으로 숨깁니다.
     public bool RightActionAvailable => NoiseUnlocked && InRatPuzzle && puzzle != null && !puzzle.IsCatchingPlayer;
+    bool RightSlotAvailable => RightActionAvailable || showTimePeriodAction;
 
     sealed class ButtonView
     {
@@ -128,8 +131,8 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         RefreshNotebookNotice();
         FitWheel();
         lookButton.gameObject.SetActive(timeMenuOpen || LookUnlocked);
-        noiseButton.gameObject.SetActive(true);
-        noiseButton.interactable = true;
+        noiseButton.gameObject.SetActive(timeMenuOpen || RightSlotAvailable);
+        noiseButton.interactable = timeMenuOpen || RightSlotAvailable;
         if (notebookButton != null) notebookButton.gameObject.SetActive(timeMenuOpen || NotebookAvailable);
         emptyText.gameObject.SetActive(false);
         lookView.Show(timeMenuOpen ? "시간대 1" : "살펴보기", timeMenuOpen);
@@ -143,6 +146,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         }
         statusText.text = "방향키 선택 · 확인키 실행 · 마우스 클릭\nC / ESC 닫기";
         if (!timeMenuOpen && (selectedSlot == 0 && !LookUnlocked ||
+            selectedSlot == 1 && !RightSlotAvailable ||
             selectedSlot == 3 && !NotebookAvailable)) selectedSlot = 2;
         UpdateSelection();
     }
@@ -162,7 +166,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
     public void SelectSlot(int slot)
     {
         if (!IsOpen || slot < 0 || slot > 3 || !timeMenuOpen &&
-            (slot == 0 && !LookUnlocked || slot == 3 && !NotebookAvailable)) return;
+            (slot == 0 && !LookUnlocked || slot == 1 && !RightSlotAvailable || slot == 3 && !NotebookAvailable)) return;
         selectedSlot = slot;
         UpdateSelection();
     }
@@ -263,7 +267,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
 
     public void OpenTimeMenu()
     {
-        if (!IsOpen || timeMenuOpen || RightActionAvailable) return;
+        if (!showTimePeriodAction || !IsOpen || timeMenuOpen || RightActionAvailable) return;
         timeMenuOpen = true;
         selectedSlot = 0;
         // 상위 메뉴의 확인 입력으로 시간대까지 바로 선택되지 않게 합니다.
