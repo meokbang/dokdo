@@ -99,6 +99,7 @@
     <Compile Include="Assets\Scripts\MapSpawnPoint.cs" />
     <Compile Include="Assets\Scripts\DiscussionEvidenceView.cs" />
     <Compile Include="Assets\Scripts\DialogueChoiceView.cs" />
+    <Compile Include="Assets\Scripts\TmpFontFallbackCache.cs" />
     <Compile Include="Assets\Scripts\MapTransitionManager.cs" />
     <Compile Include="Assets\Scripts\NotebookProgress.cs" />
     <Compile Include="Assets\Scripts\GameSessionManager.cs" />

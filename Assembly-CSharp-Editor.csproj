@@ -62,6 +62,7 @@
     <Analyzer Include="C:\Users\DaGyeong\OneDrive\문서\GitHub\dokdo\Library\PackageCache\com.unity.pipeline@363b8bb9e91d\Runtime\Analyzers\IlInterpreterAnalyzer.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\Scripts\Editor\TmpFontFallbackCacheEditor.cs" />
     <Compile Include="Assets\Scripts\Editor\HeightPerspectiveWindow.cs" />
   </ItemGroup>
   <ItemGroup>
