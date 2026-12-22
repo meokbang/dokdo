@@ -15,6 +15,7 @@ public class Move : MonoBehaviour
     [Min(1f)] [SerializeField] float runSpeedMultiplier = 2f;
     public bool IsMoving => !InputBlocked && input.sqrMagnitude > 0.0001f;
     public bool IsRunning => IsMoving && GameplayInput.RunHeld;
+    bool chiefReminderShown;
 
     [Header("돌 상호작용 후 방향 전환 잠금")]
     [Min(0f)] [SerializeField] float interactionFacingLockDuration = 0.5f;
@@ -216,7 +217,30 @@ public class Move : MonoBehaviour
         Vector2 velocity = input * speed;
         if (!InputBlocked && SlopePassage.TryGetVelocity(this, rb.position, input, speed,
             Time.fixedDeltaTime, out Vector2 slopeVelocity)) velocity = slopeVelocity;
+        if (!InputBlocked && ChiefDialogue.Progress == ChiefDialogue.Stage.Accepted &&
+            gameObject.scene.path == StorageBookState.MainScenePath)
+            RestrictVillageDescent(ref velocity);
         rb.linearVelocity = InputBlocked ? Vector2.zero : velocity;
+    }
+
+    void RestrictVillageDescent(ref Vector2 velocity)
+    {
+        // 긴 계단의 두 난간이 시작되는 높이에서 아래로 넘어가는 이동만 막는다.
+        const float stairTop = 27.9f;
+        Vector2 position = rb.position;
+        if (position.y > stairTop + .75f)
+            chiefReminderShown = false;
+
+        Vector2 next = position + velocity * Time.fixedDeltaTime;
+        if (position.y < stairTop || next.y >= stairTop || next.x < -9f || next.x > -6f) return;
+
+        velocity.y = 0f;
+        if (chiefReminderShown || DialogueSystem.AnyDialogueOpen || MapTransitionManager.IsTravelInProgress) return;
+        var dialogue = DialogueSystem.FindFor(gameObject);
+        if (dialogue != null)
+            chiefReminderShown = dialogue.ShowConversation("플레이어",
+                new[] { "촌장님의 시선이 느껴지는 것 같다. 촌장님께 가보자." },
+                null, isPlayerLine: true, speakerPlayer: this);
     }
 
     // 현재 지형과 입력 방향에 따라 사용할 이동 속도를 반환하는 함수
