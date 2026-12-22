@@ -14,6 +14,9 @@ public sealed class SeagullNest : MonoBehaviour
     [SerializeField] Vector2 landingOffset;
     [Tooltip("갈매기가 둥지에 앉아 있는 동안 숨기는 반짝임입니다.")]
     [SerializeField] GameObject sparkleVisual;
+    [Header("둥지 조사 대사")]
+    [SerializeField] DialogueDatabase examinationDialogue;
+    const int EggRelicIndex = 5;
     [Header("착지")]
     [SerializeField, Min(.1f)] float approachSeconds = 2.5f;
     [Header("플레이어가 다가오면 도망가기")]
@@ -98,8 +101,10 @@ public sealed class SeagullNest : MonoBehaviour
     {
         if (examiner == null || examiner.InputBlocked) return false;
         var dialogue = DialogueSystem.FindFor(gameObject);
-        return dialogue != null && dialogue.ShowConversation("", new[] { "아무것도 없다" },
-            null, speakerPlayer: examiner);
+        if (dialogue == null || examinationDialogue == null) return false;
+        // 저장되는 유물 보유 기록으로 판정해 다른 둥지나 씬 재입장에서도 중복 지급하지 않습니다.
+        string entryId = RelicInventoryController.IsOwned(EggRelicIndex) ? "seagull_nest_empty" : "seagull_nest_egg";
+        return dialogue.TryStart(gameObject, examiner, examinationDialogue, entryId);
     }
 
     bool NestOnScreen()
