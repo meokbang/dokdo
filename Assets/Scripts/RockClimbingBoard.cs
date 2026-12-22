@@ -14,6 +14,11 @@ public sealed class RockClimbingBoard : MonoBehaviour
     [SerializeField] Vector2 playerOffset;
     [SerializeField] int climbingSortingOrder = 20;
     [SerializeField] Sprite climbingSprite;
+    [Tooltip("위쪽 출발 연출을 미리 볼 때 켭니다. 진입 위치는 기존 시작 타일을 사용합니다.")]
+    [SerializeField] bool startFromTop;
+    ClimbingGull gull;
+    public static RockClimbingBoard ForPlayer(Move target) =>
+        activeBoard != null && target != null && activeBoard.player == target ? activeBoard : null;
 
     static readonly Vector2Int[] Directions = {
         Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right
@@ -149,8 +154,84 @@ public sealed class RockClimbingBoard : MonoBehaviour
         PositionPlayer(to);
         currentTile = target;
         if (target.TakeImpact())
-            yield return Fall();
+        {
+            if (startFromTop) yield return GullReset(true);
+            else yield return Fall();
+        }
         busy = false;
+    }
+
+    public bool TryResetClimb()
+    {
+        if (player == null || busy || !isActiveAndEnabled) return false;
+        busy = transitioning = true;
+        inputReleased = false;
+        StartCoroutine(GullReset(startFromTop));
+        return true;
+    }
+
+    IEnumerator GullReset(bool lift)
+    {
+        transitioning = true;
+        inputReleased = false;
+        var origin = player.transform.position;
+        var camera = Camera.main;
+        float width = camera != null ? camera.orthographicSize * camera.aspect : 7f;
+        float height = camera != null ? camera.orthographicSize : 5f;
+        float unit = Mathf.Max(.4f, playerRenderer.bounds.size.y);
+        // 발톱은 몸 중심보다 약간 왼쪽에 있으므로 들어 올릴 때 머리 위에 맞춥니다.
+        var contact = playerRenderer.bounds.center + unit *
+            (lift ? new Vector3(.12f, .61f, 0f) : Vector3.up * .15f);
+        var from = contact + Vector3.left * (width + unit * 2) + Vector3.up * height * .65f;
+        gull = ClimbingGull.Create(transform, playerRenderer, unit);
+        yield return gull.Fly(from, contact, .72f);
+        if (!lift)
+        {
+            PositionPlayer(origin + Vector3.right * unit * .18f);
+            yield return new WaitForSecondsRealtime(.08f);
+            PositionPlayer(origin);
+            StartCoroutine(gull.Fly(contact, contact + new Vector3(width + unit * 2, height, 0), .55f));
+            yield return Fall();
+            yield break;
+        }
+
+        Vector3 grip = contact - origin;
+        for (float elapsed = 0; elapsed < 1.1f; elapsed += Time.unscaledDeltaTime)
+        {
+            float t = elapsed / 1.1f;
+            Vector3 offset = Vector3.up * height * 1.6f * t * t;
+            PositionPlayer(origin + offset);
+            gull.transform.position = origin + offset + grip;
+            yield return null;
+        }
+        black = MapTransitionManager.CreateTransitionOverlay(transform);
+        yield return MapTransitionManager.Instance.FadeBlack(black, 0f, 1f);
+        ResetTiles();
+        currentTile = startTile;
+        Vector3 destination = TilePosition(startTile);
+        PositionPlayer(destination);
+        SnapCamera();
+        var above = destination + Vector3.up * unit * 1.5f;
+        PositionPlayer(above);
+        gull.transform.position = above + grip;
+        yield return MapTransitionManager.Instance.FadeBlack(black, 1f, 0f);
+        for (float elapsed = 0; elapsed < .4f; elapsed += Time.unscaledDeltaTime)
+        {
+            var pos = Vector3.Lerp(above, destination, Mathf.SmoothStep(0, 1, elapsed / .4f));
+            PositionPlayer(pos);
+            gull.transform.position = pos + grip;
+            yield return null;
+        }
+        PositionPlayer(destination);
+        yield return gull.Fly(destination + grip, destination + grip + new Vector3(width + unit * 2, height, 0), .5f);
+        SnapCamera();
+        CompleteTransition();
+    }
+
+    void RemoveGull()
+    {
+        if (gull != null) Destroy(gull.gameObject);
+        gull = null;
     }
 
     IEnumerator Fall()
@@ -180,6 +261,7 @@ public sealed class RockClimbingBoard : MonoBehaviour
             yield return null;
         }
         yield return fade;
+        RemoveGull();
         ResetTiles();
         currentTile = startTile;
         PositionPlayer(TilePosition(currentTile));
@@ -232,6 +314,7 @@ public sealed class RockClimbingBoard : MonoBehaviour
 
     void CompleteTransition()
     {
+        RemoveGull();
         MapTransitionManager.RemoveTransitionOverlay(black);
         black = null;
         busy = transitioning = false;
@@ -241,6 +324,7 @@ public sealed class RockClimbingBoard : MonoBehaviour
     void OnDisable()
     {
         StopAllCoroutines();
+        RemoveGull();
         MapTransitionManager.RemoveTransitionOverlay(black);
         black = null;
         if (player != null)

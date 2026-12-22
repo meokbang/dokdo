@@ -32,12 +32,13 @@ public sealed class ActionQuickSlotController : MonoBehaviour
     static int closedFrame = -1;
     public bool IsOpen { get; private set; }
     public static bool IsBlocking => (current != null && (current.IsOpen || current.timeTransitionRunning)) || closedFrame == Time.frameCount;
-    public bool LookUnlocked => ChiefDialogue.Progress >= ChiefDialogue.Stage.Accepted;
-    public bool NoiseUnlocked => ChiefDialogue.Progress >= ChiefDialogue.Stage.GlovesGiven;
+    RockClimbingBoard Climb => RockClimbingBoard.ForPlayer(player);
+    public bool LookUnlocked => guide != null && ChiefDialogue.Progress >= ChiefDialogue.Stage.Accepted;
+    public bool NoiseUnlocked => Climb != null || ChiefDialogue.Progress >= ChiefDialogue.Stage.GlovesGiven;
     bool NotebookAvailable => notebookButton != null && NotebookController.FindFor(gameObject)?.IsReady == true;
     public bool InRatPuzzle => player != null && ratPuzzleArea != null && ratPuzzleArea.OverlapPoint(player.transform.position);
     // 퍼즐에서 사용할 수 있는 소음 행동만 표시하고 시간대 변경은 기본으로 숨깁니다.
-    public bool RightActionAvailable => NoiseUnlocked && InRatPuzzle && puzzle != null && !puzzle.IsCatchingPlayer;
+    public bool RightActionAvailable => Climb != null || NoiseUnlocked && InRatPuzzle && puzzle != null && !puzzle.IsCatchingPlayer;
     bool RightSlotAvailable => RightActionAvailable || showTimePeriodAction;
 
     sealed class ButtonView
@@ -111,16 +112,20 @@ public sealed class ActionQuickSlotController : MonoBehaviour
 
     public void Open()
     {
-        if (IsOpen || timeTransitionRunning || player == null || player.InputBlocked || DialogueSystem.AnyDialogueOpen ||
+        if (IsOpen || timeTransitionRunning || player == null || DialogueSystem.AnyDialogueOpen ||
             DialogueHistoryView.IsBlocking || NotebookController.IsBlocking ||
             MapTransitionManager.IsTravelInProgress || Time.timeScale == 0 ||
             puzzle != null && puzzle.IsCatchingPlayer) return;
+        var board = Climb;
+        if (board != null ? board.IsBusy || !player.CanControlClimbing : player.InputBlocked) return;
+        var label = noiseButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (label != null) label.text = board != null ? "갈매기 부르기" : "시끄럽게 하기";
         current = this;
         timeMenuOpen = false;
         IsOpen = true;
         openedFrame = Time.frameCount;
         panel.SetActive(true);
-        selectedSlot = LookUnlocked ? 0 : NotebookAvailable ? 3 : 2;
+        selectedSlot = board != null ? 1 : LookUnlocked ? 0 : NotebookAvailable ? 3 : 2;
         Refresh();
         // 방향 선택과 확인은 직접 처리해 EventSystem의 기본 Submit과 중복되지 않게 합니다.
         EventSystem.current?.SetSelectedGameObject(null);
@@ -136,7 +141,7 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         if (notebookButton != null) notebookButton.gameObject.SetActive(timeMenuOpen || NotebookAvailable);
         emptyText.gameObject.SetActive(false);
         lookView.Show(timeMenuOpen ? "시간대 1" : "살펴보기", timeMenuOpen);
-        rightView.Show(timeMenuOpen ? "시간대 3" : RightActionAvailable ? "시끄럽게 하기" : "시간대 변경", timeMenuOpen);
+        rightView.Show(timeMenuOpen ? "시간대 3" : Climb != null ? "갈매기 부르기" : RightActionAvailable ? "시끄럽게 하기" : "시간대 변경", timeMenuOpen);
         notebookView.Show(timeMenuOpen ? "시간대 2" : "메모장", timeMenuOpen);
         var rightIcon = noiseButton.transform.Find("Icon")?.GetComponent<ActionWheelGraphic>();
         if (rightIcon != null)
@@ -184,6 +189,11 @@ public sealed class ActionQuickSlotController : MonoBehaviour
             int period = selectedSlot == 0 ? 1 : selectedSlot == 3 ? 2 : 3;
             selectionText.text = selectedSlot == 2 ? "<size=26>닫기</size>\n\n모험으로 돌아가기" :
                 $"<size=26>시간대 {period}</size>\n\n확인키로 선택";
+            return;
+        }
+        if (selectedSlot == 1 && Climb != null)
+        {
+            selectionText.text = "<size=25>갈매기 부르기</size>\n\n등반 시작점에서\n다시하기";
             return;
         }
         selectionText.text = selectedSlot == 0 ? "<size=26>살펴보기</size>\n\n퀘스트 방향을\n5초 동안 표시" :
@@ -251,6 +261,14 @@ public sealed class ActionQuickSlotController : MonoBehaviour
         if (IsTimeMenuOpen) { SelectTimePeriod(3); return; }
         if (!IsOpen) return;
         if (!RightActionAvailable) { OpenTimeMenu(); return; }
+        var board = Climb;
+        if (board != null)
+        {
+            if (board.IsBusy) return;
+            Close();
+            board.TryResetClimb();
+            return;
+        }
         Close();
         puzzle.MakeNoise();
     }

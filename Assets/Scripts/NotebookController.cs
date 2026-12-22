@@ -198,8 +198,8 @@ public class NotebookController : MonoBehaviour
     void Update()
     {
         if (MenuNavigationController.IsExitConfirmationBlocking || RockClimbingBoard.IsTransitioning) return;
-        // The standalone climbing test has no action wheel. Keep its C-key notebook.
-        if (!isOpen && gameObject.scene.path == "Assets/Scenes/b.unity" && GameplayInput.QuickSlotPressed && blockedFrame != Time.frameCount) SetOpen(true);
+        // 행동창이 없는 등반 씬에서만 C로 메모장을 바로 엽니다.
+        if (!isOpen && gameObject.scene.path == "Assets/Scenes/b.unity" && FindFirstObjectByType<ActionQuickSlotController>() == null && GameplayInput.QuickSlotPressed && blockedFrame != Time.frameCount) SetOpen(true);
         if (canvas == null || ActionQuickSlotController.IsBlocking) return;
         if (isOpen && blockedFrame != Time.frameCount && GameplayInput.QuickSlotPressed)
             SetOpen(false);
@@ -340,7 +340,7 @@ public class NotebookController : MonoBehaviour
     {
         if (canvas == null || ActionQuickSlotController.IsBlocking) return;
         if (value && (!IsReady || DialogueSystem.AnyDialogueOpen || OpeningSequence.IsRunning ||
-            DialogueHistoryView.IsBlocking || MapTransitionManager.IsTravelInProgress)) return;
+            DialogueHistoryView.IsBlocking || RockClimbingBoard.IsTransitioning || MapTransitionManager.IsTravelInProgress)) return;
         ApplyOpen(value);
     }
 
@@ -348,7 +348,7 @@ public class NotebookController : MonoBehaviour
     public bool OpenFromQuickSlot()
     {
         if (!IsReady || DialogueSystem.AnyDialogueOpen || OpeningSequence.IsRunning ||
-            DialogueHistoryView.IsBlocking || MapTransitionManager.IsTravelInProgress) return false;
+            DialogueHistoryView.IsBlocking || RockClimbingBoard.IsTransitioning || MapTransitionManager.IsTravelInProgress) return false;
         ApplyOpen(true);
         return true;
     }
@@ -533,6 +533,14 @@ public class NotebookController : MonoBehaviour
             image.fillAmount = 0f;
             circleImages[i] = image;
             image.raycastTarget = false;
+            if (i == 0)
+            {
+                var islandIcon = Rect("DokdoIcon", circles[i], new Vector2(100, 100), Vector2.zero)
+                    .gameObject.AddComponent<UnityEngine.UI.Image>();
+                islandIcon.sprite = Resources.Load<Sprite>("Notebook/Dokdo");
+                islandIcon.preserveAspect = true;
+                islandIcon.raycastTarget = false;
+            }
             unreadBadges[i] = NotebookNoticeBadge.Create(circles[i], font, 30f);
             counters[i] = Label("KnownCount", node, new Vector2(130, 46), new Vector2(0, 88), 27);
             counters[i].alignment = TextAlignmentOptions.Center;
