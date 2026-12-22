@@ -63,6 +63,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\Editor\TmpFontFallbackCacheEditor.cs" />
+    <Compile Include="Assets\Scripts\Editor\PipelineBuildGuard.cs" />
     <Compile Include="Assets\Scripts\Editor\HeightPerspectiveWindow.cs" />
   </ItemGroup>
   <ItemGroup>
