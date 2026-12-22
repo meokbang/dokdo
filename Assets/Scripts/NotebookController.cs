@@ -46,7 +46,7 @@ public class NotebookController : MonoBehaviour
         return new[] {
             new Topic { title = "독도", notes = new[] {
                 new Note { title = "낯익은 섬", description = "여기는 아마 독도인 것 같아", unlockCondition = "처음 왔을 때" },
-                new Note { title = "이상한 시대", description = "주변 풍경을 보면 아마 현대는 아닌 것 같은데, 애초에 옛날에 사람이 독도에 살았던 적이 있던가?", unlockCondition = "처음 마을에 오고" },
+                new Note { title = "이상한 시대", description = "주변 풍경을 보면 아마 현대는 아닌 것 같은데, 옛날이라기엔 건물 모양도 좀 이상한 것 같고...", unlockCondition = "처음 마을에 오고" },
                 new Note(), new Note()
             } },
             new Topic { title = "왜 이곳에 왔는가", notes = new[] {
